@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -13,6 +15,13 @@ namespace SAED.Web.Filters
     {
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
+            // Só valores que não vêm crus da requisição (evita injeção de linhas no log):
+            // o id já convertido para int pelo model binding e os nomes do descritor da ação.
+            var id = context.ActionArguments.TryGetValue("id", out var value) && value is int intId
+                ? intId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : "-";
+            var descriptor = context.ActionDescriptor as ControllerActionDescriptor;
+
             var executed = await next();
 
             var http = context.HttpContext;
@@ -22,10 +31,10 @@ namespace SAED.Web.Filters
             logger.LogInformation(
                 "Dados pessoais: {Usuario} executou {Metodo} {Controller}/{Acao} (id: {Id}) com resultado {Resultado}",
                 http.User?.Identity?.Name ?? "anônimo",
-                http.Request.Method,
-                context.RouteData.Values["controller"],
-                context.RouteData.Values["action"],
-                context.RouteData.Values["id"] ?? "-",
+                HttpMethods.IsPost(http.Request.Method) ? "POST" : HttpMethods.IsGet(http.Request.Method) ? "GET" : "OUTRO",
+                descriptor?.ControllerName ?? "-",
+                descriptor?.ActionName ?? "-",
+                id,
                 executed.Exception is null ? executed.Result?.GetType().Name ?? "-" : "erro");
         }
     }
