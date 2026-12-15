@@ -29,24 +29,17 @@ namespace SAED.Web.Controllers
             var userId = User.GetUserId();
             var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
 
-            var respostas = await _context.RespostaAlunos
+            // O aluno entra com o CPF sem pontuação como usuário: as avaliações que ele já
+            // respondeu não aparecem de novo. Antes, todas as respostas de todas as avaliações
+            // eram carregadas a cada acesso para fazer esse filtro em memória.
+            var respondidas = await _context.RespostaAlunos
                 .AsNoTracking()
-                .Include(x => x.Avaliacao)
-                .Include(x => x.Aluno)
-                .ThenInclude(x => x.Cpf)
+                .Where(x => x.Aluno.Cpf.Codigo.Replace(".", "").Replace("-", "") == user.Email)
+                .Select(x => x.AvaliacaoId)
+                .Distinct()
                 .ToListAsync();
 
-            var containsResposta = respostas.Where(x => x.Aluno.Cpf.Normalize() == user.Email).ToList();
-            if (containsResposta.Count != 0)
-            {
-                var avaliacoesAluno = containsResposta.Select(x => x.Avaliacao).Distinct().ToList();
-                foreach (var avaliacaoAluno in avaliacoesAluno)
-                {
-                    avaliacaoAluno.RespostaAlunos = null;
-                }
-
-                avaliacoes = avaliacoes.Except(avaliacoesAluno).ToList();
-            }
+            avaliacoes = avaliacoes.Where(x => !respondidas.Contains(x.Id)).ToList();
 
             ViewBag.Avaliacoes = new SelectList(avaliacoes, "Id", "Codigo");
             return View();

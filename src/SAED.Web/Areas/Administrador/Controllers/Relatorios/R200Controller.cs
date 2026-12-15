@@ -17,26 +17,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
         {
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
 
-            var respostas = await _context.RespostaAlunos
-                .AsNoTracking()
-                .Include(x => x.Alternativa)
-                .ThenInclude(x => x.Questao)
-                .ThenInclude(x => x.Descritor)
-                .ThenInclude(x => x.Tema)
-                .ThenInclude(x => x.Disciplina)
-                .Include(x => x.Aluno)
-                .ThenInclude(x => x.Turma)
-                .ThenInclude(x => x.Etapa)
-                .Where(x => x.AvaliacaoId == avaliacao.Id)
-                .ToListAsync();
+            var respostas = await CarregarRespostasAsync(avaliacao.Id);
+            var contador = new ContadorRespostas(respostas);
 
             var disciplinas = respostas.Select(x => x.Alternativa.Questao.Descritor.Tema.Disciplina).Distinct().ToList();
             var temas = respostas.Select(x => x.Alternativa.Questao.Descritor.Tema).Distinct().ToList();
 
-            var qtdTotalQuestoes = respostas
-                .Select(x => x.Alternativa.Questao)
-                .Distinct()
-                .Count();
+            var qtdTotalQuestoes = contador.Questoes();
 
             var r200ViewModel = new R200ViewModel
             {
@@ -45,18 +32,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
             foreach (var tema in temas)
             {
-                var qtdAlunos = respostas.Select(x => x.Aluno).Distinct().Count();
+                var qtdAlunos = contador.Alunos();
 
-                var qtdQuestoes = respostas
-                    .Select(x => x.Alternativa.Questao)
-                    .Where(x => x.Descritor.TemaId == tema.Id)
-                    .Distinct()
-                    .Count();
+                var qtdQuestoes = contador.Questoes(temaId: tema.Id);
 
-                var qtdRespostasCorretas = respostas
-                    .Select(x => x.Alternativa)
-                    .Where(x => x.Questao.Descritor.TemaId == tema.Id)
-                    .Count(x => x.Correta);
+                var qtdRespostasCorretas = contador.Corretas(temaId: tema.Id);
 
                 r200ViewModel.ResultadoMunicipioViewModel.Add(new ResultadoMunicipioViewModel
                 {

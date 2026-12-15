@@ -27,6 +27,7 @@ namespace SAED.IntegrationTests
         public const string AlunoCpf = "52998224725";
         public const string Senha = "SenhaDeTeste123";
         public const int AvaliacaoId = 1;
+        public const int AvaliacaoRespondidaId = 2;
 
         private readonly string _baseConnection;
         private readonly string _database = $"saed_tests_{Guid.NewGuid():N}";
@@ -78,11 +79,30 @@ namespace SAED.IntegrationTests
         {
             using var scope = host.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            if (!await context.Avaliacoes.AnyAsync(x => x.Id == AvaliacaoId))
+            if (await context.Avaliacoes.AnyAsync(x => x.Id == AvaliacaoId))
             {
-                context.Avaliacoes.Add(new Avaliacao(AvaliacaoId, "TESTE.1", StatusAvaliacao.EmAndamento));
-                await context.SaveChangesAsync();
+                return;
             }
+
+            context.Avaliacoes.Add(new Avaliacao(AvaliacaoId, "TESTE.1", StatusAvaliacao.EmAndamento));
+            context.Avaliacoes.Add(new Avaliacao(AvaliacaoRespondidaId, "TESTE.2", StatusAvaliacao.EmAndamento));
+            await context.SaveChangesAsync();
+
+            // O aluno de teste (CPF AlunoCpf) já respondeu a avaliação 2: uma questão de 2º ano,
+            // uma alternativa certa marcada. Dá dados reais aos relatórios dessa avaliação.
+            await context.Database.ExecuteSqlRawAsync(@"
+                INSERT INTO ""Salas"" (""Id"",""EscolaId"",""Nome"",""Capacidade"",""Area"",""CreatedDate"",""UpdatedDate"")
+                    VALUES (1, (SELECT min(""Id"") FROM ""Escolas""), 'Sala de teste', 30, 40, now(), now());
+                INSERT INTO ""Turmas"" (""Id"",""SalaId"",""EtapaId"",""TurnoId"",""FormaId"",""Nome"",""Extinta"",""CreatedDate"",""UpdatedDate"")
+                    VALUES (1, 1, 8, (SELECT min(""Id"") FROM ""Turnos""), (SELECT min(""Id"") FROM ""Formas""), 'Turma de teste', false, now(), now());
+                INSERT INTO ""Alunos"" (""Id"",""TurmaId"",""Nome"",""Nascimento"",""Cpf_Codigo"",""Cpf_CreatedDate"",""Cpf_UpdatedDate"",""CreatedDate"",""UpdatedDate"")
+                    VALUES (1, 1, 'Aluno de Teste', DATE '2014-03-01', '529.982.247-25', now(), now(), now(), now());
+                INSERT INTO ""Questoes"" (""Id"",""DescritorId"",""EtapaId"",""Item"",""Enunciado"",""Habilitada"",""CreatedDate"",""UpdatedDate"")
+                    VALUES (1, (SELECT min(""Id"") FROM ""Descritores""), 8, 'Q1', 'Enunciado de teste', true, now(), now());
+                INSERT INTO ""Alternativas"" (""Id"",""Descricao"",""Correta"",""QuestaoId"",""CreatedDate"",""UpdatedDate"")
+                    VALUES (1, 'Certa', true, 1, now(), now()), (2, 'Errada', false, 1, now(), now());
+                INSERT INTO ""RespostaAlunos"" (""AvaliacaoId"",""AlunoId"",""AlternativaId"",""CreatedDate"",""UpdatedDate"")
+                    VALUES (2, 1, 1, now(), now());");
         }
 
         public SaedClient CreateSaedClient()

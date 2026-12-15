@@ -18,26 +18,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
         {
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
 
-            var respostas = await _context.RespostaAlunos
-                .AsNoTracking()
-                .Include(x => x.Alternativa)
-                .ThenInclude(x => x.Questao)
-                .ThenInclude(x => x.Descritor)
-                .ThenInclude(x => x.Tema)
-                .ThenInclude(x => x.Disciplina)
-                .Include(x => x.Aluno)
-                .ThenInclude(x => x.Turma)
-                .ThenInclude(x => x.Etapa)
-                .Where(x => x.AvaliacaoId == avaliacao.Id)
-                .ToListAsync();
+            var respostas = await CarregarRespostasAsync(avaliacao.Id);
+            var contador = new ContadorRespostas(respostas);
 
             var disciplinas = respostas.Select(x => x.Alternativa.Questao.Descritor.Tema.Disciplina).Distinct().ToList();
             var etapas = respostas.Select(x => x.Aluno.Turma.Etapa).Distinct().ToList();
 
-            var qtdTotalQuestoes = respostas
-                .Select(x => x.Alternativa.Questao)
-                .Distinct()
-                .Count();
+            var qtdTotalQuestoes = contador.Questoes();
 
             var r101ViewModel = new R101ViewModel
             {
@@ -50,19 +37,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 foreach (var disciplina in disciplinas)
                 {
-                    var qtdAlunos = respostas.Select(x => x.Aluno).Where(x => x.Turma.EtapaId == etapa.Id).Distinct().Count();
+                    var qtdAlunos = contador.Alunos(etapaId: etapa.Id);
 
-                    var qtdQuestoes = respostas
-                        .Select(x => x.Alternativa.Questao)
-                        .Where(x => x.Descritor.Tema.DisciplinaId == disciplina.Id)
-                        .Distinct()
-                        .Count();
+                    var qtdQuestoes = contador.Questoes(disciplinaId: disciplina.Id);
 
-                    var qtdRespostasCorretas = respostas
-                        .Where(x => x.Aluno.Turma.EtapaId == etapa.Id)
-                        .Where(x => x.Alternativa.Questao.Descritor.Tema.DisciplinaId == disciplina.Id)
-                        .Select(x => x.Alternativa)
-                        .Count(x => x.Correta);
+                    var qtdRespostasCorretas = contador.Corretas(etapaId: etapa.Id, disciplinaId: disciplina.Id);
 
                     var etapaViewModel = new EtapaViewModel
                     {

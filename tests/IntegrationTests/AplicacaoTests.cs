@@ -120,6 +120,67 @@ namespace SAED.IntegrationTests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
+        [Theory]
+        [MemberData(nameof(Relatorios))]
+        public async Task Relatorio_de_avaliacao_com_respostas_abre(string relatorio)
+        {
+            var client = await _factory.CreateSaedClient().LoggedInAsync(SaedFactory.AdminEmail, SaedFactory.Senha);
+            await SelecionarAvaliacaoAsync(client, SaedFactory.AvaliacaoRespondidaId);
+
+            var response = await client.Http.GetAsync($"/administrador/relatorios/{relatorio}");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task Relatorio_mostra_taxa_de_acerto_do_aluno()
+        {
+            var client = await _factory.CreateSaedClient().LoggedInAsync(SaedFactory.AdminEmail, SaedFactory.Senha);
+            await SelecionarAvaliacaoAsync(client, SaedFactory.AvaliacaoRespondidaId);
+
+            var html = await client.Http.GetStringAsync("/administrador/relatorios/r106");
+
+            Assert.Contains("Aluno de Teste", html);
+            Assert.Contains("<span>100%</span>", html);
+        }
+
+        // O aluno entra com o CPF; a avaliação que ele já respondeu não aparece na lista.
+        [Fact]
+        public async Task Aluno_nao_ve_avaliacao_que_ja_respondeu()
+        {
+            var client = await _factory.CreateSaedClient().LoggedInAsync(SaedFactory.AlunoCpf, SaedFactory.Senha);
+
+            var html = await client.Http.GetStringAsync("/avaliacoes");
+
+            Assert.Contains("TESTE.1", html);
+            Assert.DoesNotContain("TESTE.2", html);
+        }
+
+        [Fact]
+        public async Task Administrador_ve_todas_as_avaliacoes()
+        {
+            var client = await _factory.CreateSaedClient().LoggedInAsync(SaedFactory.AdminEmail, SaedFactory.Senha);
+
+            var html = await client.Http.GetStringAsync("/avaliacoes");
+
+            Assert.Contains("TESTE.1", html);
+            Assert.Contains("TESTE.2", html);
+        }
+
+        [Theory]
+        [InlineData("/administrador/dashboard")]
+        [InlineData("/administrador/questoes")]
+        [InlineData("/administrador/avaliacaodisciplinasetapas")]
+        public async Task Telas_do_administrador_sem_avaliacao_selecionada_voltam_para_a_selecao(string url)
+        {
+            var client = await _factory.CreateSaedClient().LoggedInAsync(SaedFactory.AdminEmail, SaedFactory.Senha);
+
+            var response = await client.Http.GetAsync(url);
+
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Equal("/avaliacoes", response.Headers.Location?.OriginalString);
+        }
+
         private static async Task SelecionarAvaliacaoAsync(SaedClient client, int avaliacaoId)
         {
             var page = await client.Http.GetStringAsync("/avaliacoes");

@@ -32,24 +32,26 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Alunos.View)]
         public async Task<IActionResult> Index(int? escolaId, int? etapaId)
         {
-            var alunos = await _context.Alunos
-                .AsNoTracking()
+            // Os filtros vão para o SQL: antes todos os alunos eram carregados e filtrados em memória.
+            var query = _context.Alunos.AsNoTracking();
+
+            if (escolaId.HasValue)
+            {
+                query = query.Where(x => x.Turma.Sala.EscolaId == escolaId);
+            }
+
+            if (etapaId.HasValue)
+            {
+                query = query.Where(x => x.Turma.EtapaId == etapaId);
+            }
+
+            var alunos = await query
                 .Include(a => a.Turma)
                 .ThenInclude(x => x.Etapa)
                 .Include(x => x.Turma)
                 .ThenInclude(x => x.Sala)
                 .ThenInclude(x => x.Escola)
                 .ToListAsync();
-
-            if (escolaId.HasValue)
-            {
-                alunos = alunos.Where(x => x.Turma.Sala.EscolaId == escolaId).ToList();
-            }
-
-            if (etapaId.HasValue)
-            {
-                alunos = alunos.Where(x => x.Turma.EtapaId == etapaId).ToList();
-            }
 
             ViewBag.Escolas = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", escolaId);
             ViewBag.Etapas = new SelectList(_context.Etapas.OrderBy(x => x.Nome), "Id", "Nome", etapaId);

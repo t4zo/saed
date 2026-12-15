@@ -7,6 +7,7 @@ using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Extensions;
+using SAED.Web.Filters;
 using SAED.Web.Mappings;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,7 @@ using System.Threading.Tasks;
 namespace SAED.Web.Areas.Administrador.Controllers
 {
     [Area(AuthorizationConstants.Areas.Administrador)]
+    [RequerSelecao]
     public class QuestoesController : Controller
     {
         private readonly ApplicationDbContext _context;

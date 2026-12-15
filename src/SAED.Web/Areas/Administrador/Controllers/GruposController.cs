@@ -91,7 +91,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(GrupoViewModel viewModel)
         {
-            var role = await _roleManager.FindByNameAsync(HttpContext.Session.Get<string>(SessionConstants.Role));
+            // O grupo em edição fica na sessão desde o GET; se ela expirou, recomeça pela lista.
+            var roleName = HttpContext.Session.Get<string>(SessionConstants.Role);
+            var role = roleName is null ? null : await _roleManager.FindByNameAsync(roleName);
+            if (role is null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
             //var role = await _roleManager.FindByIdAsync(Role.Id.ToString());
             //_context.Entry(role).State = EntityState.Detached;
             role.Name = viewModel.Nome;
