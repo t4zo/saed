@@ -40,6 +40,8 @@ namespace SAED.Web
                 .ConfigureWebHostDefaults(webBuilder => { 
                     webBuilder.UseKestrel(options =>
                     {
+                        // Não expõe "Server: Kestrel" nas respostas.
+                        options.AddServerHeader = false;
 #if DEBUG
                         options.Listen(IPAddress.Any, 5001);
 #endif

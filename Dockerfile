@@ -1,6 +1,7 @@
 # https://hub.docker.com/_/microsoft-dotnet
 FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build
-RUN dotnet tool install -g Microsoft.Web.LibraryManager.Cli
+# 2.1.175 é a última versão do LibMan CLI que roda no SDK 6.0 (as 3.x exigem .NET 8)
+RUN dotnet tool install -g Microsoft.Web.LibraryManager.Cli --version 2.1.175
 WORKDIR /var/www/app
 
 ENV ASPNETCORE_URLS=http://*:$PORT
