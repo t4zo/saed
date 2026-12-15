@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -46,7 +47,9 @@ namespace SAED.Web
 
             services.AddDbContext<ApplicationDbContext>();
 
-            services.AddHealthChecks();
+            // /health/live: o processo responde. /health/ready (e /health): também alcança o banco.
+            services.AddHealthChecks()
+                .AddDbContextCheck<ApplicationDbContext>("database", tags: new[] { "ready" });
 
             services.AddDefaultIdentity<ApplicationUser>(configureOptions =>
                 {
@@ -85,7 +88,9 @@ namespace SAED.Web
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
-                options.IdleTimeout = TimeSpan.FromHours(12);
+                // Alinhado ao cookie de login (2 h deslizantes): a sessão guarda a avaliação escolhida
+                // e as respostas em andamento, e cada requisição renova os dois prazos.
+                options.IdleTimeout = TimeSpan.FromHours(2);
             });
 
             services.ConfigureApplicationCookie(options =>
@@ -95,8 +100,10 @@ namespace SAED.Web
 
                 options.LoginPath = "/";
                 options.AccessDeniedPath = "/Identity/Account/AccessDenied";
-                options.ExpireTimeSpan = TimeSpan.FromHours(1);
-                options.SlidingExpiration = false;
+                // Antes: 1 hora fixa, que derrubava o aplicador no meio da prova. Agora 2 horas,
+                // renovadas enquanto houver uso.
+                options.ExpireTimeSpan = TimeSpan.FromHours(2);
+                options.SlidingExpiration = true;
 
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
@@ -176,13 +183,12 @@ namespace SAED.Web
             else
             {
                 app.UseExceptionHandler("/Error");
+                app.UseStatusCodePagesWithReExecute("/Error/{0}");
                 // HSTS: 730 dias + includeSubDomains (configurado em ConfigureServices).
                 app.UseHsts();
             }
 
             app.UseSecurityHeaders();
-
-            app.SeedDatabaseAsync().GetAwaiter().GetResult();
 
             string[] supportedCultures = { "pt-BR" };
             var localizationOptions = new RequestLocalizationOptions()
@@ -191,7 +197,34 @@ namespace SAED.Web
                 .AddSupportedUICultures(supportedCultures);
             
             //app.UseHttpsRedirection();
-            app.UseStaticFiles();
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                OnPrepareResponse = context =>
+                {
+                    var headers = context.Context.Response.Headers;
+                    var path = context.Context.Request.Path;
+
+                    if (path.Equals("/version.txt"))
+                    {
+                        // Lido pelo CI/CD para confirmar o deploy: nunca deve vir de cache.
+                        headers.CacheControl = "no-store";
+                    }
+                    else if (context.Context.Request.Query.ContainsKey("v"))
+                    {
+                        // URL com hash do conteúdo (asp-append-version): pode ficar em cache por 1 ano.
+                        headers.CacheControl = "public, max-age=31536000, immutable";
+                    }
+                    else if (path.StartsWithSegments("/libs"))
+                    {
+                        // Bibliotecas de terceiros, com versão fixa no libman.json.
+                        headers.CacheControl = "public, max-age=604800";
+                    }
+                    else
+                    {
+                        headers.CacheControl = "public, max-age=3600";
+                    }
+                }
+            });
             app.UseCookiePolicy();
 
             app.UseRouting();
@@ -227,7 +260,9 @@ namespace SAED.Web
                     "default",
                     "{controller=Home}/{action=Index}/{id?}");
 
-                endpoints.MapHealthChecks("/health");
+                endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+                endpoints.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+                endpoints.MapHealthChecks("/health", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
                 endpoints.MapRazorPages();
             });

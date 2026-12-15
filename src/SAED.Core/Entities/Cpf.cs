@@ -1,5 +1,6 @@
 ﻿using SAED.Core.Interfaces;
 using System;
+using System.Linq;
 
 namespace SAED.Core.Entities
 {
@@ -16,6 +17,14 @@ namespace SAED.Core.Entities
             Codigo = codigo;
         }
         
+        // Para listagens: mostra só os dígitos do meio (ex.: ***.371.400-**), como recomenda a LGPD
+        // para exibição de CPF. O valor completo continua acessível na tela de edição.
+        public string Masked()
+        {
+            var digits = new string((Codigo ?? string.Empty).Where(char.IsDigit).ToArray());
+            return digits.Length == 11 ? $"***.{digits.Substring(3, 3)}.{digits.Substring(6, 3)}-**" : "***";
+        }
+
         public bool IsValid()
         {
             var multiplicador1 = new[] { 10, 9, 8, 7, 6, 5, 4, 3, 2 };

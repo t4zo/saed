@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -7,6 +7,7 @@ using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Persistence.Identity;
+using SAED.Web.Filters;
 using SAED.Web.Services;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ using System.Threading.Tasks;
 namespace SAED.Web.Areas.Administrador.Controllers
 {
     [Area(AuthorizationConstants.Areas.Administrador)]
+    [AuditoriaDadosPessoais]
     public class AlunosController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -137,6 +139,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 .ThenInclude(x => x.Sala)
                 .ThenInclude(x => x.Escola)
                 .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (aluno is null)
+            {
+                return NotFound();
+            }
 
             var salasEscola = await _context.Salas
                 .AsNoTracking()

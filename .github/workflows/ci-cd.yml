@@ -2,6 +2,8 @@ name: CI/CD
 
 # Fluxo:
 #   1. build-test: restore/build/test da solução (.NET 10) em todo push e PR.
+#      security:   pacotes NuGet com vulnerabilidade conhecida e segredos no código
+#                  (gitleaks). Qualquer achado bloqueia a imagem e o deploy.
 #   2. image:      build da imagem Docker (linux/amd64). Só publica no GHCR
 #                  (ghcr.io/t4zo/saed: latest, main, sha-<commit>) em push/dispatch na main.
 #   3. deploy:     dispara a Webhook URL do Dokploy (DOKPLOY_WEBHOOK_URL) e espera
@@ -51,9 +53,36 @@ jobs:
       - run: dotnet build SAED.sln -c Release --no-restore
       - run: dotnet test tests/UnitTests/SAED.UnitTests.csproj -c Release --no-build
 
+  security:
+    name: Segurança (dependências e segredos)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Pacotes NuGet vulneráveis (diretos e transitivos)
+        run: |
+          dotnet restore SAED.sln
+          dotnet list SAED.sln package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Há pacotes com vulnerabilidade conhecida. Atualize-os (ou fixe a versão corrigida em Directory.Packages.props)."
+            exit 1
+          fi
+
+      # Varre só os arquivos atuais: o histórico antigo contém segredos que já
+      # foram removidos e precisam ser rotacionados, não reescritos.
+      - name: Segredos no código (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.0 \
+            dir /repo --redact --no-banner --exit-code 1
+
   image:
     name: Imagem Docker (GHCR)
-    needs: build-test
+    needs: [build-test, security]
     runs-on: ubuntu-latest
     permissions:
       contents: read

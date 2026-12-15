@@ -13,15 +13,16 @@ namespace SAED.Web.Extensions
 {
     public static class SeedExtensions
     {
-        public static async Task<IApplicationBuilder> SeedDatabaseAsync(this IApplicationBuilder app)
+        // Cada tabela só é populada se estiver vazia. Dados de referência (distritos, escolas, cursos,
+        // segmentos, etapas, turnos, formas, disciplinas, temas e descritores) entram sempre; os de
+        // demonstração (avaliações, salas, turmas, alunos fictícios e avaliação/disciplina/etapa),
+        // só quando includeDemoData é true.
+        public static async Task SeedDatabaseAsync(this IServiceProvider services, bool includeDemoData)
         {
-            var serviceScope = app.ApplicationServices.CreateScope();
-            var context = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var context = services.GetRequiredService<ApplicationDbContext>();
 
-            await serviceScope.ServiceProvider.CreateRolesAsync();
-            await serviceScope.ServiceProvider.CreateUsersAsync();
-
-            var configuration = serviceScope.ServiceProvider.GetRequiredService<IConfiguration>();
+            await services.CreateRolesAsync();
+            await services.CreateUsersAsync();
 
             var avaliacoes = new List<Avaliacao>
             {
@@ -29,7 +30,7 @@ namespace SAED.Web.Extensions
                 new(2, "2021.2", StatusAvaliacao.ARealizar)
             };
 
-            new EntitySeed<Avaliacao>(context).Load(avaliacoes, "Avaliacoes");
+            if (includeDemoData) new EntitySeed<Avaliacao>(context).Load(avaliacoes, "Avaliacoes");
 
             var distritos = new List<Distrito>
             {
@@ -259,7 +260,7 @@ namespace SAED.Web.Extensions
                 new() { Id = 4, EscolaId = 2, Nome = "SALA 01", Capacidade = 30 }
             };
 
-            new EntitySeed<Sala>(context).Load(salas, "Salas");
+            if (includeDemoData) new EntitySeed<Sala>(context).Load(salas, "Salas");
 
             var turmas = new List<Turma>
             {
@@ -269,7 +270,7 @@ namespace SAED.Web.Extensions
                 new() { Id = 4, SalaId = 4, EtapaId = 12, TurnoId = 1, FormaId = 1, Nome = "A2", Extinta = false }
             };
 
-            new EntitySeed<Turma>(context).Load(turmas, "Turmas");
+            if (includeDemoData) new EntitySeed<Turma>(context).Load(turmas, "Turmas");
 
             var alunos = new List<Aluno>
             {
@@ -277,7 +278,7 @@ namespace SAED.Web.Extensions
                 new() { Id = 2, Nome = "João carlos", Cpf = "661.354.740-90", Nascimento = new DateOnly(day: 09, month: 09, year: 1999), TurmaId = 1 }
             };
 
-            new EntitySeed<Aluno>(context).Load(alunos, "Alunos");
+            if (includeDemoData) new EntitySeed<Aluno>(context).Load(alunos, "Alunos");
 
             var disciplinas = new List<Disciplina>
             {
@@ -340,9 +341,7 @@ namespace SAED.Web.Extensions
                 new() { AvaliacaoId = 2, DisciplinaId = 3, EtapaId = 11 }
             };
 
-            new EntitySeed<AvaliacaoDisciplinaEtapa>(context).Load(avaliacaoDisciplinaEtapas, "AvaliacaoDisciplinasEtapas");
-
-            return app;
+            if (includeDemoData) new EntitySeed<AvaliacaoDisciplinaEtapa>(context).Load(avaliacaoDisciplinaEtapas, "AvaliacaoDisciplinasEtapas");
         }
     }
 }

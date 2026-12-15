@@ -90,55 +90,42 @@ namespace SAED.Persistence.Data
             optionsBuilder.UseNpgsql(_configuration.GetConnectionString("DefaultConnection"));
         }
 
-        public override int SaveChanges()
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
-            var entries = ChangeTracker.Entries().Where(e => e.State == EntityState.Added || e.State == EntityState.Modified);
-
-            try
-            {
-                foreach (var entityEntry in entries)
-                {
-                    entityEntry.Property("UpdatedBy").CurrentValue = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
-                    entityEntry.Property("UpdatedDate").CurrentValue = DateTime.UtcNow;
-
-                    if (entityEntry.State == EntityState.Added)
-                    {
-                        entityEntry.Property("CreatedBy").CurrentValue = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
-                        entityEntry.Property("CreatedDate").CurrentValue = DateTime.UtcNow;
-                    }
-                }
-            }
-            catch
-            {
-            }
-
-            return base.SaveChanges();
+            ApplyAuditFields();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
         public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
-            var entries = ChangeTracker.Entries()
-                .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified);
+            ApplyAuditFields();
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
 
-            try
+        // Preenche CreatedBy/CreatedDate/UpdatedBy/UpdatedDate. Tipos "owned" (ex.: Cpf) não têm essas
+        // colunas: antes, Property("CreatedBy") lançava exceção para eles e um catch vazio interrompia
+        // a auditoria das demais entidades sem aviso.
+        private void ApplyAuditFields()
+        {
+            var userName = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
+            var now = DateTime.UtcNow;
+
+            foreach (var entry in ChangeTracker.Entries().Where(e => e.State is EntityState.Added or EntityState.Modified))
             {
-                foreach (var entityEntry in entries)
+                if (entry.Metadata.FindProperty("UpdatedBy") is null)
                 {
-                    entityEntry.Property("UpdatedBy").CurrentValue = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
-                    entityEntry.Property("UpdatedDate").CurrentValue = DateTime.UtcNow;
+                    continue;
+                }
 
-                    if (entityEntry.State == EntityState.Added)
-                    {
-                        entityEntry.Property("CreatedBy").CurrentValue = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
-                        entityEntry.Property("CreatedDate").CurrentValue = DateTime.UtcNow;
-                    }
+                entry.Property("UpdatedBy").CurrentValue = userName;
+                entry.Property("UpdatedDate").CurrentValue = now;
+
+                if (entry.State == EntityState.Added)
+                {
+                    entry.Property("CreatedBy").CurrentValue = userName;
+                    entry.Property("CreatedDate").CurrentValue = now;
                 }
             }
-            catch
-            {
-            }
-
-            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
         //private void UseHiLoStartingSequence(ModelBuilder modelBuilder)

@@ -131,7 +131,7 @@
 @section Scripts {
     <script src="https://unpkg.com/vue@3.0.11"></script>
     <script src="~/libs/vue/vue.global.prod.js"></script>
-    <script src="~/scripts/smartSelect.js"></script>
+    <script src="~/scripts/smartSelect.js" asp-append-version="true"></script>
     <script>
         smartSelect({ available: @Html.Raw(JsonSerializer.Serialize(ViewBag.AllRoles)), mountNode: '#smartSelectGroup' });
         smartSelect({ available: @Html.Raw(JsonSerializer.Serialize(ViewBag.AllPermissions)), mountNode: '#smartSelectPermission' });
