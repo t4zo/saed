@@ -1,10 +1,10 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Web.Areas.Aplicador.ViewModels;
 using SAED.Web.Extensions;
+using SAED.Web.Mappings;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -14,13 +14,6 @@ namespace SAED.Web.Areas.Aplicador.Controllers
     [Route("[controller]")]
     public class AplicacaoController : Controller
     {
-        private readonly IMapper _mapper;
-
-        public AplicacaoController(IMapper mapper)
-        {
-            _mapper = mapper;
-        }
-
         [Authorize(AuthorizationConstants.Permissions.Aplicacao.View)]
         [HttpGet("{disciplinaId}/{verificacao}")]
         public IActionResult Index(int disciplinaId, string verificacao)
@@ -34,7 +27,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
 
             HttpContext.Session.Remove(SessionConstants.QuestoesPendentesDisciplina);
 
-            var respostaQuestaoViewModel = _mapper.Map<RespostaViewModel>(questao);
+            var respostaQuestaoViewModel = questao.ToRespostaViewModel();
             respostaQuestaoViewModel.Populate(avaliacao.Id, aluno.Id, questao);
 
             return View(respostaQuestaoViewModel);
@@ -49,7 +42,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             var questao = questoes.First(x => x.Id == questaoId);
             var aluno = HttpContext.Session.Get<DashboardAplicadorViewModel>(SessionConstants.Aluno).Aluno;
 
-            var respostaQuestaoViewModel = _mapper.Map<RespostaViewModel>(questao);
+            var respostaQuestaoViewModel = questao.ToRespostaViewModel();
             respostaQuestaoViewModel.Populate(avaliacao.Id, aluno.Id, questao);
 
             return View(nameof(Index), respostaQuestaoViewModel);
@@ -70,7 +63,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             var questao = questoes.First(x => x.Id == respostaViewModel.QuestaoId);
             var disciplina = questao.Descritor.Tema.Disciplina;
 
-            var resposta = _mapper.Map<RespostaViewModel>(questao);
+            var resposta = questao.ToRespostaViewModel();
             resposta.AlternativaEscolhida = questao.Alternativas.First(x => x.Id == respostaViewModel.AlternativaEscolhidaId);
 
             var questoesPendentesDisciplina = HttpContext.Session.Get<List<Questao>>(SessionConstants.QuestoesPendentesDisciplina);

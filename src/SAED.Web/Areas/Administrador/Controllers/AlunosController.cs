@@ -212,7 +212,16 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
             try
             {
-                var alunoOriginal = await _context.Alunos.FindAsync(aluno.Id);
+                // AsNoTracking: o Update(aluno) abaixo anexa outra instância com o mesmo Id; com o
+                // original rastreado, o EF Core lançava "another instance with the same key value".
+                var alunoOriginal = await _context.Alunos
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Id == aluno.Id);
+
+                if (alunoOriginal is null)
+                {
+                    return NotFound();
+                }
 
                 if (aluno.Cpf.Normalize() != alunoOriginal.Cpf.Normalize())
                 {

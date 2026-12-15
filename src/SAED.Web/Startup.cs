@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -136,9 +135,7 @@ namespace SAED.Web
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
                 foreach (var cidr in knownNetworks.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                 {
-                    var parts = cidr.Split('/');
-                    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(
-                        IPAddress.Parse(parts[0]), int.Parse(parts[1])));
+                    options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr));
                 }
             });
 
@@ -154,8 +151,6 @@ namespace SAED.Web
             // services.AddResponseCompression();
 
             services.AddDatabaseDeveloperPageExceptionFilter();
-
-            services.AddAutoMapper(typeof(Startup));
 
             // Valida o token antiforgery em todo POST/PUT/PATCH/DELETE dos controllers MVC
             // (as Razor Pages já fazem isso por padrão).
@@ -186,8 +181,6 @@ namespace SAED.Web
             }
 
             app.UseSecurityHeaders();
-
-            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
             app.SeedDatabaseAsync().GetAwaiter().GetResult();
 

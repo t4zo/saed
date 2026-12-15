@@ -1,7 +1,7 @@
 name: CI/CD
 
 # Fluxo:
-#   1. build-test: restore/build/test da solução (.NET 6) em todo push e PR.
+#   1. build-test: restore/build/test da solução (.NET 10) em todo push e PR.
 #   2. image:      build da imagem Docker (linux/amd64). Só publica no GHCR
 #                  (ghcr.io/t4zo/saed: latest, main, sha-<commit>) em push/dispatch na main.
 #   3. deploy:     dispara a Webhook URL do Dokploy (DOKPLOY_WEBHOOK_URL) e espera
@@ -34,7 +34,7 @@ jobs:
     # PRs abertos a partir deste repositório já rodam pelo evento push.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/dotnet/sdk:6.0
+    container: mcr.microsoft.com/dotnet/sdk:10.0
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       DOTNET_NOLOGO: "1"
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ hashFiles('**/*.csproj') }}
+          key: nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'global.json') }}
           restore-keys: nuget-
 
       - run: dotnet restore SAED.sln

@@ -49,6 +49,16 @@ namespace SAED.Persistence.Data
             _httpContextAccessor = httpContextAccessor;
         }
 
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            base.ConfigureConventions(configurationBuilder);
+
+            // As colunas são "timestamp with time zone". Desde o Npgsql 6 só é possível gravar DateTime
+            // com Kind=Utc nelas; antes isso era contornado com Npgsql.EnableLegacyTimestampBehavior.
+            // Este conversor grava sempre em UTC e lê com Kind=Utc.
+            configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -89,12 +99,12 @@ namespace SAED.Persistence.Data
                 foreach (var entityEntry in entries)
                 {
                     entityEntry.Property("UpdatedBy").CurrentValue = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
-                    entityEntry.Property("UpdatedDate").CurrentValue = DateTime.Now;
+                    entityEntry.Property("UpdatedDate").CurrentValue = DateTime.UtcNow;
 
                     if (entityEntry.State == EntityState.Added)
                     {
                         entityEntry.Property("CreatedBy").CurrentValue = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
-                        entityEntry.Property("CreatedDate").CurrentValue = DateTime.Now;
+                        entityEntry.Property("CreatedDate").CurrentValue = DateTime.UtcNow;
                     }
                 }
             }
@@ -115,12 +125,12 @@ namespace SAED.Persistence.Data
                 foreach (var entityEntry in entries)
                 {
                     entityEntry.Property("UpdatedBy").CurrentValue = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
-                    entityEntry.Property("UpdatedDate").CurrentValue = DateTime.Now;
+                    entityEntry.Property("UpdatedDate").CurrentValue = DateTime.UtcNow;
 
                     if (entityEntry.State == EntityState.Added)
                     {
                         entityEntry.Property("CreatedBy").CurrentValue = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Name)?.Value ?? "Desconhecido";
-                        entityEntry.Property("CreatedDate").CurrentValue = DateTime.Now;
+                        entityEntry.Property("CreatedDate").CurrentValue = DateTime.UtcNow;
                     }
                 }
             }

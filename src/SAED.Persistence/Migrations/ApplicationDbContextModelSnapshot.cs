@@ -17,7 +17,7 @@ namespace SAED.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.36")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -303,8 +303,8 @@ namespace SAED.Persistence.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("Nascimento")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly>("Nascimento")
+                        .HasColumnType("date");
 
                     b.Property<string>("Nome")
                         .IsRequired()

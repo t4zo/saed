@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +7,7 @@ using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Extensions;
+using SAED.Web.Mappings;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -18,12 +18,10 @@ namespace SAED.Web.Areas.Administrador.Controllers
     public class QuestoesController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IMapper _mapper;
 
-        public QuestoesController(ApplicationDbContext context, IMapper mapper)
+        public QuestoesController(ApplicationDbContext context)
         {
             _context = context;
-            _mapper = mapper;
         }
 
         [Authorize(AuthorizationConstants.Permissions.Questoes.View)]
@@ -138,7 +136,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     return View(questaoViewModel);
                 }
 
-                var questao = _mapper.Map<Questao>(questaoViewModel);
+                var questao = questaoViewModel.ToEntity();
                 questao.Avaliacoes = new List<Avaliacao>();
 
                 if (questao.Habilitada)
@@ -205,7 +203,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             ViewData["TemaId"] = new SelectList(temas, "Id", "Nome", questao.Descritor.TemaId);
             ViewData["DescritorId"] = new SelectList(descritores, "Id", "Nome", questao.Descritor.TemaId);
 
-            var questaoViewModel = _mapper.Map<QuestaoViewModel>(questao);
+            var questaoViewModel = questao.ToViewModel();
             return View(questaoViewModel);
         }
 
@@ -270,7 +268,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
             try
             {
-                _context.Update(_mapper.Map<Questao>(questaoViewModel));
+                _context.Update(questaoViewModel.ToEntity());
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)

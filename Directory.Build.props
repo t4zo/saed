@@ -1,0 +1,9 @@
+<Project>
+  <!-- Configuração comum a todos os projetos da solução. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- Nullable e ImplicitUsings ficam para a Fase 3 (geram centenas de avisos no código atual). -->
+  </PropertyGroup>
+</Project>

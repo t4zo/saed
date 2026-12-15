@@ -1,6 +1,7 @@
 ﻿using SAED.Core.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace SAED.Core.Entities
 {
@@ -10,7 +11,9 @@ namespace SAED.Core.Entities
         public Turma Turma { get; set; }
         public string Nome { get; set; }
         public Cpf Cpf { get; set; }
-        public DateTime Nascimento { get; set; }
+        // Renderiza <input type="date"> (valor yyyy-MM-dd), independente da cultura do servidor.
+        [DataType(DataType.Date)]
+        public DateOnly Nascimento { get; set; }
         public ICollection<RespostaAluno> RespostaAlunos { get; set; }
         public int Id { get; set; }
 

@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using SAED.Api.Entities.Responses;
 using SAED.Api.Interfaces;
 using SAED.Core.Interfaces;
@@ -18,7 +17,6 @@ namespace SAED.Api.Services
     public class UserService : IUserService
     {
         private readonly ApplicationDbContext _context;
-        private readonly IMapper _mapper;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ITokenService _tokenService;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -27,15 +25,13 @@ namespace SAED.Api.Services
             ITokenService tokenService,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            ApplicationDbContext context,
-            IMapper mapper
+            ApplicationDbContext context
         )
         {
             _tokenService = tokenService;
             _userManager = userManager;
             _signInManager = signInManager;
             _context = context;
-            _mapper = mapper;
         }
 
         public async Task<UserResponse> AuthenticateAsync(string username, string password, bool remember = false)
@@ -62,10 +58,10 @@ namespace SAED.Api.Services
 
             AddUserClaims(claimsIdentity, userClaims, roles);
 
-            user.LastLogin = DateTime.Now;
+            user.LastLogin = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
-            var userResponse = _mapper.Map<UserResponse>(user);
+            var userResponse = new UserResponse { Username = user.UserName, Email = user.Email };
 
             userResponse.Roles = roles;
             userResponse.Token = token;

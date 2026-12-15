@@ -1340,14 +1340,14 @@ namespace SAED.Api.Extensions
                 {
                     Id = 1,
                     Nome = "Maria Luz",
-                    Nascimento = new DateTime(day: 10, month: 08, year: 2002),
+                    Nascimento = new DateOnly(day: 10, month: 08, year: 2002),
                     TurmaId = 1
                 },
                 new()
                 {
                     Id = 2,
                     Nome = "João carlos",
-                    Nascimento = new DateTime(day: 09, month: 09, year: 1999),
+                    Nascimento = new DateOnly(day: 09, month: 09, year: 1999),
                     TurmaId = 1
                 }
             };

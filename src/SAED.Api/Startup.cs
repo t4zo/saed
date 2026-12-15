@@ -1,4 +1,4 @@
-using AutoMapper;
+using FluentValidation;
 using FluentValidation.AspNetCore;
 using Hellang.Middleware.ProblemDetails;
 using Microsoft.AspNetCore.Authorization;
@@ -47,12 +47,14 @@ namespace SAED.Api
 
             services.AddCustomCors();
 
-            services.AddControllers().AddFluentValidation(configureExpression =>
-                configureExpression.RegisterValidatorsFromAssembly(Assembly.GetExecutingAssembly()));
+            services.AddControllers();
+            services.AddFluentValidationAutoValidation();
+            services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
             services.AddJwtSecurity();
 
-            services.AddProblemDetails();
+            // Chamada explícita: o ASP.NET Core também tem um AddProblemDetails() próprio.
+            ProblemDetailsExtensions.AddProblemDetails(services);
 
             services.AddIdentityCore<ApplicationUser>(options =>
                 {
@@ -79,7 +81,6 @@ namespace SAED.Api
 
             services.AddRouting(options => options.LowercaseUrls = true);
 
-            services.AddAutoMapper(typeof(Startup));
 
             services.AddSwagger();
         }
