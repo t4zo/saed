@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -78,6 +79,7 @@ namespace SAED.Web
                 options.Cookie.IsEssential = true;
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Unspecified;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
                 options.IdleTimeout = TimeSpan.FromHours(12);
             });
@@ -93,10 +95,54 @@ namespace SAED.Web
                 options.SlidingExpiration = false;
 
                 options.Cookie.SameSite = SameSiteMode.Unspecified;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
                 options.ReturnUrlParameter = CookieAuthenticationDefaults.ReturnUrlParameter;
             });
-            
+
+            services.AddAntiforgery(options =>
+            {
+                // Com Always, o antiforgery lança exceção em requisições que não são HTTPS. Em produção
+                // toda requisição chega via Traefik com X-Forwarded-Proto: https. Em Development
+                // (http://localhost) usa SameAsRequest para não quebrar os formulários; o cookie
+                // continua saindo com Secure por causa do CookiePolicyOptions abaixo.
+                options.Cookie.SecurePolicy = _env.IsDevelopment()
+                    ? CookieSecurePolicy.SameAsRequest
+                    : CookieSecurePolicy.Always;
+            });
+
+            services.Configure<CookieTempDataProviderOptions>(options =>
+            {
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            });
+
+            // Garante a flag Secure em qualquer cookie emitido depois de UseCookiePolicy().
+            services.Configure<CookiePolicyOptions>(options =>
+            {
+                options.Secure = CookieSecurePolicy.Always;
+            });
+
+            // O Traefik (Dokploy) termina o TLS e repassa por HTTP; só confia nos
+            // X-Forwarded-* vindos da rede dokploy-network (10.0.1.0/24). Pode ser trocada sem
+            // nova imagem pela variável ForwardedHeaders__KnownNetworks (CIDRs separados por vírgula).
+            var knownNetworks = _configuration["ForwardedHeaders:KnownNetworks"] ?? "10.0.1.0/24";
+            services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                foreach (var cidr in knownNetworks.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    var parts = cidr.Split('/');
+                    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(
+                        IPAddress.Parse(parts[0]), int.Parse(parts[1])));
+                }
+            });
+
+            services.AddHsts(options =>
+            {
+                options.MaxAge = TimeSpan.FromDays(730);
+                options.IncludeSubDomains = true;
+            });
+
             services.AddRouting(options => options.LowercaseUrls = true);
 
             // services.AddResponseCaching();
@@ -115,6 +161,10 @@ namespace SAED.Web
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            // Precisa ser o primeiro middleware: HSTS, cookies Secure e autenticação dependem
+            // de Request.Scheme/RemoteIpAddress já corrigidos pelo X-Forwarded-*.
+            app.UseForwardedHeaders();
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -123,18 +173,15 @@ namespace SAED.Web
             else
             {
                 app.UseExceptionHandler("/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                // HSTS: 730 dias + includeSubDomains (configurado em ConfigureServices).
                 app.UseHsts();
             }
-            
+
+            app.UseSecurityHeaders();
+
             AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
             app.SeedDatabaseAsync().GetAwaiter().GetResult();
-
-            app.UseForwardedHeaders(new ForwardedHeadersOptions
-            {
-                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
-            });
 
             string[] supportedCultures = { "pt-BR" };
             var localizationOptions = new RequestLocalizationOptions()
