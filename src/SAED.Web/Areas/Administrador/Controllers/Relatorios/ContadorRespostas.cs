@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace SAED.Web.Areas.Administrador.Controllers
 {
-    // Contagens usadas pelos relatórios: alunos distintos, questões distintas e respostas
-    // corretas, filtradas por qualquer combinação de aluno, etapa, distrito, escola,
+    // Contagens usadas pelos relatórios: alunos distintos, questões distintas, respostas e
+    // respostas corretas, filtradas por qualquer combinação de aluno, etapa, distrito, escola,
     // disciplina, tema e descritor.
     //
     // Antes, cada contagem percorria todas as respostas da avaliação dentro de laços
@@ -40,6 +40,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
             int? disciplinaId = null, int? temaId = null, int? descritorId = null)
         {
             return Buscar(alunoId, etapaId, distritoId, escolaId, disciplinaId, temaId, descritorId)?.Questoes.Count ?? 0;
+        }
+
+        public int Respostas(int? alunoId = null, int? etapaId = null, int? distritoId = null, int? escolaId = null,
+            int? disciplinaId = null, int? temaId = null, int? descritorId = null)
+        {
+            return Buscar(alunoId, etapaId, distritoId, escolaId, disciplinaId, temaId, descritorId)?.Respostas ?? 0;
         }
 
         public int Corretas(int? alunoId = null, int? etapaId = null, int? distritoId = null, int? escolaId = null,
@@ -93,6 +99,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     grupos[chave] = grupo;
                 }
 
+                grupo.Respostas++;
                 grupo.Alunos.Add(resposta.AlunoId);
                 grupo.Questoes.Add(questao.Id);
                 if (resposta.Alternativa.Correta)
@@ -111,6 +118,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         {
             public HashSet<int> Alunos { get; } = new();
             public HashSet<int> Questoes { get; } = new();
+            public int Respostas { get; set; }
             public int Corretas { get; set; }
         }
     }

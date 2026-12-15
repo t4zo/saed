@@ -7,9 +7,9 @@ using Xunit;
 
 namespace SAED.IntegrationTests
 {
-    // O ContadorRespostas substituiu consultas LINQ feitas dentro dos laços dos relatórios.
+    // O ContadorRespostas substituiu consultas LINQ que os relatórios faziam dentro de laços.
     // Estes testes comparam as duas formas em dados aleatórios, com as mesmas expressões
-    // que os controllers usavam.
+    // que os controllers antigos usavam.
     public class ContadorRespostasTests
     {
         private readonly List<RespostaAluno> _respostas;
