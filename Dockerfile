@@ -32,4 +32,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:6.0
 LABEL maintainer="Tacio de Souza Campos"
 WORKDIR /var/www/app
 COPY --from=publish /var/www/app/publish .
+# Commit da imagem, servido em /version.txt (usado pelo CI/CD para confirmar o deploy)
+ARG GIT_SHA=dev
+RUN echo "$GIT_SHA" > wwwroot/version.txt
 ENTRYPOINT ["dotnet", "SAED.Web.dll"]

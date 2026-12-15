@@ -1,0 +1,150 @@
+name: CI/CD
+
+# Fluxo:
+#   1. build-test: restore/build/test da solução (.NET 6) em todo push e PR.
+#   2. image:      build da imagem Docker (linux/amd64). Só publica no GHCR
+#                  (ghcr.io/t4zo/saed: latest, main, sha-<commit>) em push/dispatch na main.
+#   3. deploy:     dispara a Webhook URL do Dokploy (DOKPLOY_WEBHOOK_URL) e espera
+#                  produção servir o commit publicado (wwwroot/version.txt).
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  # Na main não cancela: um deploy em andamento termina antes do próximo começar.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
+  APP_URL: https://saed.taciosc.com
+  PUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+
+jobs:
+  build-test:
+    name: Build e testes
+    # PRs abertos a partir deste repositório já rodam pelo evento push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:6.0
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-
+
+      - run: dotnet restore SAED.sln
+      - run: dotnet build SAED.sln -c Release --no-restore
+      - run: dotnet test tests/UnitTests/SAED.UnitTests.csproj -c Release --no-build
+
+  image:
+    name: Imagem Docker (GHCR)
+    needs: build-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,format=short
+
+      - name: Build${{ env.PUBLISH == 'true' && ' e push' || '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: ${{ env.PUBLISH == 'true' }}
+          provenance: false
+          build-args: GIT_SHA=${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy no Dokploy
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ env.APP_URL }}
+    steps:
+      - name: Disparar webhook do Dokploy
+        env:
+          # A URL contém o token do app: prefira cadastrá-la como secret.
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL || vars.DOKPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DOKPLOY_WEBHOOK_URL" ]; then
+            echo "::error title=DOKPLOY_WEBHOOK_URL ausente::Cadastre em Settings > Secrets and variables > Actions o secret DOKPLOY_WEBHOOK_URL com a Webhook URL da aba Deployments do app no Dokploy."
+            exit 1
+          fi
+          echo "::add-mask::$DOKPLOY_WEBHOOK_URL"
+          status=$(curl -sS -o response.txt -w '%{http_code}' --max-time 60 \
+            -X POST "$DOKPLOY_WEBHOOK_URL" -H 'Content-Type: application/json' -d '{}')
+          echo "Dokploy respondeu HTTP $status: $(cat response.txt)"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::O webhook do Dokploy respondeu HTTP $status."
+            exit 1
+          fi
+
+      - name: Aguardar o commit no ar
+        run: |
+          for i in $(seq 1 40); do
+            live=$(curl -fsS --max-time 15 "$APP_URL/version.txt" 2>/dev/null | tr -d '[:space:]' || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              echo "Produção está servindo $GITHUB_SHA."
+              exit 0
+            fi
+            echo "Tentativa $i/40: produção em '${live:-?}', aguardando $GITHUB_SHA..."
+            sleep 15
+          done
+          echo "::error::Produção não passou a servir $GITHUB_SHA em 10 minutos. Veja a aba Deployments do app no Dokploy."
+          exit 1
+
+      - name: Smoke test (página inicial e cabeçalhos)
+        run: |
+          headers=$(curl -sS -o /dev/null -D - --max-time 30 "$APP_URL/")
+          echo "$headers"
+          code=$(echo "$headers" | awk 'NR==1{print $2}')
+          if [ "$code" != "200" ]; then
+            echo "::error::GET / respondeu HTTP $code. Se for 500 com erro de antiforgery, o Traefik não está na rede confiável (ForwardedHeaders__KnownNetworks)."
+            exit 1
+          fi
+          for h in strict-transport-security content-security-policy x-content-type-options; do
+            echo "$headers" | grep -qi "^$h:" || { echo "::error::Cabeçalho $h ausente."; exit 1; }
+          done
