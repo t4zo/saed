@@ -14,7 +14,6 @@ resultado por município, distrito, escola, etapa, turma e aluno.
 | `src/SAED.Web` | Aplicação web. Áreas `Administrador`, `Aplicador`, `Api` e `Identity` |
 | `src/SAED.Core` | Entidades, constantes (papéis e permissões) e interfaces |
 | `src/SAED.Persistence` | `ApplicationDbContext`, configurações do EF Core e migrations |
-| `src/SAED.Api` | API JWT separada, legada e fora do deploy |
 | `tests/UnitTests` | Testes unitários |
 | `tests/IntegrationTests` | Testes de integração: a aplicação inteira contra um PostgreSQL real |
 
