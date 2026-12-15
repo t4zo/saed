@@ -15,7 +15,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:443;http://+:80
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=852789sc
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=${CERT_PASSWORD:?defina CERT_PASSWORD no .env}
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
       - ASPNETCORE_HTTPS_PORT=8005
     depends_on:
@@ -29,7 +29,7 @@ services:
   db:
     image: "mcr.microsoft.com/mssql/server"
     environment:
-      - SA_PASSWORD=123qwe
+      - SA_PASSWORD=${SA_PASSWORD:?defina SA_PASSWORD no .env}
       - ACCEPT_EULA=Y
       # - TCP_PORT=1433
     ports:

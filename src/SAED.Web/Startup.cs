@@ -55,12 +55,16 @@ namespace SAED.Web
                     configureOptions.Password.RequireLowercase = false;
                     configureOptions.Password.RequireNonAlphanumeric = false;
                     configureOptions.Password.RequireUppercase = false;
-                    configureOptions.Password.RequiredLength = 6;
+                    // Política mínima de comprimento. As senhas atuais continuam valendo; a regra se
+                    // aplica ao criar ou trocar senha. (A conta do aluno usa o CPF, com 11 dígitos.)
+                    configureOptions.Password.RequiredLength = 10;
                     configureOptions.Password.RequiredUniqueChars = 1;
 
-                    configureOptions.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromHours(2);
+                    // Bloqueio contra força bruta: 10 erros seguidos bloqueiam a conta por 15 minutos.
+                    // Contas existentes passam a ter LockoutEnabled = true pela migration EnableLockoutAndDataProtectionKeys.
+                    configureOptions.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                     configureOptions.Lockout.MaxFailedAccessAttempts = 10;
-                    configureOptions.Lockout.AllowedForNewUsers = false;
+                    configureOptions.Lockout.AllowedForNewUsers = true;
 
                     configureOptions.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
                     configureOptions.User.RequireUniqueEmail = false;
@@ -68,17 +72,18 @@ namespace SAED.Web
                 .AddRoles<ApplicationRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             
-#if DEBUG
+            // As chaves que protegem os cookies de login, de sessão e do antiforgery ficam no
+            // PostgreSQL (tabela DataProtectionKeys). Assim elas sobrevivem a deploys e reinícios do
+            // container: antes, cada deploy gerava chaves novas e deslogava todo mundo.
             services.AddDataProtection()
                 .SetApplicationName("saed")
-                .PersistKeysToFileSystem(new System.IO.DirectoryInfo(@"/var/keys/saed"));
-#endif
+                .PersistKeysToDbContext<ApplicationDbContext>();
             
             services.AddSession(options =>
             {
                 options.Cookie.IsEssential = true;
                 options.Cookie.HttpOnly = true;
-                options.Cookie.SameSite = SameSiteMode.Unspecified;
+                options.Cookie.SameSite = SameSiteMode.Lax;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
                 options.IdleTimeout = TimeSpan.FromHours(12);
@@ -94,7 +99,7 @@ namespace SAED.Web
                 options.ExpireTimeSpan = TimeSpan.FromHours(1);
                 options.SlidingExpiration = false;
 
-                options.Cookie.SameSite = SameSiteMode.Unspecified;
+                options.Cookie.SameSite = SameSiteMode.Lax;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
                 options.ReturnUrlParameter = CookieAuthenticationDefaults.ReturnUrlParameter;
@@ -152,7 +157,10 @@ namespace SAED.Web
 
             services.AddAutoMapper(typeof(Startup));
 
-            services.AddControllersWithViews();
+            // Valida o token antiforgery em todo POST/PUT/PATCH/DELETE dos controllers MVC
+            // (as Razor Pages já fazem isso por padrão).
+            services.AddControllersWithViews(options =>
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
             services.AddRazorPages();
         }

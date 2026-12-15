@@ -47,7 +47,7 @@
         <div id="enunciadoEditor"></div>
         <input type="hidden" asp-for="Questao.Enunciado" class="enunciado" />
 
-        <form action="/aplicacao" method="post">
+        <form action="/aplicacao" method="post" asp-antiforgery="true">
             <section class="uk-margin-large-top uk-margin-bottom alternativas">
                 <h3 class="uk-text-center">Alternativas</h3>
                 <hr class="uk-list-divider uk-divider-icon" />

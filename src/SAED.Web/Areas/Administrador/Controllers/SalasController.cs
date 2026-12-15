@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
@@ -19,6 +20,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             _context = context;
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Salas.View)]
         public async Task<IActionResult> Index(int? escolaId)
         {
             var salas = await _context.Salas.Include(s => s.Escola).ToListAsync();
@@ -33,12 +35,14 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(salas);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Salas.Create)]
         public IActionResult Create()
         {
             ViewData["EscolaId"] = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome");
             return View();
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Salas.Create)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Sala sala)
@@ -56,6 +60,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(sala);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Salas.Update)]
         public async Task<IActionResult> Edit(int id)
         {
             var sala = await _context.Salas.FindAsync(id);
@@ -70,6 +75,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(sala);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Salas.Update)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Sala sala)
@@ -104,6 +110,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(sala);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Salas.Delete)]
         public async Task<IActionResult> Delete(int id)
         {
             var sala = await _context.Salas.Include(s => s.Escola)
@@ -117,6 +124,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(sala);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Salas.Delete)]
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]

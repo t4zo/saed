@@ -260,3 +260,6 @@ pub/
 
 
 /src/SAED.Web/wwwroot/libs/
+
+# Variáveis locais do docker compose (senhas)
+.env

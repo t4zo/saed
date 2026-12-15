@@ -20,7 +20,7 @@ namespace SAED.Web.Areas.Api.Controllers
             _context = context;
         }
 
-        [Authorize(Permissions.Descritores.View)]
+        [Authorize(Permissions.Salas.View)]
         public async Task<ActionResult<IEnumerable<Sala>>> Get(int escolaId)
         {
             var salas = await _context.Salas

@@ -47,7 +47,7 @@
         <hr class="uk-list-divider" />
 
         @* ReSharper disable once Html.PathError *@
-        <form action="/avaliacoes" method="post">
+        <form action="/avaliacoes" method="post" asp-antiforgery="true">
             <p class="uk-text-lead uk-text-small">Olá @User.Identity?.Name, por favor, selecione uma avaliação para entrar!</p>
             <select id="id" name="id" class="uk-select uk-margin-top uk-margin-bottom" asp-items="ViewBag.Avaliacoes"></select>
             <div class="uk-flex uk-flex-center uk-margin-top">

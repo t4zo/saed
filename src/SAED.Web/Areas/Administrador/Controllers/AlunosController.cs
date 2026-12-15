@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             _userService = userService;
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Alunos.View)]
         public async Task<IActionResult> Index(int? escolaId, int? etapaId)
         {
             var alunos = await _context.Alunos
@@ -53,12 +55,14 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(alunos);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Alunos.Create)]
         public IActionResult Create()
         {
             ViewBag.EscolaId = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome");
             return View();
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Alunos.Create)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Aluno aluno)
@@ -121,6 +125,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Alunos.Update)]
         public async Task<IActionResult> Edit(int id)
         {
             var aluno = await _context.Alunos
@@ -155,6 +160,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(aluno);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Alunos.Update)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Aluno aluno)
@@ -238,6 +244,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         }
 
 
+        [Authorize(AuthorizationConstants.Permissions.Alunos.Delete)]
         public async Task<IActionResult> Delete(int id)
         {
             var aluno = await _context.Alunos
@@ -258,6 +265,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(aluno);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Alunos.Delete)]
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
@@ -19,6 +20,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             _context = context;
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Turmas.View)]
         public async Task<IActionResult> Index(int? escolaId, int? etapaId)
         {
             var turmas = await _context.Turmas
@@ -46,6 +48,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(turmas);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Turmas.Create)]
         public IActionResult Create()
         {
             ViewData["EscolaId"] = new SelectList(_context.Escolas, "Id", "Nome");
@@ -57,6 +60,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View();
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Turmas.Create)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Turma turma)
@@ -90,6 +94,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(turma);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Turmas.Update)]
         public async Task<IActionResult> Edit(int id)
         {
             var turma = await _context.Turmas.AsNoTracking().Include(x => x.Sala).FirstOrDefaultAsync(x => x.Id == id);
@@ -110,6 +115,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(turma);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Turmas.Update)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Turma turma)
@@ -158,6 +164,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(turma);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Turmas.Delete)]
         public async Task<IActionResult> Delete(int id)
         {
             var turma = await _context.Turmas
@@ -175,6 +182,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(turma);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.Turmas.Delete)]
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]

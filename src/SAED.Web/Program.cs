@@ -13,6 +13,9 @@ namespace SAED.Web
     {
         public static void Main(string[] args)
         {
+            // Precisa valer antes de qualquer acesso ao banco (migração, seed, chaves do Data Protection).
+            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
             var host = CreateHostBuilder(args).Build();
 
             using var scope = host.Services.CreateScope();
@@ -20,8 +23,6 @@ namespace SAED.Web
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 #if !DEBUG
-                AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-
                 context.Database.Migrate();
 #endif
             }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
@@ -20,6 +21,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             _context = context;
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.View)]
         public async Task<IActionResult> Index()
         {
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
@@ -34,6 +36,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(avaliacaoDisciplinasEtapas);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Create)]
         public IActionResult Create()
         {
             ViewData["DisciplinaId"] = new SelectList(_context.Disciplinas, "Id", "Nome");
@@ -42,6 +45,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View();
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Create)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(AvaliacaoDisciplinaEtapa avaliacaoDisciplinaEtapa)
@@ -67,6 +71,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Update)]
         public async Task<IActionResult> Edit(int disciplinaId, int etapaId)
         {
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
@@ -92,6 +97,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(avaliacaoDisciplinaEtapa);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Update)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int disciplinaId, int etapaId, AvaliacaoDisciplinaEtapa avaliacaoDisciplinaEtapa)
@@ -144,6 +150,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         //     return View(avaliacaoDisciplinaEtapa);
         // }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Delete)]
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]
