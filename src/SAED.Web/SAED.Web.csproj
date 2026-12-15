@@ -15,6 +15,14 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Fontes do front-end: o resultado do build (wwwroot/dist) é que vai para a publicação. -->
+  <ItemGroup>
+    <Content Remove="package.json;package-lock.json" />
+    <None Include="package.json;package-lock.json" />
+    <Content Remove="node_modules/**" />
+    <None Remove="node_modules/**" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\SAED.Core\SAED.Core.csproj" />
     <ProjectReference Include="..\SAED.Persistence\SAED.Persistence.csproj" />

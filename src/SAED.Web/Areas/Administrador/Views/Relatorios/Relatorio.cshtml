@@ -5,10 +5,10 @@
     var ptBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
 }
 
-<main class="uk-card uk-card-default uk-padding-small">
+<div class="uk-card uk-card-default uk-padding-small">
     <h2 class="uk-card-header uk-border-rounded uk-text-center uk-margin-bottom">
         <span>@Model.Titulo</span>
-        <a href="" onclick="window.print()" uk-icon="icon: print"></a>
+        <button type="button" class="botao-link uk-icon-link nao-imprimir" data-imprimir uk-icon="icon: print" title="Imprimir" aria-label="Imprimir"></button>
     </h2>
     <section class="uk-flex uk-flex-center">
         <dl class="uk-column-1-@(Math.Min(Model.Itens.Count + 1, 6)) uk-column-divider uk-description-list uk-text-center">
@@ -86,4 +86,4 @@
             </tbody>
         </table>
     }
-</main>
+</div>

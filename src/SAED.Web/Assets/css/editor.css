@@ -1,0 +1,11 @@
+/* Editor de questões (Quill). */
+@import "quill/dist/quill.snow.css";
+@import "quill-resize-module/dist/resize.css";
+
+.editor-enunciado .ql-container {
+    height: 170px;
+}
+
+.alternativas .ql-container {
+    height: 45px;
+}

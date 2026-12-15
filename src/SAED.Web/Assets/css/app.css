@@ -1,0 +1,341 @@
+/* Estilos de todas as páginas. Fontes hospedadas no próprio app (sem Google Fonts). */
+@import "uikit/dist/css/uikit.css";
+@import "simple-datatables/dist/style.css";
+@import "@fontsource/maven-pro/latin-400.css";
+@import "@fontsource/maven-pro/latin-700.css";
+@import "@fontsource/montserrat/latin-400.css";
+@import "@fontsource/montserrat/latin-700.css";
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+    font-family: "Maven Pro", system-ui, sans-serif;
+}
+
+/* Foco sempre visível ao navegar pelo teclado (WCAG 2.4.7). */
+:focus-visible {
+    outline: 3px solid #1e87f0;
+    outline-offset: 2px;
+}
+
+/* Texto só para leitores de tela. */
+.visualmente-oculto {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Botões que parecem links (sair, remover). */
+.botao-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+button[aria-busy="true"] {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+/* Contraste mínimo de 4,5:1 para textos secundários do UIkit (WCAG 1.4.3). */
+.uk-text-meta,
+.uk-text-muted,
+.uk-form-label,
+.uk-nav-default > li > a,
+.uk-table th {
+    color: #5c5c5c;
+}
+
+/* O azul padrão do UIkit (#1e87f0) fica em 3,6:1 com branco; #1565c0 passa de 5,7:1. */
+a,
+.uk-link,
+.uk-icon-link:hover,
+.uk-text-primary {
+    color: #1565c0;
+}
+
+.uk-button-primary,
+.uk-badge,
+.uk-label {
+    background-color: #1565c0;
+    color: #fff;
+}
+
+.uk-button-danger {
+    background-color: #c4122e;
+    color: #fff;
+}
+
+.uk-button-danger:hover,
+.uk-button-danger:focus {
+    background-color: #9b0e24;
+    color: #fff;
+}
+
+.uk-button-primary:hover,
+.uk-button-primary:focus {
+    background-color: #0d47a1;
+    color: #fff;
+}
+
+.uk-icon-link {
+    color: #5c5c5c;
+}
+
+.uk-text-success {
+    color: #1b7a3a !important;
+}
+
+.uk-text-danger {
+    color: #c4122e !important;
+}
+
+.uk-checkbox,
+.uk-radio {
+    border-color: #767676;
+}
+
+.caixa-grande {
+    margin-right: 5px;
+    transform: scale(1.5);
+}
+
+/* Cartões centralizados das telas fora do painel. */
+.cartao-estreito {
+    max-width: 480px;
+    width: 100%;
+}
+
+.cartao-medio {
+    max-width: 960px;
+    width: 100%;
+}
+
+/* ---------- Painel do administrador ---------- */
+.pagina-admin .grid {
+    background-color: #ebedef;
+    display: grid;
+    grid-template: auto minmax(calc(100vh - 162px), 1fr) auto / 1fr 4fr;
+    grid-template-areas: "aside header header" "aside content content" "aside footer footer";
+}
+
+.pagina-admin .aside {
+    background-color: #f8f8f8;
+    grid-area: aside;
+    height: 100vh;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+}
+
+.pagina-admin .header {
+    grid-area: header;
+    height: 70px;
+}
+
+.pagina-admin .content {
+    grid-area: content;
+}
+
+.pagina-admin .conteudo {
+    min-height: calc(100% - 166px);
+}
+
+.pagina-admin .footer {
+    grid-area: footer;
+}
+
+.menu .botao-link:hover {
+    text-decoration: none;
+}
+
+@media only screen and (max-width: 960px), print {
+    .pagina-admin .grid {
+        grid-template: auto minmax(calc(100vh - 162px), 1fr) auto / 1fr;
+        grid-template-areas: "header header" "content content" "footer footer";
+    }
+}
+
+@media print {
+    .pagina-admin .header,
+    .nao-imprimir,
+    .datatable-bottom {
+        display: none !important;
+    }
+}
+
+/* Cabeçalho das listagens (partial Table/_Header) e filtros. */
+.busca-tabela {
+    border: 1px solid #767676;
+}
+
+.filtros {
+    padding: 25px 0;
+}
+
+.filtros > .uk-grid {
+    padding: 0 40px;
+}
+
+.relatorios .text-header {
+    margin-left: -30px;
+}
+
+/* Listas duplas (grupos e permissões). */
+.lista-dupla .cabecalho-lista {
+    min-height: 40px;
+}
+
+.lista-dupla .acoes-lista .uk-icon-button + .uk-icon-button {
+    margin-top: 10px;
+}
+
+.datatable-wrapper .datatable-container {
+    border-bottom: 0;
+}
+
+.datatable-pagination a,
+.datatable-pagination button {
+    color: #1e1e1e;
+}
+
+/* ---------- Login ---------- */
+.pagina-login,
+.pagina-login button,
+.pagina-login input {
+    font-family: "Montserrat", system-ui, sans-serif;
+}
+
+.pagina-login .grid {
+    display: grid;
+    grid-template: 1fr auto / 60% 40%;
+    grid-template-areas: "aside content" "aside footer";
+}
+
+.pagina-login .aside {
+    grid-area: aside;
+    height: 100vh;
+}
+
+.pagina-login .aside img {
+    height: 100vh;
+    object-fit: cover;
+    width: 100%;
+}
+
+.pagina-login .content {
+    grid-area: content;
+    min-height: calc(100vh - 81px);
+}
+
+.pagina-login .footer {
+    align-items: center;
+    display: flex;
+    grid-area: footer;
+    justify-content: center;
+}
+
+.pagina-login .footer span {
+    padding-bottom: 20px;
+}
+
+@media only screen and (max-width: 960px) {
+    .pagina-login .grid {
+        grid-template: 1fr auto / 1fr;
+        grid-template-areas: "content" "footer";
+    }
+}
+
+/* ---------- Aplicação da prova ---------- */
+.alternativas-prova {
+    list-style: none;
+    padding: 0;
+}
+
+.alternativa-prova {
+    align-items: center;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 12px;
+}
+
+.alternativa-prova:has(input:checked) {
+    background: #eef6fe;
+    border-color: #1e87f0;
+}
+
+.alternativa-prova .letra {
+    font-weight: 700;
+}
+
+.alternativa-prova input[type="radio"] {
+    flex: none;
+    height: 24px;
+    margin: 0;
+    width: 24px;
+}
+
+.alternativa-prova .ql-container.ql-snow,
+.enunciado-prova .ql-container.ql-snow {
+    border: 0;
+}
+
+.alternativa-prova .ql-editor {
+    cursor: pointer;
+    padding: 0;
+}
+
+.enunciado-prova {
+    min-height: 170px;
+}
+
+.alinhar-fim {
+    align-self: flex-end;
+}
+
+.visualmente-oculto:focus {
+    background: #fff;
+    clip: auto;
+    height: auto;
+    left: 8px;
+    padding: 8px 12px;
+    top: 8px;
+    width: auto;
+    z-index: 2000;
+}
+
+/* Quem pede menos movimento no sistema não vê transições nem animações. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

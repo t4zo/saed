@@ -4,16 +4,16 @@
     ViewData["Title"] = "Escola";
 }
 
-<main class="uk-card uk-card-default uk-card-body">
+<div class="uk-card uk-card-default uk-card-body">
     <div class="uk-flex uk-flex-between uk-flex-bottom">
-        <a class="uk-icon-button uk-button-default" asp-action="Index" uk-icon="arrow-left"></a>
+        <a class="uk-icon-button uk-button-default" asp-action="Index" uk-icon="arrow-left" title="Voltar" aria-label="Voltar"></a>
         <span class="uk-card-title uk-text-uppercase uk-text-center">Adicionar Escola</span>
-        <button class="uk-icon-button uk-button-primary" uk-icon="check" onclick="document.querySelector('.form').submit();"></button>
+        <button type="submit" form="formulario" class="uk-icon-button uk-button-primary" uk-icon="check" title="Salvar" aria-label="Salvar"></button>
     </div>
 
     <hr class="uk-list-divider" />
 
-    <form class="uk-grid-row-small form" uk-grid asp-action="Create">
+    <form id="formulario" class="uk-grid-row-small form" uk-grid asp-action="Create">
         <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
         <div class="uk-width-1-5">
             <label asp-for="Inep" class="uk-form-label"></label>
@@ -71,4 +71,4 @@
             <span asp-validation-for="Telefone" class="text-danger"></span>
         </div>
     </form>
-</main>
+</div>

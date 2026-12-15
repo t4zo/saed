@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SAED.Persistence.Data;
+using SAED.Persistence.i18n;
 using SAED.Persistence.Identity;
 using SAED.Web.Authorization;
 using SAED.Web.Extensions;
@@ -72,7 +73,8 @@ namespace SAED.Web
                     configureOptions.User.RequireUniqueEmail = false;
                 })
                 .AddRoles<ApplicationRole>()
-                .AddEntityFrameworkStores<ApplicationDbContext>();
+                .AddEntityFrameworkStores<ApplicationDbContext>()
+                .AddErrorDescriber<PortugueseIdentityErrorDescriber>();
 
             // As chaves que protegem os cookies de login, de sessão e do antiforgery ficam no
             // PostgreSQL (tabela DataProtectionKeys). Assim elas sobrevivem a deploys e reinícios do
@@ -214,10 +216,10 @@ namespace SAED.Web
                         // URL com hash do conteúdo (asp-append-version): pode ficar em cache por 1 ano.
                         headers.CacheControl = "public, max-age=31536000, immutable";
                     }
-                    else if (path.StartsWithSegments("/libs"))
+                    else if (path.StartsWithSegments("/dist/assets"))
                     {
-                        // Bibliotecas de terceiros, com versão fixa no libman.json.
-                        headers.CacheControl = "public, max-age=604800";
+                        // Fontes e imagens do build do front-end: o nome já tem o hash do conteúdo.
+                        headers.CacheControl = "public, max-age=31536000, immutable";
                     }
                     else
                     {
@@ -228,7 +230,8 @@ namespace SAED.Web
             app.UseCookiePolicy();
 
             app.UseRouting();
-            // app.UseRequestLocalization();
+            // Datas e números em pt-BR em todas as requisições (o navegador não escolhe a cultura).
+            app.UseRequestLocalization(localizationOptions);
 
             app.UseAuthentication();
             app.UseAuthorization();

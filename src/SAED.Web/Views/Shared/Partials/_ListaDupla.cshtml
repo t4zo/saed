@@ -1,0 +1,50 @@
+@model SAED.Web.Areas.Administrador.ViewModels.ListaDuplaViewModel
+
+@* Duas listas para escolher grupos ou permissões (comportamento em Assets/js/lista-dupla.js). *@
+@{
+    var escolhidos = (Model.Escolhidos ?? Enumerable.Empty<string>()).Distinct().OrderBy(x => x, StringComparer.CurrentCulture).ToList();
+    var disponiveis = (Model.Todos ?? Enumerable.Empty<string>()).Except(escolhidos).OrderBy(x => x, StringComparer.CurrentCulture).ToList();
+    var id = Model.Campo;
+}
+
+<fieldset class="uk-fieldset lista-dupla" data-lista-dupla>
+    <legend class="uk-legend">@Model.Titulo</legend>
+    <div class="uk-grid uk-grid-column-small uk-margin-small-top" uk-grid>
+        <div class="uk-width-2-5@s">
+            <div class="uk-flex uk-flex-between uk-flex-middle cabecalho-lista">
+                <label for="@(id)-disponiveis" class="uk-form-label uk-text-bold">Disponíveis</label>
+                <input type="search" class="uk-input uk-form-small uk-width-1-2" placeholder="Pesquisar"
+                       aria-label="Pesquisar em @Model.Titulo.ToLower() disponíveis" data-filtrar="#@(id)-disponiveis" />
+            </div>
+            <select id="@(id)-disponiveis" multiple size="10" class="uk-select" data-disponiveis>
+                @foreach (var item in disponiveis)
+                {
+                    <option>@item</option>
+                }
+            </select>
+            <button type="button" class="uk-button uk-button-small uk-button-primary uk-width-1-1" data-acao="adicionar-todos">Escolher todos</button>
+            <p class="uk-text-small uk-text-meta">Duplo clique ou Enter move o item. Segure Ctrl (Command, no Mac) para selecionar vários.</p>
+        </div>
+        <div class="uk-width-1-5@s uk-flex uk-flex-column uk-flex-center uk-flex-middle acoes-lista">
+            <button type="button" class="uk-icon-button uk-button-primary" uk-icon="arrow-right" data-acao="adicionar"
+                    title="Adicionar selecionados" aria-label="Adicionar selecionados"></button>
+            <button type="button" class="uk-icon-button uk-button-danger" uk-icon="arrow-left" data-acao="remover"
+                    title="Remover selecionados" aria-label="Remover selecionados"></button>
+        </div>
+        <div class="uk-width-2-5@s">
+            <div class="uk-flex uk-flex-between uk-flex-middle cabecalho-lista">
+                <label for="@id" class="uk-form-label uk-text-bold">Escolhidos</label>
+                <input type="search" class="uk-input uk-form-small uk-width-1-2" placeholder="Pesquisar"
+                       aria-label="Pesquisar em @Model.Titulo.ToLower() escolhidos" data-filtrar="#@id" />
+            </div>
+            <select id="@id" name="@Model.Campo" multiple size="10" class="uk-select" data-escolhidas>
+                @foreach (var item in escolhidos)
+                {
+                    <option>@item</option>
+                }
+            </select>
+            <button type="button" class="uk-button uk-button-small uk-button-danger uk-width-1-1" data-acao="remover-todos">Remover todos</button>
+        </div>
+    </div>
+    <p class="visualmente-oculto" aria-live="polite" data-aviso></p>
+</fieldset>

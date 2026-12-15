@@ -1,25 +1,14 @@
 ﻿@model SAED.Web.Areas.Aplicador.ViewModels.DashboardAplicadorViewModel
-
-@section Styles {
-    <style>
-        .uk-card {
-            max-width: 480px;
-            width: 100%;
-        }
-    </style>
-}
-
-<body>
 <main class="uk-height-viewport uk-flex uk-flex-1 uk-flex-center uk-flex-middle">
-    <div class="uk-card uk-card-default uk-card-body">
-        <h2 class="uk-card-title uk-text-center">Selecionar Aluno</h2>
+    <div class="uk-card uk-card-default uk-card-body cartao-estreito">
+        <h1 class="uk-card-title uk-text-center">Selecionar Aluno</h1>
 
         <hr class="uk-list-divider" />
         <form asp-controller="Selecao" asp-action="Index" method="post">
             <p class="uk-text-lead uk-text-small">Olá @User.Identity?.Name, por favor, selecione uma escola!</p>
             <div class="uk-grid uk-grid-row-small" uk-grid>
                 <div class="uk-width-1-1">
-                    <label class="uk-form-label">Escola</label>
+                    <label for="@(ViewBag.AlunoPreenchido ? "Escola_Nome" : "EscolaId")" class="uk-form-label">Escola</label>
                     @if (ViewBag.AlunoPreenchido)
                     {
                         <input asp-for="EscolaId" class="uk-input" value="@ViewBag.aluno.Turma.Sala.EscolaId" hidden readonly />
@@ -27,13 +16,13 @@
                     }
                     else
                     {
-                        <select asp-for="EscolaId" class="uk-select" asp-items="ViewBag.EscolaId" )>
+                        <select asp-for="EscolaId" class="uk-select" asp-items="ViewBag.EscolaId" data-cascata-url="@(ApiConstants.BaseUrl)/etapas?escolaId={valor}" data-cascata-alvo="#EtapaId" data-cascata-limpar="#TurmaId,#AlunoId">
                             <option value="">---------</option>
                         </select>
                     }
                 </div>
                 <div class="uk-width-1-1">
-                    <label class="uk-form-label">Etapa</label>
+                    <label for="@(ViewBag.AlunoPreenchido ? "Etapa_Nome" : "EtapaId")" class="uk-form-label">Etapa</label>
                     @if (ViewBag.AlunoPreenchido)
                     {
                         <input asp-for="EtapaId" class="uk-input" value="@ViewBag.aluno.Turma.EtapaId" hidden readonly />
@@ -41,13 +30,13 @@
                     }
                     else
                     {
-                        <select asp-for="EtapaId" class="uk-select" disabled>
+                        <select asp-for="EtapaId" class="uk-select" disabled data-cascata-url="@(ApiConstants.BaseUrl)/turmas?escolaId={#EscolaId}&etapaId={valor}" data-cascata-alvo="#TurmaId" data-cascata-limpar="#AlunoId">
                             <option value="">---------</option>
                         </select>
                     }
                 </div>
                 <div class="uk-width-1-1">
-                    <label class="uk-form-label">Turma</label>
+                    <label for="@(ViewBag.AlunoPreenchido ? "Turma_Nome" : "TurmaId")" class="uk-form-label">Turma</label>
                     @if (ViewBag.AlunoPreenchido)
                     {
                         <input asp-for="TurmaId" class="uk-input" value="@ViewBag.aluno.TurmaId" hidden readonly />
@@ -55,13 +44,13 @@
                     }
                     else
                     {
-                        <select asp-for="TurmaId" class="uk-select" disabled>
+                        <select asp-for="TurmaId" class="uk-select" disabled data-cascata-url="@(ApiConstants.BaseUrl)/alunos?turmaId={valor}" data-cascata-alvo="#AlunoId">
                             <option value="">---------</option>
                         </select>
                     }
                 </div>
                 <div class="uk-width-1-1">
-                    <label class="uk-form-label">Aluno</label>
+                    <label for="@(ViewBag.AlunoPreenchido ? "Aluno_Nome" : "AlunoId")" class="uk-form-label">Aluno</label>
                     @if (ViewBag.AlunoPreenchido)
                     {
                         <input asp-for="AlunoId" class="uk-input" value="@ViewBag.aluno.Id" hidden readonly />
@@ -69,7 +58,7 @@
                     }
                     else
                     {
-                        <select asp-for="AlunoId" class="uk-select" disabled>
+                        <select asp-for="AlunoId" class="uk-select" disabled data-cascata-vazio="Todos os alunos desta turma já fizeram a avaliação">
                             <option value="">---------</option>
                         </select>
                     }
@@ -77,94 +66,8 @@
             </div>
             <div class="uk-flex uk-flex-center uk-margin-top">
                 <a class="uk-button uk-button-default" href="/avaliacoes">Voltar</a>
-                @if (ViewBag.AlunoPreenchido)
-                {
-                    <button class="uk-button uk-button-primary uk-flex-1 btn-confirm">Entrar</button>
-                }
-                else
-                {
-                    <button class="uk-button uk-button-primary uk-flex-1 btn-confirm" disabled>Entrar</button>
-                }
+                <button type="submit" class="uk-button uk-button-primary uk-flex-1" data-habilitar-com="#AlunoId">Entrar</button>
             </div>
         </form>
     </div>
 </main>
-
-@section Scripts {
-    <script type="text/javascript" src="~/scripts/filterNestedFields.js" asp-append-version="true"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded",
-            () => {
-
-                addInputEventListeners();
-                validateConfirmButton();
-
-                function addInputEventListeners() {
-                    const escolaField = document.querySelector("#EscolaId");
-                    const etapaField = document.querySelector("#EtapaId");
-                    const turmaField = document.querySelector("#TurmaId");
-                    const alunoField = document.querySelector("#AlunoId");
-
-                    escolaField.addEventListener("change",
-                        () => {
-                            filterNestedFields(`@ApiConstants.BaseUrl/etapas?escolaId=${escolaField.value}`, "#EtapaId");
-
-                            etapaField.selectedIndex = 0;
-                            etapaField.disabled = true;
-
-                            turmaField.selectedIndex = 0;
-                            turmaField.disabled = true;
-
-                            alunoField.selectedIndex = 0;
-                            alunoField.disabled = true;
-
-                            alunoField.dispatchEvent(new Event('change'));
-                        }
-                    );
-
-                    etapaField.addEventListener("change",
-                        () => {
-                            filterNestedFields(`@ApiConstants.BaseUrl/turmas?escolaId=${escolaField.value}&etapaId=${etapaField.value}`, "#TurmaId");
-
-                            turmaField.selectedIndex = 0;
-                            turmaField.disabled = true;
-
-                            alunoField.selectedIndex = 0;
-                            alunoField.disabled = true;
-
-                            alunoField.dispatchEvent(new Event('change'));
-                        }
-                    );
-
-                    turmaField.addEventListener("change",
-                        () => {
-                            filterNestedFields(`@ApiConstants.BaseUrl/alunos?turmaId=${turmaField.value}`, "#AlunoId");
-
-                            alunoField.selectedIndex = 0;
-                            alunoField.disabled = true;
-
-                            alunoField.dispatchEvent(new Event('change'));
-                        }
-                    );
-                }
-
-                function validateConfirmButton() {
-                    const btn = document.querySelector(".btn-confirm");
-                    const alunoField = document.querySelector("#AlunoId");
-
-                    alunoField.addEventListener('change',
-                        () => {
-                            console.log(alunoField.options.selectedIndex);
-                            if (alunoField.options.selectedIndex === 0) {
-                                btn.setAttribute('disabled', 'true');
-                            } else {
-                                btn.removeAttribute('disabled');
-                            }
-                        }
-                    );
-                }
-            });
-    </script>
-}
-
-</body>

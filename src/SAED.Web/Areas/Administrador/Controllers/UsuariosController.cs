@@ -54,21 +54,32 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(UsuarioViewModel viewModel)
         {
-            var errors = await _userService.ValidatePasswordAsync(viewModel.Password);
-
-            if (errors.Any())
+            var errors = (await _userService.ValidatePasswordAsync(viewModel.Password)).ToList();
+            if (errors.Count == 0)
             {
-                return RedirectToAction(nameof(Create));
+                var user = new ApplicationUser { UserName = viewModel.Usuario.UserName, Email = viewModel.Usuario.Email };
+                var result = await _userManager.CreateAsync(user, viewModel.Password);
+                if (result.Succeeded)
+                {
+                    return await ConcluirCriacaoAsync(user, viewModel);
+                }
+
+                errors.AddRange(result.Errors);
             }
 
-            var user = new ApplicationUser { UserName = viewModel.Usuario.UserName, Email = viewModel.Usuario.Email };
-            var result = await _userManager.CreateAsync(user, viewModel.Password);
-
-            if (!result.Succeeded)
+            // Volta ao formulário com o motivo (senha fraca, e-mail repetido...) e o que já foi preenchido.
+            foreach (var error in errors)
             {
-                return RedirectToAction(nameof(Create));
+                ModelState.AddModelError(string.Empty, error.Description);
             }
 
+            ViewBag.AllRoles = _context.Roles.Select(x => x.Name).OrderBy(role => role).ToList();
+            ViewBag.AllPermissions = typeof(Permissions).GetAllPublicConstantValues<string>().OrderBy(permission => permission).ToList();
+            return View(viewModel);
+        }
+
+        private async Task<IActionResult> ConcluirCriacaoAsync(ApplicationUser user, UsuarioViewModel viewModel)
+        {
             if (viewModel.RolesEscolhidas is not null)
             {
                 await _userManager.AddToRolesAsync(user, viewModel.RolesEscolhidas);

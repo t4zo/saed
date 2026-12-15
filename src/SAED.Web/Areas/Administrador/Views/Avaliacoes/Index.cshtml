@@ -4,7 +4,7 @@
     ViewData["Title"] = "Avaliacoes";
 }
 
-<main class="uk-card uk-card-default uk-card-body">
+<div class="uk-card uk-card-default uk-card-body">
     @{ await Html.RenderPartialAsync("Partials/Table/_Header", new TableHeader { Header = "Avaliações", Controller = "Avaliacoes", Action = "Avaliacoes" }); }
     <div class="uk-overflow-auto">
         <table id="dataTable" class="uk-table uk-table-hover uk-table-middle uk-table-striped">
@@ -36,4 +36,4 @@
             </tbody>
         </table>
     </div>
-</main>
+</div>

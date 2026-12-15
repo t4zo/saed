@@ -19,12 +19,7 @@ resultado por município, distrito, escola, etapa, turma e aluno.
 
 ## Rodando localmente
 
-Pré-requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download), Docker e a ferramenta LibMan, que baixa as
-bibliotecas de front-end para `wwwroot/libs`:
-
-```bash
-dotnet tool install -g Microsoft.Web.LibraryManager.Cli --version 3.0.114
-```
+Pré-requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download), [Node.js 22](https://nodejs.org) e Docker.
 
 1. Suba o PostgreSQL:
 
@@ -32,11 +27,13 @@ dotnet tool install -g Microsoft.Web.LibraryManager.Cli --version 3.0.114
    docker compose up -d db
    ```
 
-2. Baixe as bibliotecas de front-end:
+2. Gere o front-end (JavaScript e CSS em `src/SAED.Web/Assets`, empacotados pelo esbuild em `wwwroot/dist`):
 
    ```bash
-   cd src/SAED.Web && libman restore && cd ../..
+   cd src/SAED.Web && npm ci && npm run build && cd ../..
    ```
+
+   Enquanto mexe em `Assets`, `npm run watch` refaz o pacote a cada alteração.
 
 3. Rode a aplicação:
 
@@ -97,13 +94,26 @@ dotnet ef migrations add NomeDaMigration --project ../SAED.Persistence
 A aplicação aplica as migrations pendentes ao iniciar. Se algo falhar, ela encerra com erro em vez de subir com o
 banco inconsistente.
 
+## Front-end
+
+Sem JavaScript nem CSS dentro das views: a política de segurança (CSP) só aceita scripts servidos pelo próprio
+site. Os comportamentos são ligados por atributos `data-*`, descritos no início de cada arquivo em
+`src/SAED.Web/Assets/js`:
+
+- `app.js`: em todas as páginas. UIkit, tabelas (`simple-datatables`), listas de escolha dupla, campos em cascata
+  (`data-cascata-url`), confirmação antes de remover (`data-confirmar`), máscara de CPF e outros.
+- `editor.js`: só nas telas de questões. Editor Quill.
+
+As fontes também são servidas pelo site (pacotes `@fontsource`).
+
 ## CI/CD e deploy
 
 O workflow `.github/workflows/ci-cd.yml` roda em todo push e pull request:
 
 1. **Build e testes:** build, verificação de formatação, testes unitários e de integração (com um PostgreSQL de
    serviço) e resumo da cobertura.
-2. **Segurança:** falha se houver pacote NuGet com vulnerabilidade conhecida ou segredo no código (gitleaks).
+2. **Segurança:** falha se houver pacote NuGet com vulnerabilidade conhecida, pacote npm com vulnerabilidade
+   alta ou crítica, ou segredo no código (gitleaks).
 3. **Imagem Docker:** build da imagem. Na `main`, também a publica em `ghcr.io/t4zo/saed`.
 4. **Deploy (só na `main`):** dispara o webhook do Dokploy, espera `https://saed.taciosc.com/version.txt` servir o
    commit publicado e confere a página inicial e os cabeçalhos de segurança.

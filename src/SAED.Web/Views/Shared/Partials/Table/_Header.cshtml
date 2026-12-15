@@ -5,9 +5,9 @@
         <h1 class="uk-card-title">@Model.Header</h1>
     </div>
     <div class="uk-width-expand uk-visible@s">
-        <form class="uk-search uk-search-navbar uk-width-expand" style="border: 1px solid grey;">
-            <span uk-search-icon></span>
-            <input class="uk-search-input dataTable-custom-input" type="search" placeholder="Pesquisar" />
+        <form class="uk-search uk-search-navbar uk-width-expand busca-tabela" role="search">
+            <span uk-search-icon aria-hidden="true"></span>
+            <input class="uk-search-input" type="search" placeholder="Pesquisar" aria-label="Pesquisar em @Model.Header" data-busca-tabela />
         </form>
     </div>
     @if (User.HasClaim(x => x.Value == $"Permissions.{Model.Controller}.Create"))
@@ -16,14 +16,15 @@
             <a class="uk-icon-button uk-button-danger" uk-icon="plus"
                asp-area="Administrador"
                asp-controller=@Model.Controller
-               asp-action="Create">
+               asp-action="Create"
+               title="Adicionar" aria-label="Adicionar">
             </a>
         </div>
     }
 </div>
 <div class="uk-width-expand uk-hidden@s uk-margin-small-bottom">
-    <form class="uk-search uk-search-navbar uk-width-expand" style="border: 1px solid grey;">
-        <span uk-search-icon></span>
-        <input class="uk-search-input dataTable-custom-input" type="search" placeholder="Pesquisar" />
+    <form class="uk-search uk-search-navbar uk-width-expand busca-tabela" role="search">
+        <span uk-search-icon aria-hidden="true"></span>
+        <input class="uk-search-input" type="search" placeholder="Pesquisar" aria-label="Pesquisar em @Model.Header" data-busca-tabela />
     </form>
 </div>

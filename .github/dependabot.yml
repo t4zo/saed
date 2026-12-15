@@ -20,6 +20,16 @@ updates:
       - dependency-name: "Npgsql*"
         update-types: ["version-update:semver-major"]
 
+  - package-ecosystem: npm
+    directory: "/src/SAED.Web"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      front-end:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: docker
     directory: "/"
     schedule:

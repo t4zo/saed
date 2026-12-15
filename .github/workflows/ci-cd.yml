@@ -115,6 +115,18 @@ jobs:
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.0 \
             dir /repo --redact --no-banner --exit-code 1
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Bloqueia a partir de "high". O Quill 2.0.3 tem um alerta "low" na exportação para HTML
+      # (getSemanticHTML), que o sistema não usa: as questões são exibidas pelo próprio editor.
+      - name: Pacotes npm vulneráveis
+        working-directory: src/SAED.Web
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+
   image:
     name: Imagem Docker (GHCR)
     needs: [build-test, security]

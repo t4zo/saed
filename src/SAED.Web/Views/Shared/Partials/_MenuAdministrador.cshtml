@@ -1,0 +1,139 @@
+@using static SAED.Core.Constants.AuthorizationConstants
+
+@* Menu do painel, usado na barra lateral e no menu do celular/tablet. *@
+@functions {
+    private bool Atual(string controller) =>
+        string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), controller, StringComparison.OrdinalIgnoreCase);
+}
+<li class="@(Atual("Dashboard") ? "uk-active" : null)">
+    <a aria-current="@(Atual("Dashboard") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Dashboard" asp-action="Index">Início</a>
+</li>
+
+@if (User.HasClaim(x => x.Value == Permissions.Grupos.View) || User.HasClaim(x => x.Value == Permissions.Usuarios.View))
+{
+    <li class="uk-nav-header">Segurança</li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Grupos.View))
+{
+    <li class="@(Atual("Grupos") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Grupos") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Grupos" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Grupos</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Usuarios.View))
+{
+    <li class="@(Atual("Usuarios") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Usuarios") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Usuarios" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Usuários</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Grupos.View) || User.HasClaim(x => x.Value == Permissions.Usuarios.View))
+{
+    <li class="uk-nav-divider"></li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Relatorios.View))
+{
+    <li class="uk-nav-header">
+        <a aria-current="@(Atual("Relatorios") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Relatorios" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Relatórios</a>
+    </li>
+
+    <li class="uk-nav-divider"></li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Distritos.View) || User.HasClaim(x => x.Value == Permissions.Escolas.View) || User.HasClaim(x => x.Value == Permissions.Avaliacoes.View))
+{
+    <li class="uk-nav-header">Básico</li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Avaliacoes.View))
+{
+    <li class="@(Atual("Avaliacoes") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Avaliacoes") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Avaliacoes" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Avaliações</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Distritos.View))
+{
+    <li class="@(Atual("Distritos") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Distritos") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Distritos" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Distritos</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Escolas.View))
+{
+    <li class="@(Atual("Escolas") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Escolas") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Escolas" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Escolas</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Salas.View))
+{
+    <li class="@(Atual("Salas") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Salas") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Salas" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Salas</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Turmas.View))
+{
+    <li class="@(Atual("Turmas") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Turmas") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Turmas" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Turmas</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Alunos.View))
+{
+    <li class="@(Atual("Alunos") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Alunos") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Alunos" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Alunos</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Distritos.View) || User.HasClaim(x => x.Value == Permissions.Escolas.View) || User.HasClaim(x => x.Value == Permissions.Avaliacoes.View))
+{
+    <li class="uk-nav-divider"></li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.AvaliacaoDisciplinasEtapas.View) || User.HasClaim(x => x.Value == Permissions.Temas.View) || User.HasClaim(x => x.Value == Permissions.Descritores.View) || User.HasClaim(x => x.Value == Permissions.Questoes.View) || User.HasClaim(x => x.Value == Permissions.Alternativas.View))
+{
+    <li class="uk-nav-header">Elaboração</li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.AvaliacaoDisciplinasEtapas.View))
+{
+    <li class="@(Atual("AvaliacaoDisciplinasEtapas") ? "uk-active" : null)">
+        <a aria-current="@(Atual("AvaliacaoDisciplinasEtapas") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="AvaliacaoDisciplinasEtapas" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Disciplinas</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Temas.View))
+{
+    <li class="@(Atual("Temas") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Temas") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Temas" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Temas</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Descritores.View))
+{
+    <li class="@(Atual("Descritores") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Descritores") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Descritores" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Descritores</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Questoes.View))
+{
+    <li class="@(Atual("Questoes") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Questoes") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Questoes" asp-action="Index"><span class="uk-margin-small-right" uk-icon="table" aria-hidden="true"></span> Questões</a>
+    </li>
+}
+
+@if (User.HasClaim(x => x.Value == Permissions.Disciplinas.View) || User.HasClaim(x => x.Value == Permissions.Temas.View) || User.HasClaim(x => x.Value == Permissions.Descritores.View) || User.HasClaim(x => x.Value == Permissions.Questoes.View) || User.HasClaim(x => x.Value == Permissions.Alternativas.View))
+{
+    <li class="uk-nav-divider"></li>
+}
+
+<li class="uk-margin-top uk-margin-bottom">
+    <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+        <button type="submit" class="botao-link uk-text-danger"><span class="uk-margin-small-right" uk-icon="arrow-left" aria-hidden="true"></span> Sair</button>
+    </form>
+</li>

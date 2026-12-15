@@ -6,4 +6,5 @@
 .vscode
 */bin
 */obj
-**/.toolstarget
+**/.toolstarget**/node_modules
+**/wwwroot/dist

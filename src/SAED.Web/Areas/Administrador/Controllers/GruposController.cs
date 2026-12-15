@@ -50,7 +50,14 @@ namespace SAED.Web.Areas.Administrador.Controllers
             var result = await _roleManager.CreateAsync(new ApplicationRole { Name = viewModel.Nome });
             if (!result.Succeeded)
             {
-                return RedirectToAction(nameof(Create));
+                // Volta ao formulário com o motivo (nome repetido, por exemplo) e o que já foi escolhido.
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+
+                ViewBag.AllPermissions = typeof(Permissions).GetAllPublicConstantValues<string>().OrderBy(permission => permission);
+                return View(viewModel);
             }
 
             var role = await _roleManager.FindByNameAsync(viewModel.Nome);

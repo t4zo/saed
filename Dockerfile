@@ -1,9 +1,15 @@
+# Front-end: bibliotecas do npm empacotadas com esbuild em wwwroot/dist
+FROM node:22-alpine AS assets
+WORKDIR /assets
+COPY src/SAED.Web/package.json src/SAED.Web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY src/SAED.Web/build.mjs ./
+COPY src/SAED.Web/Assets ./Assets
+RUN npm run build
+
 # https://hub.docker.com/_/microsoft-dotnet
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-RUN dotnet tool install -g Microsoft.Web.LibraryManager.Cli --version 3.0.114
 WORKDIR /var/www/app
-
-ENV PATH="$PATH:/root/.dotnet/tools"
 
 # copy csproj and restore as distinct layers
 COPY "*.sln" global.json Directory.Build.props Directory.Packages.props ./
@@ -16,9 +22,7 @@ RUN dotnet restore
 
 # copy everything else and build app
 COPY . .
-WORKDIR /var/www/app/src/SAED.Web
-RUN libman restore
-RUN sed -i -e 's/T.wrapper.querySelector(".dataTable-input")/document.querySelector(".dataTable-custom-input")/g' wwwroot/libs/vanilla-datatables/dist/vanilla-dataTables.min.js
+COPY --from=assets /assets/wwwroot/dist ./src/SAED.Web/wwwroot/dist
 
 FROM build AS publish
 WORKDIR /var/www/app/src/SAED.Web
