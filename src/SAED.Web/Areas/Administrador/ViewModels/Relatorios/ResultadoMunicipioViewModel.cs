@@ -14,7 +14,7 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
         public int QtdRespostasCorretas { get; set; }
         public int QtdQuestoes { get; set; }
         public int QtdAlunos { get; set; }
-        public double TaxaAcerto => (double) QtdRespostasCorretas / (QtdQuestoes * QtdAlunos) * 100;
+        public double TaxaAcerto => (double)QtdRespostasCorretas / (QtdQuestoes * QtdAlunos) * 100;
 
         public bool Equals(ResultadoMunicipioViewModel other)
         {
@@ -28,7 +28,7 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
             if (obj.GetType() != GetType()) return false;
-            return Equals((ResultadoMunicipioViewModel) obj);
+            return Equals((ResultadoMunicipioViewModel)obj);
         }
 
         public override int GetHashCode()

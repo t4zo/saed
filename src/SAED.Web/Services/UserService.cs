@@ -22,15 +22,15 @@ namespace SAED.Web.Services
         {
             var user = new ApplicationUser { UserName = username, Email = email };
             var result = await _userManager.CreateAsync(user, cpf);
-            
+
             if (result.Succeeded)
             {
                 await _userManager.AddToRoleAsync(user, AuthorizationConstants.Roles.Aluno);
             }
-            
+
             return result;
         }
-        
+
         public async Task<IdentityResult> UpdateUserAsync(Aluno novoAluno, Aluno alunoOriginal)
         {
             var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Email == alunoOriginal.Cpf.Normalize());

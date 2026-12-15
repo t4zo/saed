@@ -5,6 +5,7 @@ using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Web.Extensions;
+using SAED.Web.Filters;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -22,6 +23,7 @@ namespace SAED.Web.Areas.Api.Controllers
             _context = context;
         }
 
+        [RequerSelecao]
         [Authorize(Permissions.Selecao.View)]
         public async Task<ActionResult<IEnumerable<Aluno>>> Get(int turmaId)
         {

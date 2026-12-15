@@ -21,7 +21,7 @@
         </dl>
     </section>
     <div class="uk-flex uk-flex-between uk-margin-small-left uk-margin-small-right">
-        <h4>Quantidade de Alunos: @Model.ResultadoMunicipioViewModel.Select(x => x.QtdAlunos).First()</h4>
+        <h4>Quantidade de Alunos: @Model.ResultadoMunicipioViewModel.Select(x => x.QtdAlunos).FirstOrDefault()</h4>
         <div class="uk-text-meta">Taxa de corte: @ApplicationConstants.TaxaCorte%</div>
     </div>
     <table id="dataTable" class="uk-table uk-table-hover uk-text-center uk-table-striped">

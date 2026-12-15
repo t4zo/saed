@@ -7,12 +7,14 @@ using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Web.Areas.Aplicador.ViewModels;
 using SAED.Web.Extensions;
+using SAED.Web.Filters;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace SAED.Web.Areas.Aplicador.Controllers
 {
     [Area(AuthorizationConstants.Areas.Aplicador)]
+    [RequerSelecao]
     public class SelecaoController : Controller
     {
         private readonly ApplicationDbContext _context;

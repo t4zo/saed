@@ -4,6 +4,7 @@ using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Web.Areas.Administrador.ViewModels.Relatorios;
 using SAED.Web.Extensions;
+using SAED.Web.Filters;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
     {
         //[HttpGet("[area]/[controller]/r102")]
         //public async Task<IActionResult> R102ConsolidadoporDistrito()
+        [RequerSelecao]
         public async Task<IActionResult> R102()
         {
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);

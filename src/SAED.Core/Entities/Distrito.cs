@@ -13,7 +13,7 @@ namespace SAED.Core.Entities
         public int Distancia { get; set; }
         public ICollection<Escola> Escolas { get; }
         public int Id { get; set; }
-        
+
         private Distrito()
         {
             Escolas = new List<Escola>();
@@ -22,7 +22,7 @@ namespace SAED.Core.Entities
         public Distrito(int id, string nome, Zona zona, int distancia) : this(id, nome, zona, distancia, new List<Escola>())
         {
         }
-        
+
         public Distrito(int id, string nome, Zona zona, int distancia, ICollection<Escola> escolas)
         {
             Id = id;
@@ -34,7 +34,7 @@ namespace SAED.Core.Entities
             {
                 throw new DataException("Escola com distritoId inválido");
             }
-            
+
             Escolas = escolas;
         }
 
@@ -51,7 +51,7 @@ namespace SAED.Core.Entities
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
             if (obj.GetType() != GetType()) return false;
-            return Equals((Distrito) obj);
+            return Equals((Distrito)obj);
         }
 
         public override int GetHashCode()

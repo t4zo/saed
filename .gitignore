@@ -263,3 +263,8 @@ pub/
 
 # Variáveis locais do docker compose (senhas)
 .env
+
+# Testes e cobertura
+TestResults/
+coverage/
+.tools/

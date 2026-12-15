@@ -57,6 +57,11 @@ namespace SAED.Web.Controllers
         {
             var avaliacao = await _context.Avaliacoes.FindAsync(id);
 
+            if (avaliacao is null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
             HttpContext.Session.Set(SessionConstants.Avaliacao, avaliacao);
 
             if (User.IsInRole(Roles.Superuser) || User.IsInRole(Roles.Administrador))

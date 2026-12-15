@@ -1,0 +1,112 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+using SAED.Core.Entities;
+using SAED.Persistence.Data;
+using SAED.Web;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace SAED.IntegrationTests
+{
+    // Sobe a aplicação inteira (TestServer) contra um PostgreSQL real, num banco
+    // criado só para esta execução e apagado no fim.
+    //
+    // Conexão: variável SAED_TEST_POSTGRES (sem Database). Padrão: postgres local
+    // do docker-compose (docker compose up -d db).
+    public class SaedFactory : WebApplicationFactory<Program>, IAsyncLifetime
+    {
+        public const string AdminEmail = "admin.teste@saed.local";
+        public const string AplicadorEmail = "aplicador.teste@saed.local";
+        public const string AlunoCpf = "52998224725";
+        public const string Senha = "SenhaDeTeste123";
+        public const int AvaliacaoId = 1;
+
+        private readonly string _baseConnection;
+        private readonly string _database = $"saed_tests_{Guid.NewGuid():N}";
+
+        public SaedFactory()
+        {
+            _baseConnection = Environment.GetEnvironmentVariable("SAED_TEST_POSTGRES")
+                ?? "Host=localhost;Port=5432;Username=postgres;Password=123qwe";
+        }
+
+        public string ConnectionString => new NpgsqlConnectionStringBuilder(_baseConnection) { Database = _database }.ConnectionString;
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            // Produção, mas sem dados de demonstração e com usuários só de teste.
+            builder.UseEnvironment(Environments.Production);
+            builder.ConfigureAppConfiguration((_, config) =>
+            {
+                config.AddInMemoryCollection(new Dictionary<string, string>
+                {
+                    ["ConnectionStrings:DefaultConnection"] = ConnectionString,
+                    ["AppOptions:Users:0:UserName"] = AdminEmail,
+                    ["AppOptions:Users:0:Email"] = AdminEmail,
+                    ["AppOptions:Users:0:Password"] = Senha,
+                    ["AppOptions:Users:0:Roles:0"] = "Administrador",
+                    ["AppOptions:Users:1:UserName"] = AplicadorEmail,
+                    ["AppOptions:Users:1:Email"] = AplicadorEmail,
+                    ["AppOptions:Users:1:Password"] = Senha,
+                    ["AppOptions:Users:1:Roles:0"] = "Aplicador",
+                    ["AppOptions:Users:2:UserName"] = AlunoCpf,
+                    ["AppOptions:Users:2:Email"] = AlunoCpf,
+                    ["AppOptions:Users:2:Password"] = Senha,
+                    ["AppOptions:Users:2:Roles:0"] = "Aluno",
+                });
+            });
+        }
+
+        // O Main não roda sob o WebApplicationFactory: aplica migrations e seed aqui.
+        protected override IHost CreateHost(IHostBuilder builder)
+        {
+            var host = base.CreateHost(builder);
+            Program.PrepareDatabaseAsync(host).GetAwaiter().GetResult();
+            SeedTestDataAsync(host).GetAwaiter().GetResult();
+            return host;
+        }
+
+        // Em Production o seed não cria avaliações: uma avaliação vazia para os testes.
+        private static async Task SeedTestDataAsync(IHost host)
+        {
+            using var scope = host.Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            if (!await context.Avaliacoes.AnyAsync(x => x.Id == AvaliacaoId))
+            {
+                context.Avaliacoes.Add(new Avaliacao(AvaliacaoId, "TESTE.1", StatusAvaliacao.EmAndamento));
+                await context.SaveChangesAsync();
+            }
+        }
+
+        public SaedClient CreateSaedClient()
+        {
+            // HTTPS: os cookies saem com Secure e não seriam reenviados em http.
+            var client = CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false,
+                BaseAddress = new Uri("https://localhost"),
+            });
+            return new SaedClient(client);
+        }
+
+        public Task InitializeAsync() => Task.CompletedTask;
+
+        async Task IAsyncLifetime.DisposeAsync()
+        {
+            await base.DisposeAsync();
+
+            NpgsqlConnection.ClearAllPools();
+            await using var connection = new NpgsqlConnection(_baseConnection);
+            await connection.OpenAsync();
+            await using var command = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{_database}\" WITH (FORCE)", connection);
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+}

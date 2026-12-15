@@ -8,6 +8,7 @@ ENV PATH="$PATH:/root/.dotnet/tools"
 # copy csproj and restore as distinct layers
 COPY "*.sln" global.json Directory.Build.props Directory.Packages.props ./
 COPY "./tests/UnitTests/*.csproj" "./tests/UnitTests/"
+COPY "./tests/IntegrationTests/*.csproj" "./tests/IntegrationTests/"
 COPY "./src/SAED.Api/*.csproj" "./src/SAED.Api/"
 COPY "./src/SAED.Core/*.csproj" "./src/SAED.Core/"
 COPY "./src/SAED.Persistence/*.csproj" "./src/SAED.Persistence/"

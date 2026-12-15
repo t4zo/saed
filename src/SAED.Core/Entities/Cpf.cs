@@ -16,7 +16,7 @@ namespace SAED.Core.Entities
         {
             Codigo = codigo;
         }
-        
+
         // Para listagens: mostra só os dígitos do meio (ex.: ***.371.400-**), como recomenda a LGPD
         // para exibição de CPF. O valor completo continua acessível na tela de edição.
         public string Masked()
@@ -25,137 +25,43 @@ namespace SAED.Core.Entities
             return digits.Length == 11 ? $"***.{digits.Substring(3, 3)}.{digits.Substring(6, 3)}-**" : "***";
         }
 
-        public bool IsValid()
+        public bool IsValid() => IsValid(Codigo);
+
+        // Valida os dois dígitos verificadores. Aceita com ou sem pontuação (000.000.000-00).
+        public static bool IsValid(string codigo)
         {
-            var multiplicador1 = new[] { 10, 9, 8, 7, 6, 5, 4, 3, 2 };
-            var multiplicador2 = new[] { 11, 10, 9, 8, 7, 6, 5, 4, 3, 2 };
+            if (string.IsNullOrWhiteSpace(codigo)) return false;
 
-            var cpfNormalized = Codigo.Trim().Replace(".", "").Replace("-", "");
-            if (cpfNormalized.Length != 11) return false;
+            var digits = codigo.Trim().Replace(".", "").Replace("-", "");
+            if (digits.Length != 11 || !digits.All(char.IsAsciiDigit)) return false;
 
-            for (var j = 0; j < 10; j++)
-            {
-                if (j.ToString().PadLeft(11, char.Parse(j.ToString())) == cpfNormalized)
-                {
-                    return false;
-                }
-            }
+            // 000.000.000-00, 111.111.111-11 etc. passam na conta mas não são CPFs válidos.
+            if (digits.Distinct().Count() == 1) return false;
 
-            var tempCpf = cpfNormalized.Substring(0, 9);
+            return DigitoVerificador(digits, 9) == digits[9] - '0'
+                && DigitoVerificador(digits, 10) == digits[10] - '0';
+        }
+
+        private static int DigitoVerificador(string digits, int length)
+        {
             var soma = 0;
-
-            for (var i = 0; i < 9; i++)
+            for (var i = 0; i < length; i++)
             {
-                soma += int.Parse(tempCpf[i].ToString()) * multiplicador1[i];
+                soma += (digits[i] - '0') * (length + 1 - i);
             }
 
             var resto = soma % 11;
-            if (resto < 2)
-            {
-                resto = 0;
-            }
-            else
-            {
-                resto = 11 - resto;
-            }
-
-            var digito = resto.ToString();
-            tempCpf += digito;
-            soma = 0;
-            for (var i = 0; i < 10; i++)
-            {
-                soma += int.Parse(tempCpf[i].ToString()) * multiplicador2[i];
-            }
-
-            resto = soma % 11;
-            if (resto < 2)
-            {
-                resto = 0;
-            }
-            else
-            {
-                resto = 11 - resto;
-            }
-
-            digito += resto;
-
-            return cpfNormalized.EndsWith(digito);
+            return resto < 2 ? 0 : 11 - resto;
         }
 
         private static Cpf Parse(string codigo)
         {
-            if (TryParse(codigo, out var result))
+            if (IsValid(codigo))
             {
-                return result;
+                return new Cpf(codigo);
             }
 
             throw new ArgumentException("CPF Inválido");
-        }
-
-        private static bool TryParse(string codigo, out Cpf cpf)
-        {
-            var multiplicador1 = new[] { 10, 9, 8, 7, 6, 5, 4, 3, 2 };
-            var multiplicador2 = new[] { 11, 10, 9, 8, 7, 6, 5, 4, 3, 2 };
-
-            cpf = new Cpf(codigo);
-
-            var codigoNormalized = codigo.Trim().Replace(".", "").Replace("-", "");
-            if (codigoNormalized.Length != 11) return false;
-
-            for (var j = 0; j < 10; j++)
-            {
-                if (j.ToString().PadLeft(11, char.Parse(j.ToString())) == codigoNormalized)
-                {
-                    return false;
-                }
-            }
-
-            var tempCpf = codigoNormalized.Substring(0, 9);
-            var soma = 0;
-
-            for (var i = 0; i < 9; i++)
-            {
-                soma += int.Parse(tempCpf[i].ToString()) * multiplicador1[i];
-            }
-
-            var resto = soma % 11;
-            if (resto < 2)
-            {
-                resto = 0;
-            }
-            else
-            {
-                resto = 11 - resto;
-            }
-
-            var digito = resto.ToString();
-            tempCpf += digito;
-            soma = 0;
-            for (var i = 0; i < 10; i++)
-            {
-                soma += int.Parse(tempCpf[i].ToString()) * multiplicador2[i];
-            }
-
-            resto = soma % 11;
-            if (resto < 2)
-            {
-                resto = 0;
-            }
-            else
-            {
-                resto = 11 - resto;
-            }
-
-            digito += resto;
-
-            if (codigoNormalized.EndsWith(digito))
-            {
-                cpf = new Cpf(codigo);
-                return true;
-            }
-
-            cpf = new Cpf(codigo);
-            return false;
         }
 
         public string Normalize()

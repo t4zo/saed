@@ -4,6 +4,7 @@ using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Web.Areas.Aplicador.ViewModels;
 using SAED.Web.Extensions;
+using SAED.Web.Filters;
 using SAED.Web.Mappings;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +13,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
 {
     [Area(AuthorizationConstants.Areas.Aplicador)]
     [Route("[controller]")]
+    [RequerSelecao(Aluno = true, Questoes = true)]
     public class AplicacaoController : Controller
     {
         [Authorize(AuthorizationConstants.Permissions.Aplicacao.View)]

@@ -26,7 +26,7 @@ namespace SAED.Web
         // Aplica as migrations e o seed ANTES de aceitar requisições. Se algo falhar, o processo
         // termina com erro em vez de subir com o banco num estado incompatível com o código.
         // Para rodar as migrations como etapa separada do deploy, defina Database__MigrateOnStartup=false.
-        private static async Task PrepareDatabaseAsync(IHost host)
+        public static async Task PrepareDatabaseAsync(IHost host)
         {
             using var scope = host.Services.CreateScope();
             var services = scope.ServiceProvider;
@@ -55,7 +55,8 @@ namespace SAED.Web
         public static IHostBuilder CreateHostBuilder(string[] args)
         {
             return Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder => { 
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
                     webBuilder.UseKestrel(options =>
                     {
                         // Não expõe "Server: Kestrel" nas respostas.
@@ -64,8 +65,8 @@ namespace SAED.Web
                         options.Listen(IPAddress.Any, 5001);
 #endif
                     });
-                    
-                    webBuilder.UseStartup<Startup>(); 
+
+                    webBuilder.UseStartup<Startup>();
                 });
         }
     }

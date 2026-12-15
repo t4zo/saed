@@ -4,6 +4,7 @@ using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Web.Areas.Administrador.ViewModels.Relatorios;
 using SAED.Web.Extensions;
+using SAED.Web.Filters;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -12,6 +13,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 {
     public partial class RelatoriosController
     {
+        [RequerSelecao]
         public async Task<IActionResult> R201()
         {
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);

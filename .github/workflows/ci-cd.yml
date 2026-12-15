@@ -37,9 +37,19 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/dotnet/sdk:10.0
+    # Banco real para os testes de integração (cada execução cria e apaga o seu banco).
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       DOTNET_NOLOGO: "1"
+      SAED_TEST_POSTGRES: Host=postgres;Port=5432;Username=postgres;Password=postgres
     steps:
       - uses: actions/checkout@v5
 
@@ -51,7 +61,32 @@ jobs:
 
       - run: dotnet restore SAED.sln
       - run: dotnet build SAED.sln -c Release --no-restore
-      - run: dotnet test tests/UnitTests/SAED.UnitTests.csproj -c Release --no-build
+
+      - name: Formatação (dotnet format)
+        run: dotnet format whitespace SAED.sln --verify-no-changes --no-restore
+
+      - name: Testes (unitários e de integração) com cobertura
+        run: |
+          dotnet test SAED.sln -c Release --no-build \
+            --collect:"XPlat Code Coverage" --results-directory ./TestResults \
+            --logger "trx;LogFilePrefix=resultado"
+
+      - name: Resumo da cobertura
+        if: always()
+        run: |
+          dotnet tool install --tool-path ./.tools dotnet-reportgenerator-globaltool --version 5.5.1 >/dev/null
+          ./.tools/reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coverage \
+            -reporttypes:"MarkdownSummaryGithub;Html" -assemblyfilters:"+SAED.*;-SAED.*Tests" -filefilters:"-**/Migrations/**"
+          cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testes-e-cobertura
+          path: |
+            TestResults/**/*.trx
+            coverage/
+          retention-days: 14
 
   security:
     name: Segurança (dependências e segredos)

@@ -11,8 +11,7 @@ indent_size=4
 indent_style=space
 tab_width=4
 
-# Preferências de nova linha
-insert_final_newline=false
+# Nova linha no fim do arquivo: não é exigida nem proibida (o código legado tem os dois casos).
 
 #### Convenções de codificação .NET ####
 

@@ -87,9 +87,9 @@ namespace SAED.Web.Areas.Administrador.Controllers
             if (aluno.Cpf.Codigo == null || !aluno.Cpf.IsValid())
             {
                 ModelState.AddModelError("", "CPF Inválido");
-                
+
                 ResetDataSelectValues(turma);
-                
+
                 return View(aluno);
             }
 
@@ -114,7 +114,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             if (!result.Succeeded)
             {
                 ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
-                
+
                 ViewData["EscolaId"] = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", turma.Sala.EscolaId);
                 ViewData["SalaId"] = new SelectList(_context.Salas.Where(x => x.EscolaId == turma.Sala.EscolaId).OrderBy(x => x.Nome), "Id", "Nome", turma.SalaId);
                 ViewData["TurmaId"] = new SelectList(_context.Turmas.Where(x => x.SalaId == turma.SalaId), "Id", "Nome", turma.Id);
@@ -180,7 +180,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             if (aluno.TurmaId == 0)
             {
                 ModelState.AddModelError("", "Escola e/ou Sala e/ou Turma inválido(s)");
-                
+
                 ViewBag.EscolaId = new SelectList(_context.Escolas, "Id", "Nome");
 
                 return View(aluno);
@@ -211,7 +211,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             if (aluno.Cpf.Codigo == null || !aluno.Cpf.IsValid())
             {
                 ModelState.AddModelError("", "CPF Inválido");
-                
+
                 ResetDataSelectValues(turma);
 
                 return View(aluno);
@@ -236,13 +236,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     if (!result.Succeeded)
                     {
                         ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
-                        
+
                         ResetDataSelectValues(turma);
 
                         return View(aluno);
                     }
                 }
-                
+
                 _context.Update(aluno);
                 await _context.SaveChangesAsync();
             }
@@ -297,11 +297,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
-        
+
         private void ResetDataSelectValues(Turma turma)
         {
             ViewBag.EscolaId = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", turma.Sala.EscolaId);
-            ViewBag.SalaId = new SelectList(_context.Salas.Where(x => x.EscolaId == turma.Sala.EscolaId).OrderBy(x => x.Nome), "Id", "Nome",turma.SalaId);
+            ViewBag.SalaId = new SelectList(_context.Salas.Where(x => x.EscolaId == turma.Sala.EscolaId).OrderBy(x => x.Nome), "Id", "Nome", turma.SalaId);
             ViewBag.TurmaId = new SelectList(_context.Turmas.Where(x => x.SalaId == turma.SalaId), "Id", "Nome", turma.Id);
         }
     }

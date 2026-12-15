@@ -13,7 +13,7 @@ namespace SAED.Core.Entities
         public ICollection<AvaliacaoDisciplinaEtapa> AvaliacaoDisciplinasEtapas { get; }
         public ICollection<RespostaAluno> RespostaAlunos { get; set; }
         public int Id { get; set; }
-        
+
         private Avaliacao()
         {
             Questoes = new List<Questao>();
@@ -41,7 +41,7 @@ namespace SAED.Core.Entities
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
             if (obj.GetType() != GetType()) return false;
-            return Equals((Avaliacao) obj);
+            return Equals((Avaliacao)obj);
         }
 
         public override int GetHashCode()

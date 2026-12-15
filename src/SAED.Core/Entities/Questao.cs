@@ -38,7 +38,7 @@ namespace SAED.Core.Entities
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
             if (obj.GetType() != GetType()) return false;
-            return Equals((Questao) obj);
+            return Equals((Questao)obj);
         }
 
         public override int GetHashCode()

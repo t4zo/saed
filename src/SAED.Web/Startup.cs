@@ -73,14 +73,14 @@ namespace SAED.Web
                 })
                 .AddRoles<ApplicationRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
-            
+
             // As chaves que protegem os cookies de login, de sessão e do antiforgery ficam no
             // PostgreSQL (tabela DataProtectionKeys). Assim elas sobrevivem a deploys e reinícios do
             // container: antes, cada deploy gerava chaves novas e deslogava todo mundo.
             services.AddDataProtection()
                 .SetApplicationName("saed")
                 .PersistKeysToDbContext<ApplicationDbContext>();
-            
+
             services.AddSession(options =>
             {
                 options.Cookie.IsEssential = true;
@@ -167,7 +167,7 @@ namespace SAED.Web
             services.AddRazorPages();
         }
 
-        
+
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
@@ -195,7 +195,7 @@ namespace SAED.Web
                 .SetDefaultCulture(supportedCultures[0])
                 .AddSupportedCultures(supportedCultures)
                 .AddSupportedUICultures(supportedCultures);
-            
+
             //app.UseHttpsRedirection();
             app.UseStaticFiles(new StaticFileOptions
             {
