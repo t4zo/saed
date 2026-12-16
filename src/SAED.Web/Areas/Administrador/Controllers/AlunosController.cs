@@ -115,7 +115,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(aluno);
             }
 
-            var result = await _userService.CreateUserAsync(aluno.Cpf.Normalize(), aluno.Cpf.Normalize(), aluno.Cpf.Normalize());
+            var result = await _userService.CriarContaDeAlunoAsync(aluno.Cpf.Normalize());
 
             if (!result.Succeeded)
             {
@@ -238,7 +238,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
                 if (aluno.Cpf.Normalize() != alunoOriginal.Cpf.Normalize())
                 {
-                    var result = await _userService.UpdateUserAsync(aluno, alunoOriginal);
+                    var result = await _userService.AtualizarContaDeAlunoAsync(aluno, alunoOriginal);
                     if (!result.Succeeded)
                     {
                         ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
@@ -294,11 +294,21 @@ namespace SAED.Web.Areas.Administrador.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var aluno = await _context.Alunos.FindAsync(id);
+            if (aluno is null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
 
             _context.Alunos.Remove(aluno);
 
-            var user = await _context.Users.FirstOrDefaultAsync(x => x.Email == aluno.Cpf.Codigo);
-            await _userManager.DeleteAsync(user);
+            // A conta usa o CPF só com dígitos. Antes a busca era pelo CPF formatado, não achava
+            // nada e DeleteAsync(null) estourava: remover aluno sempre dava erro 500.
+            var cpf = aluno.Cpf?.Normalize();
+            var user = string.IsNullOrEmpty(cpf) ? null : await _context.Users.FirstOrDefaultAsync(x => x.UserName == cpf);
+            if (user is not null)
+            {
+                _context.Users.Remove(user);
+            }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));

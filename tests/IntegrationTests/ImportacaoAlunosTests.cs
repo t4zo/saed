@@ -62,9 +62,13 @@ namespace SAED.IntegrationTests
                 JOIN ""AspNetUsers"" u ON u.""Id"" = ur.""UserId"" JOIN ""AspNetRoles"" r ON r.""Id"" = ur.""RoleId""
                 WHERE u.""UserName"" = '12345678909' AND r.""Name"" = 'Aluno'"));
 
-            // A conta gravada em lote funciona como a do cadastro manual: o aluno entra com o CPF.
-            var aluno = await _factory.CreateSaedClient().LoggedInAsync("12345678909", "12345678909");
-            Assert.Contains("TESTE.1", await aluno.Http.GetStringAsync("/avaliacoes"));
+            // A conta gravada em lote não tem senha: o aluno entra com o código de acesso.
+            Assert.Equal(1L, await LerAsync<long>(@"SELECT count(*) FROM ""AspNetUsers"" WHERE ""UserName"" = '12345678909' AND ""PasswordHash"" IS NULL"));
+            var alunoId = await LerAsync<int>(@"SELECT ""Id"" FROM ""Alunos"" WHERE ""Nome"" = 'Ana Importada'");
+            var codigo = await _factory.GerarCodigoAsync(alunoId: alunoId);
+            var login = await _factory.CreateSaedClient().LoginDoAlunoAsync("12345678909", codigo);
+            Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+            Assert.Equal($"/aplicador/selecao/{alunoId}", login.Headers.Location?.OriginalString);
 
             // Confirmar a mesma prévia de novo não duplica: o CPF agora já está cadastrado.
             var repetida = await ConfirmarAsync(client, previa);

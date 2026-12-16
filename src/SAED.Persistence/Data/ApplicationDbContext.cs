@@ -43,6 +43,7 @@ namespace SAED.Persistence.Data
         public DbSet<RespostaEmAndamento> RespostasEmAndamento { get; set; }
         public DbSet<RegistroAuditoria> Auditoria { get; set; }
         public DbSet<UsuarioEscola> UsuariosEscolas { get; set; }
+        public DbSet<CodigoAcesso> CodigosAcesso { get; set; }
 
         // Chaves do ASP.NET Core Data Protection (cookies de login, sessão e antiforgery).
         public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }

@@ -49,7 +49,7 @@ namespace SAED.IntegrationTests
         [MemberData(nameof(TelasDoAdministrador))]
         public async Task Aluno_nao_acessa_telas_do_administrador(string url)
         {
-            var client = await _factory.CreateSaedClient().LoggedInAsync(SaedFactory.AlunoCpf, SaedFactory.Senha);
+            var client = await _factory.CreateAlunoClientAsync();
 
             var response = await client.Http.GetAsync(url);
 

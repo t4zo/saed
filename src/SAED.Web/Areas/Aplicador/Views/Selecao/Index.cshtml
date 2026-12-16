@@ -1,11 +1,22 @@
 ﻿@model SAED.Web.Areas.Aplicador.ViewModels.DashboardAplicadorViewModel
+@{
+    // Sessão aberta pelo aluno com o código de acesso: ele só confirma os próprios dados e entra.
+    var sessaoDeAluno = User.HasClaim(x => x.Type == AuthorizationConstants.CustomClaimTypes.AlunoDaSessao);
+}
 <main class="uk-height-viewport uk-flex uk-flex-1 uk-flex-center uk-flex-middle">
     <div class="uk-card uk-card-default uk-card-body cartao-estreito">
         <h1 class="uk-card-title uk-text-center">Selecionar Aluno</h1>
 
         <hr class="uk-list-divider" />
         <form asp-controller="Selecao" asp-action="Index" method="post">
-            <p class="uk-text-lead uk-text-small">Olá @User.Identity?.Name, por favor, selecione uma escola!</p>
+            @if (sessaoDeAluno)
+            {
+                <p class="uk-text-lead uk-text-small">Olá, @(ViewBag.aluno?.Nome). Confira seus dados e entre para fazer a prova.</p>
+            }
+            else
+            {
+                <p class="uk-text-lead uk-text-small">Olá @User.Identity?.Name, por favor, selecione uma escola!</p>
+            }
             <div class="uk-grid uk-grid-row-small" uk-grid>
                 <div class="uk-width-1-1">
                     <label for="@(ViewBag.AlunoPreenchido ? "Escola_Nome" : "EscolaId")" class="uk-form-label">Escola</label>
@@ -65,9 +76,24 @@
                 </div>
             </div>
             <div class="uk-flex uk-flex-center uk-margin-top">
-                <a class="uk-button uk-button-default" href="/avaliacoes">Voltar</a>
+                @if (!sessaoDeAluno)
+                {
+                    <a class="uk-button uk-button-default" href="/avaliacoes">Voltar</a>
+                }
                 <button type="submit" class="uk-button uk-button-primary uk-flex-1" data-habilitar-com="#AlunoId">Entrar</button>
             </div>
         </form>
+        @if (sessaoDeAluno)
+        {
+            <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/aluno" class="uk-text-center uk-margin-small-top">
+                <button type="submit" class="botao-link">Não sou eu: sair</button>
+            </form>
+        }
+        else if (User.HasClaim(AuthorizationConstants.CustomClaimTypes.Permission, AuthorizationConstants.Permissions.CodigosAcesso.Create))
+        {
+            <p class="uk-text-center uk-margin-small-top">
+                <a asp-area="Aplicador" asp-controller="CodigosAcesso" asp-action="Index">Códigos de acesso para os alunos</a>
+            </p>
+        }
     </div>
 </main>

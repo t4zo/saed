@@ -35,7 +35,7 @@ namespace SAED.Persistence.Data
         private static readonly HashSet<string> CamposIgnorados = new()
         {
             "CreatedBy", "CreatedDate", "UpdatedBy", "UpdatedDate",
-            "PasswordHash", "SecurityStamp", "ConcurrencyStamp", "NormalizedEmail", "NormalizedUserName", "NormalizedName",
+            "PasswordHash", "CodigoHash", "SecurityStamp", "ConcurrencyStamp", "NormalizedEmail", "NormalizedUserName", "NormalizedName",
             "AccessFailedCount", "LockoutEnd",
         };
 

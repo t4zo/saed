@@ -18,10 +18,12 @@ namespace SAED.Web.Services
             _userManager = userManager;
         }
 
-        public async Task<IdentityResult> CreateUserAsync(string username, string email, string cpf)
+        // Conta do aluno: usuário e e-mail = CPF só com dígitos, grupo Aluno e nenhuma senha. O aluno
+        // entra com o código de acesso que o aplicador gera (página /aluno), não com senha.
+        public async Task<IdentityResult> CriarContaDeAlunoAsync(string cpf)
         {
-            var user = new ApplicationUser { UserName = username, Email = email };
-            var result = await _userManager.CreateAsync(user, cpf);
+            var user = new ApplicationUser { UserName = cpf, Email = cpf };
+            var result = await _userManager.CreateAsync(user);
 
             if (result.Succeeded)
             {
@@ -31,13 +33,11 @@ namespace SAED.Web.Services
             return result;
         }
 
-        // Contas de aluno para a importação em lote, no mesmo formato de CreateUserAsync (usuário,
-        // e-mail e senha = CPF só com dígitos), mas sem uma ida ao banco por aluno: o hash da senha
-        // (PBKDF2, a parte cara) é calculado em paralelo e quem chama grava tudo de uma vez.
-        // A unicidade do CPF é conferida antes, na validação da planilha.
+        // Contas de aluno para a importação em lote, no mesmo formato de CriarContaDeAlunoAsync, mas
+        // gravadas de uma vez por quem chama. A unicidade do CPF é conferida antes, na validação da planilha.
         public IReadOnlyList<ApplicationUser> NovasContasDeAluno(IReadOnlyList<string> cpfs)
         {
-            var contas = cpfs.Select(cpf => new ApplicationUser
+            return cpfs.Select(cpf => new ApplicationUser
             {
                 UserName = cpf,
                 NormalizedUserName = _userManager.NormalizeName(cpf),
@@ -45,23 +45,20 @@ namespace SAED.Web.Services
                 NormalizedEmail = _userManager.NormalizeEmail(cpf),
                 SecurityStamp = System.Guid.NewGuid().ToString("N").ToUpperInvariant(),
             }).ToArray();
-
-            System.Threading.Tasks.Parallel.ForEach(contas, conta => conta.PasswordHash = _userManager.PasswordHasher.HashPassword(conta, conta.UserName));
-            return contas;
         }
 
-        public async Task<IdentityResult> UpdateUserAsync(Aluno novoAluno, Aluno alunoOriginal)
+        // CPF corrigido no cadastro: a conta acompanha. Sem conta (cadastro antigo), nada a fazer:
+        // ela é criada na primeira entrada com código.
+        public async Task<IdentityResult> AtualizarContaDeAlunoAsync(Aluno novoAluno, Aluno alunoOriginal)
         {
-            var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Email == alunoOriginal.Cpf.Normalize());
+            var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == alunoOriginal.Cpf.Normalize());
+            if (user is null)
+            {
+                return IdentityResult.Success;
+            }
 
             await _userManager.SetEmailAsync(user, novoAluno.Cpf.Normalize());
-            await _userManager.SetUserNameAsync(user, novoAluno.Cpf.Normalize());
-            await _userManager.ChangePasswordAsync(user, alunoOriginal.Cpf.Normalize(), novoAluno.Cpf.Normalize());
-            // user.PasswordHash = _userManager.PasswordHasher.HashPassword(user, aluno.Cpf.Normalize());
-
-            var result = await _userManager.UpdateAsync(user);
-
-            return result;
+            return await _userManager.SetUserNameAsync(user, novoAluno.Cpf.Normalize());
         }
 
         public async Task<IEnumerable<IdentityError>> ValidatePasswordAsync(string password)

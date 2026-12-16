@@ -144,18 +144,6 @@ namespace SAED.IntegrationTests
             Assert.Contains("<span>100%</span>", html);
         }
 
-        // O aluno entra com o CPF; a avaliação que ele já respondeu não aparece na lista.
-        [Fact]
-        public async Task Aluno_nao_ve_avaliacao_que_ja_respondeu()
-        {
-            var client = await _factory.CreateSaedClient().LoggedInAsync(SaedFactory.AlunoCpf, SaedFactory.Senha);
-
-            var html = await client.Http.GetStringAsync("/avaliacoes");
-
-            Assert.Contains("TESTE.1", html);
-            Assert.DoesNotContain("TESTE.2", html);
-        }
-
         [Fact]
         public async Task Administrador_ve_todas_as_avaliacoes()
         {

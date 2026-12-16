@@ -91,7 +91,11 @@ namespace SAED.Web.Areas.Identity.Pages.Account
                 return RedirectToPage("./Lockout");
             }
 
-            ModelState.AddModelError(string.Empty, "Login Inválido");
+            // Alunos não entram mais com CPF e senha: indica o caminho certo.
+            var soDigitos = new string(Input.Email.Where(char.IsDigit).ToArray());
+            ModelState.AddModelError(string.Empty, soDigitos.Length == 11 && Input.Email.All(c => char.IsDigit(c) || c is '.' or '-')
+                ? "Alunos entram pela página do aluno, com o CPF e o código de acesso que o aplicador entrega."
+                : "Login Inválido");
             return Page();
         }
 

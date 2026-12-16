@@ -84,6 +84,22 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 return BadRequest();
             }
 
+            // Escola, etapa e turma vêm do cadastro do aluno, não do formulário: antes, um aluno de
+            // uma etapa podia ser enviado com outra e receber as questões erradas.
+            var cadastro = await _context.Alunos
+                .AsNoTracking()
+                .Where(x => x.Id == dashboardAplicadorViewModel.AlunoId)
+                .Select(x => new { x.TurmaId, x.Turma.EtapaId, x.Turma.Sala.EscolaId })
+                .FirstOrDefaultAsync();
+            if (cadastro is null)
+            {
+                return BadRequest();
+            }
+
+            dashboardAplicadorViewModel.EscolaId = cadastro.EscolaId;
+            dashboardAplicadorViewModel.EtapaId = cadastro.EtapaId;
+            dashboardAplicadorViewModel.TurmaId = cadastro.TurmaId;
+
             dashboardAplicadorViewModel.Escola = await _context.Escolas
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.Id == dashboardAplicadorViewModel.EscolaId);

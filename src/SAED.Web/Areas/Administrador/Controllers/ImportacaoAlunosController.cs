@@ -94,9 +94,9 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(nameof(Index), Previa(resultado));
             }
 
-            // Tudo ou nada, numa transação: contas de acesso (como no cadastro manual: usuário e
-            // senha iguais ao CPF, grupo Aluno) e alunos. Antes era uma conta por vez pelo
-            // UserManager, e 1000 alunos levavam uns dois minutos.
+            // Tudo ou nada, numa transação: contas (como no cadastro manual: usuário = CPF, grupo
+            // Aluno, sem senha) e alunos. Antes era uma conta por vez pelo UserManager, e 1000
+            // alunos levavam uns dois minutos.
             var alunos = resultado.Linhas.Select(ImportadorAlunos.ParaAluno).ToList();
             var contas = _userService.NovasContasDeAluno(alunos.Select(x => x.Cpf.Normalize()).ToList());
             var grupoAluno = await _context.Roles.Where(x => x.Name == AuthorizationConstants.Roles.Aluno).Select(x => x.Id).SingleAsync();

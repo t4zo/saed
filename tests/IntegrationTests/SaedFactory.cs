@@ -8,6 +8,7 @@ using Npgsql;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Web;
+using SAED.Web.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -61,7 +62,6 @@ namespace SAED.IntegrationTests
                     ["AppOptions:Users:1:Roles:0"] = "Aplicador",
                     ["AppOptions:Users:2:UserName"] = AlunoCpf,
                     ["AppOptions:Users:2:Email"] = AlunoCpf,
-                    ["AppOptions:Users:2:Password"] = Senha,
                     ["AppOptions:Users:2:Roles:0"] = "Aluno",
                     ["AppOptions:Users:3:UserName"] = SuperuserEmail,
                     ["AppOptions:Users:3:Email"] = SuperuserEmail,
@@ -113,6 +113,23 @@ namespace SAED.IntegrationTests
                     VALUES (1, 'Certa', true, 1, now(), now()), (2, 'Errada', false, 1, now(), now());
                 INSERT INTO ""RespostaAlunos"" (""AvaliacaoId"",""AlunoId"",""AlternativaId"",""CreatedDate"",""UpdatedDate"")
                     VALUES (2, 1, 1, now(), now());");
+        }
+
+        // Código de acesso do aluno, como o aplicador geraria na tela de códigos.
+        public async Task<string> GerarCodigoAsync(int avaliacaoId = AvaliacaoId, int alunoId = 1, TimeSpan? validade = null)
+        {
+            using var scope = Services.CreateScope();
+            var codigos = scope.ServiceProvider.GetRequiredService<CodigosDeAcesso>();
+            var gerados = await codigos.GerarAsync(avaliacaoId, new[] { alunoId }, validade ?? TimeSpan.FromHours(4));
+            return gerados[0].Codigo;
+        }
+
+        // Sessão de aluno na avaliação 1, entrando pela página do aluno.
+        public async Task<SaedClient> CreateAlunoClientAsync(int avaliacaoId = AvaliacaoId)
+        {
+            var client = CreateSaedClient();
+            var codigo = await GerarCodigoAsync(avaliacaoId);
+            return await client.AlunoLoggedInAsync(AlunoCpf, codigo);
         }
 
         public SaedClient CreateSaedClient()

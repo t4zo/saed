@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,12 +14,16 @@ using Microsoft.Extensions.Hosting;
 using SAED.Persistence.Data;
 using SAED.Persistence.i18n;
 using SAED.Persistence.Identity;
+using SAED.Core.Constants;
 using SAED.Web.Authorization;
 using SAED.Web.Extensions;
+using SAED.Web.Filters;
 using SAED.Web.Options;
 using SAED.Web.Services;
 using System;
 using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 using System.Net;
 
 namespace SAED.Web
@@ -44,6 +49,22 @@ namespace SAED.Web
             services.AddScoped<UserService>();
             services.AddScoped<ImportadorAlunos>();
             services.AddScoped<EscopoEscolas>();
+            services.AddScoped<CodigosDeAcesso>();
+
+            // A cada revalidação do carimbo de segurança o Identity remonta o usuário do cookie;
+            // sem isto, a sessão do aluno perderia o aluno e a avaliação a que está presa.
+            services.Configure<SecurityStampValidatorOptions>(options =>
+                options.OnRefreshingPrincipal = context =>
+                {
+                    var preservadas = context.CurrentPrincipal?.Claims
+                        .Where(x => x.Type is AuthorizationConstants.CustomClaimTypes.AlunoDaSessao or AuthorizationConstants.CustomClaimTypes.AvaliacaoDaSessao)
+                        .ToList();
+                    if (preservadas is { Count: > 0 } && context.NewPrincipal?.Identity is ClaimsIdentity identidade)
+                    {
+                        identidade.AddClaims(preservadas.Select(x => new Claim(x.Type, x.Value)));
+                    }
+                    return Task.CompletedTask;
+                });
 
             //services.Configure<AppOptions>(Configuration.GetSection(nameof(AppOptions)));
             services.AddOptions<AppOptions>().Bind(_configuration.GetSection(nameof(AppOptions)));
@@ -166,7 +187,11 @@ namespace SAED.Web
             // Valida o token antiforgery em todo POST/PUT/PATCH/DELETE dos controllers MVC
             // (as Razor Pages já fazem isso por padrão).
             services.AddControllersWithViews(options =>
-                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+                // A sessão aberta pelo aluno com o código só alcança a própria prova.
+                options.Filters.Add<SessaoDeAlunoFilter>();
+            });
 
             services.AddRazorPages();
         }

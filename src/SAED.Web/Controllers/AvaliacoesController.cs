@@ -26,21 +26,6 @@ namespace SAED.Web.Controllers
         {
             var avaliacoes = await _context.Avaliacoes.AsNoTracking().ToListAsync();
 
-            var userId = User.GetUserId();
-            var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
-
-            // O aluno entra com o CPF sem pontuação como usuário: as avaliações que ele já
-            // respondeu não aparecem de novo. Antes, todas as respostas de todas as avaliações
-            // eram carregadas a cada acesso para fazer esse filtro em memória.
-            var respondidas = await _context.RespostaAlunos
-                .AsNoTracking()
-                .Where(x => x.Aluno.Cpf.Codigo.Replace(".", "").Replace("-", "") == user.Email)
-                .Select(x => x.AvaliacaoId)
-                .Distinct()
-                .ToListAsync();
-
-            avaliacoes = avaliacoes.Where(x => !respondidas.Contains(x.Id)).ToList();
-
             ViewBag.Avaliacoes = new SelectList(avaliacoes, "Id", "Codigo");
             return View();
         }
@@ -67,18 +52,7 @@ namespace SAED.Web.Controllers
                 return Redirect($"{AuthorizationConstants.Areas.Aplicador}/Selecao".ToLower());
             }
 
-            if (User.IsInRole(Roles.Aluno))
-            {
-                var alunos = await _context.Alunos
-                    .AsNoTracking()
-                    .ToListAsync();
-
-                var cpfAluno = User.Identity?.Name;
-
-                var aluno = alunos.FirstOrDefault(x => x.Cpf.Normalize() == cpfAluno);
-                return Redirect($"{AuthorizationConstants.Areas.Aplicador}/Selecao/{aluno?.Id}".ToLower());
-            }
-
+            // O aluno não passa por aqui: entra em /aluno com o código, que já define a avaliação.
             return RedirectToAction(nameof(Index));
         }
     }

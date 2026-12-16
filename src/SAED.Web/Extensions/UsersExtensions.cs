@@ -39,13 +39,17 @@ namespace SAED.Web.Extensions
 
                 foreach (var user in appOptions.Users)
                 {
-                    if (string.IsNullOrWhiteSpace(user.UserName) || string.IsNullOrWhiteSpace(user.Password))
+                    // Conta só de aluno não tem senha: o aluno entra com o código de acesso.
+                    var somenteAluno = user.Roles is { Count: > 0 } && user.Roles.All(role => role == Roles.Aluno);
+                    if (string.IsNullOrWhiteSpace(user.UserName) || (!somenteAluno && string.IsNullOrWhiteSpace(user.Password)))
                     {
                         continue;
                     }
 
                     var applicationUser = new ApplicationUser { Email = user.Email, UserName = user.UserName };
-                    var result = await userManager.CreateAsync(applicationUser, user.Password);
+                    var result = somenteAluno
+                        ? await userManager.CreateAsync(applicationUser)
+                        : await userManager.CreateAsync(applicationUser, user.Password);
 
                     if (!result.Succeeded)
                     {

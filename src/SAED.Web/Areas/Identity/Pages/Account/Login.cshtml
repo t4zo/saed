@@ -42,9 +42,9 @@
         <div asp-validation-summary="All" class="uk-text-danger"></div>
         <div class="uk-margin">
             <div class="uk-inline uk-display-block">
-                <label for="Input_Email" class="visualmente-oculto">E-mail ou CPF</label>
+                <label for="Input_Email" class="visualmente-oculto">E-mail ou usuário</label>
                 <span class="uk-form-icon" uk-icon="user" aria-hidden="true"></span>
-                <input asp-for="Input.Email" class="uk-input" placeholder="E-mail ou CPF" autocomplete="username" />
+                <input asp-for="Input.Email" class="uk-input" placeholder="E-mail ou usuário" autocomplete="username" />
             </div>
         </div>
         <div class="uk-inline uk-display-block">
@@ -56,6 +56,7 @@
         </div>
         <button type="submit" class="uk-button uk-button-primary uk-align-center uk-margin-large-top">Entrar</button>
     </form>
+    <p class="uk-text-center uk-margin-medium-top"><a href="/aluno">Sou aluno: entrar com código de acesso</a></p>
 </main>
 
 @*<footer class="footer">

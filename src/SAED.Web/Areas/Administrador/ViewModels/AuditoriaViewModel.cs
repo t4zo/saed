@@ -33,6 +33,7 @@ namespace SAED.Web.Areas.Administrador.ViewModels
             "AvaliacaoDisciplinaEtapa" => "Disciplina e etapa da avaliação",
             "AvaliacaoQuestao" => "Questão da avaliação",
             "UsuarioEscola" => "Escola do usuário",
+            "CodigoAcesso" => "Código de acesso",
             _ => entidade,
         };
     }

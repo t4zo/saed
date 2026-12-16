@@ -392,6 +392,55 @@ namespace SAED.Persistence.Migrations
                     b.ToTable("AvaliacaoDisciplinasEtapas");
                 });
 
+            modelBuilder.Entity("SAED.Core.Entities.CodigoAcesso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1000L, null, null, null, null, null);
+
+                    b.Property<int>("AlunoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AvaliacaoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CodigoHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Tentativas")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ValidoAte")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AvaliacaoId");
+
+                    b.HasIndex("ValidoAte");
+
+                    b.HasIndex("AlunoId", "AvaliacaoId")
+                        .IsUnique();
+
+                    b.ToTable("CodigosAcesso", (string)null);
+                });
+
             modelBuilder.Entity("SAED.Core.Entities.Curso", b =>
                 {
                     b.Property<int>("Id")
@@ -1331,6 +1380,25 @@ namespace SAED.Persistence.Migrations
                     b.Navigation("Disciplina");
 
                     b.Navigation("Etapa");
+                });
+
+            modelBuilder.Entity("SAED.Core.Entities.CodigoAcesso", b =>
+                {
+                    b.HasOne("SAED.Core.Entities.Aluno", "Aluno")
+                        .WithMany()
+                        .HasForeignKey("AlunoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SAED.Core.Entities.Avaliacao", "Avaliacao")
+                        .WithMany()
+                        .HasForeignKey("AvaliacaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Aluno");
+
+                    b.Navigation("Avaliacao");
                 });
 
             modelBuilder.Entity("SAED.Core.Entities.Descritor", b =>

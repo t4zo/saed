@@ -38,6 +38,29 @@ namespace SAED.IntegrationTests
             return await Http.PostAsync("/", form);
         }
 
+        // O aluno entra em /aluno com o CPF e o código de acesso.
+        public async Task<HttpResponseMessage> LoginDoAlunoAsync(string cpf, string codigo)
+        {
+            var page = await Http.GetStringAsync("/aluno");
+            var form = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["Input.Cpf"] = cpf,
+                ["Input.Codigo"] = codigo,
+                ["__RequestVerificationToken"] = GetAntiforgeryToken(page),
+            });
+            return await Http.PostAsync("/aluno", form);
+        }
+
+        public async Task<SaedClient> AlunoLoggedInAsync(string cpf, string codigo)
+        {
+            var response = await LoginDoAlunoAsync(cpf, codigo);
+            if (response.StatusCode != HttpStatusCode.Redirect)
+            {
+                throw new HttpRequestException($"Login do aluno falhou: HTTP {(int)response.StatusCode}");
+            }
+            return this;
+        }
+
         public async Task<SaedClient> LoggedInAsync(string usuario, string senha)
         {
             var response = await LoginAsync(usuario, senha);

@@ -1,12 +1,15 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
+using SAED.Persistence.Identity;
 using SAED.Web.Areas.Aplicador.ViewModels;
 using SAED.Web.Extensions;
 using SAED.Web.Filters;
+using SAED.Web.Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -18,10 +21,14 @@ namespace SAED.Web.Areas.Aplicador.Controllers
     public class DashboardController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly CodigosDeAcesso _codigos;
+        private readonly SignInManager<ApplicationUser> _signInManager;
 
-        public DashboardController(ApplicationDbContext context)
+        public DashboardController(ApplicationDbContext context, CodigosDeAcesso codigos, SignInManager<ApplicationUser> signInManager)
         {
             _context = context;
+            _codigos = codigos;
+            _signInManager = signInManager;
         }
 
         [Authorize(AuthorizationConstants.Permissions.DashboardAplicador.View)]
@@ -32,6 +39,11 @@ namespace SAED.Web.Areas.Aplicador.Controllers
 
             if (await FinalizadaAsync(avaliacao.Id, dashboardAplicadorViewModel.AlunoId))
             {
+                if (User.HasClaim(x => x.Type == AuthorizationConstants.CustomClaimTypes.AlunoDaSessao))
+                {
+                    return await DepoisDeConcluirAsync(null);
+                }
+
                 TempData["Mensagem"] = $"{dashboardAplicadorViewModel.Aluno.Nome} já concluiu esta avaliação.";
                 return Redirect("/aplicador/selecao");
             }
@@ -63,7 +75,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             // Enviar duas vezes (duplo clique, voltar e reenviar) não duplica nem apaga nada.
             if (await FinalizadaAsync(avaliacao.Id, alunoId))
             {
-                return Redirect("/avaliacoes");
+                return await DepoisDeConcluirAsync(null);
             }
 
             var emAndamento = await _context.RespostasEmAndamento
@@ -91,8 +103,28 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             HttpContext.Session.Remove(SessionConstants.Aluno);
             HttpContext.Session.Remove(SessionConstants.Questoes);
 
+            // O código de acesso do aluno para esta avaliação não serve mais.
+            await _codigos.RemoverAsync(avaliacao.Id, alunoId);
+
             var nome = await _context.Alunos.Where(x => x.Id == alunoId).Select(x => x.Nome).SingleAsync();
-            TempData["Mensagem"] = $"Prova de {nome} concluída: {emAndamento.Count} de {totalQuestoes} questões respondidas.";
+            return await DepoisDeConcluirAsync($"Prova de {nome} concluída: {emAndamento.Count} de {totalQuestoes} questões respondidas.");
+        }
+
+        // O aplicador volta à escolha da avaliação; o aluno que entrou com código sai do sistema.
+        private async Task<IActionResult> DepoisDeConcluirAsync(string mensagem)
+        {
+            if (User.HasClaim(x => x.Type == AuthorizationConstants.CustomClaimTypes.AlunoDaSessao))
+            {
+                await _signInManager.SignOutAsync();
+                HttpContext.Session.Clear();
+                TempData["Mensagem"] = (mensagem ?? "Esta prova já foi concluída.") + " Pode entregar o dispositivo ao aplicador.";
+                return Redirect("/aluno");
+            }
+
+            if (mensagem is not null)
+            {
+                TempData["Mensagem"] = mensagem;
+            }
             return Redirect("/avaliacoes");
         }
 

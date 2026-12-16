@@ -28,6 +28,10 @@
         public static class CustomClaimTypes
         {
             public const string Permission = "Permission";
+
+            // Sessão aberta pelo aluno com o código de acesso: o aluno e a avaliação a que ela se limita.
+            public const string AlunoDaSessao = "saed:aluno";
+            public const string AvaliacaoDaSessao = "saed:avaliacao";
         }
 
         public static class Permissions
@@ -203,6 +207,12 @@
             public static class Auditoria
             {
                 public const string View = "Permissions.Auditoria.View";
+            }
+
+            // Gerar os códigos com que os alunos entram para fazer a prova.
+            public static class CodigosAcesso
+            {
+                public const string Create = "Permissions.CodigosAcesso.Create";
             }
 
             public static class Relatorios
