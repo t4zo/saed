@@ -59,6 +59,10 @@ Tudo pode ser definido por variável de ambiente, usando `__` no lugar de `:`.
 | `AppOptions__Users__0__UserName`, `__Email`, `__Password`, `__Roles__0` | Usuários criados no seed, se ainda não existirem. Em produção não há usuário padrão |
 | `ForwardedHeaders__KnownNetworks` | Redes (CIDR, separadas por vírgula) do proxy reverso confiável. Padrão: `10.0.1.0/24` |
 | `Database__MigrateOnStartup` | `false` para não aplicar as migrations ao iniciar. Padrão: `true` |
+| `Retencao__AuditoriaDias` | Dias de guarda do histórico de alterações. Padrão: `730`; `0` guarda para sempre |
+| `Retencao__ProvasEmAndamentoDias` | Dias sem atividade até apagar uma prova começada e não concluída. Padrão: `30` |
+| `Retencao__CodigosVencidosDias` | Dias depois do vencimento até apagar um código de acesso. Padrão: `1` |
+| `Privacidade__Contato` | Contato do responsável pelos dados, mostrado em `/privacidade`. Sem ele, a página orienta a procurar a escola |
 
 Papéis: `Superuser`, `Administrador`, `Diretor`, `Aplicador` e `Aluno`. As permissões padrão de cada papel ficam em
 `src/SAED.Web/Extensions/RolesExtensions.cs`: a cada início, papéis que faltam são criados e o `Superuser` recebe as
@@ -69,6 +73,15 @@ permissões novas; as permissões de papéis que já existem não são alteradas
 - **Aplicação da prova:** cada resposta é gravada no banco assim que o aplicador confirma a questão
   (`RespostasEmAndamento`). Se a sessão cair, o aluno aparece como "prova em andamento" e a prova continua de onde
   parou. Ao concluir, as respostas passam para `RespostaAlunos` (a tabela dos relatórios) numa única transação.
+- **Entrada do aluno com código de acesso:** na seleção, o aplicador abre "Códigos de acesso para os alunos",
+  escolhe a turma e gera um código de 6 caracteres por aluno (fichas para imprimir), com validade de 2 a 24 horas.
+  O aluno entra em `/aluno` com o CPF e o código e só consegue fazer a própria prova; ao concluir, sai do sistema e o
+  código deixa de valer. Contas de aluno não têm senha. Permissão `Permissions.CodigosAcesso.Create` (aplicador e
+  administrador).
+- **Aplicação sem internet** (`/aplicador/offline/`, link "Aplicar sem internet" na seleção): com conexão, o
+  aplicador baixa a turma para o navegador; depois a prova pode ser aplicada sem rede, e as respostas são enviadas
+  quando a conexão volta (pelo botão ou automaticamente). Usa service worker e IndexedDB; os dados ficam no aparelho
+  até a turma ser removida.
 - **Importação de alunos** (Alunos › Importar planilha): CSV com as colunas `escola`, `etapa`, `turma`, `sala`
   (opcional), `nome`, `nascimento` e `cpf`, em UTF-8 ou no Windows-1252 do Excel, separado por `;` ou `,`. A tela
   mostra a prévia com o erro de cada linha e só grava na confirmação, tudo ou nada. Cada aluno ganha uma conta de
@@ -80,7 +93,10 @@ permissões novas; as permissões de papéis que já existem não são alteradas
   a variação entre a primeira e a última, no município, numa escola, turma ou aluno.
 - **Perfil de diretor:** um usuário vinculado a escolas (campo Escolas na tela de usuários) só vê dados delas no
   painel, nos relatórios, na evolução e na lista de alunos. Sem vínculo, vê o município inteiro. O papel `Diretor`
-  já vem com as permissões de consulta (painel, relatórios, avaliações e alunos).
+  já vem com as permissões de consulta (painel, relatórios, avaliações e alunos). O vínculo vale também nas telas de
+  cadastro (alunos, turmas, salas e escolas) e nas listas da seleção.
+- **Privacidade (LGPD):** aviso em `/privacidade`, CPF mascarado nas listagens e na auditoria, listas da seleção só
+  com nome, e limpeza automática do que passou do prazo de guarda (ver `Retencao__*`).
 
 ## Testes
 
