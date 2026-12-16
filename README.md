@@ -72,7 +72,7 @@ permissões novas; as permissões de papéis que já existem não são alteradas
 - **Importação de alunos** (Alunos › Importar planilha): CSV com as colunas `escola`, `etapa`, `turma`, `sala`
   (opcional), `nome`, `nascimento` e `cpf`, em UTF-8 ou no Windows-1252 do Excel, separado por `;` ou `,`. A tela
   mostra a prévia com o erro de cada linha e só grava na confirmação, tudo ou nada. Cada aluno ganha uma conta de
-  acesso como no cadastro manual (usuário e senha iguais ao CPF). Até 1000 linhas por arquivo.
+  acesso igual à do cadastro manual. Até 1000 linhas por arquivo.
 - **Auditoria** (Segurança › Auditoria, permissão `Permissions.Auditoria.View`, só do `Superuser` por padrão):
   quem criou, alterou ou removeu cada registro, com os valores antes e depois. Registra só alterações feitas por
   usuários logados; CPFs aparecem mascarados e senhas e tokens não são gravados.
