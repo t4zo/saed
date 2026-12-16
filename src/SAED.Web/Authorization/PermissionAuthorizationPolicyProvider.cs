@@ -24,20 +24,20 @@ namespace SAED.Web.Authorization
 
         // Cria dinamicamente uma política com um requisito que contém a permissão.
         // O nome da política deve corresponder à permissão necessária.
-        public Task<AuthorizationPolicy> GetPolicyAsync(string policyName)
+        public Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
         {
             if (policyName.StartsWith(CustomClaimTypes.Permission, StringComparison.OrdinalIgnoreCase))
             {
                 var policy = new AuthorizationPolicyBuilder();
                 policy.AddRequirements(new PermissionAuthorizationRequirement(policyName));
-                return Task.FromResult(policy.Build());
+                return Task.FromResult<AuthorizationPolicy?>(policy.Build());
             }
 
             // Policy is not for permissions, try the default provider.
             return _fallbackPolicyProvider.GetPolicyAsync(policyName);
         }
 
-        public Task<AuthorizationPolicy> GetFallbackPolicyAsync()
+        public Task<AuthorizationPolicy?> GetFallbackPolicyAsync()
         {
             return _fallbackPolicyProvider.GetFallbackPolicyAsync();
         }

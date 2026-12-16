@@ -49,7 +49,7 @@ namespace SAED.Web.Extensions
                     var applicationUser = new ApplicationUser { Email = user.Email, UserName = user.UserName };
                     var result = somenteAluno
                         ? await userManager.CreateAsync(applicationUser)
-                        : await userManager.CreateAsync(applicationUser, user.Password);
+                        : await userManager.CreateAsync(applicationUser, user.Password ?? string.Empty);
 
                     if (!result.Succeeded)
                     {
@@ -75,7 +75,7 @@ namespace SAED.Web.Extensions
 
         private static async Task SeedUserClaims(UserManager<ApplicationUser> userManager, ApplicationUser user, string roleName)
         {
-            if (roleName.Equals(Roles.Administrador))
+            if (roleName == Roles.Administrador)
             {
                 await userManager.AddClaimsAsync(user, new List<Claim>
                 {
@@ -94,7 +94,7 @@ namespace SAED.Web.Extensions
                     new(CustomClaimTypes.Permission, Permissions.Disciplinas.Delete)
                 });
             }
-            else if (roleName.Equals(Roles.Aplicador))
+            else if (roleName == Roles.Aplicador)
             {
                 await userManager.AddClaimsAsync(user, new List<Claim>
                 {
@@ -106,7 +106,7 @@ namespace SAED.Web.Extensions
                     new(CustomClaimTypes.Permission, Permissions.Aplicacao.Create)
                 });
             }
-            else if (roleName.Equals(Roles.Aluno))
+            else if (roleName == Roles.Aluno)
             {
                 await userManager.AddClaimsAsync(user, new List<Claim>
                 {

@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using System.Globalization;
+using System.Security.Claims;
 
 namespace SAED.Persistence.Extensions
 {
@@ -12,7 +13,7 @@ namespace SAED.Persistence.Extensions
                 return null;
             }
 
-            return int.Parse(userId);
+            return int.Parse(userId, CultureInfo.InvariantCulture);
         }
     }
 }

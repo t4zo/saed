@@ -28,8 +28,8 @@ namespace SAED.Web.Filters
             var session = context.HttpContext.Session;
             await session.LoadAsync();
 
-            string faltando = null;
-            string destino = null;
+            string? faltando = null;
+            string? destino = null;
 
             if (!Tem(session, SessionConstants.Avaliacao))
             {
@@ -68,7 +68,7 @@ namespace SAED.Web.Filters
                 return;
             }
 
-            context.Result = new RedirectResult(destino);
+            context.Result = new RedirectResult(destino!);
         }
 
         // "null" acontece quando um valor nulo foi serializado (ex.: avaliação inexistente).

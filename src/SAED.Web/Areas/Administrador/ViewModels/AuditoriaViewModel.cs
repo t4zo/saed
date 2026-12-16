@@ -10,17 +10,17 @@ namespace SAED.Web.Areas.Administrador.ViewModels
 
         public DateOnly? De { get; set; }
         public DateOnly? Ate { get; set; }
-        public string Usuario { get; set; }
-        public string Entidade { get; set; }
-        public string Acao { get; set; }
-        public string Chave { get; set; }
+        public string? Usuario { get; set; }
+        public string? Entidade { get; set; }
+        public string? Acao { get; set; }
+        public string? Chave { get; set; }
         public int Pagina { get; set; } = 1;
 
         public IList<RegistroAuditoria> Registros { get; set; } = new List<RegistroAuditoria>();
         public bool TemProxima { get; set; }
         public IList<string> Entidades { get; set; } = new List<string>();
 
-        public record Campo(string Nome, string Antes, string Depois);
+        public record Campo(string Nome, string? Antes, string? Depois);
 
         // Nomes das tabelas do Identity e das associações, como aparecem para quem usa o sistema.
         public static string NomeDaEntidade(string entidade) => entidade switch

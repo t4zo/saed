@@ -8,12 +8,12 @@ namespace SAED.Core.Entities
     public class RespostaEmAndamento : IManyToMany
     {
         public int AvaliacaoId { get; set; }
-        public Avaliacao Avaliacao { get; set; }
+        public Avaliacao Avaliacao { get; set; } = null!;
         public int AlunoId { get; set; }
-        public Aluno Aluno { get; set; }
+        public Aluno Aluno { get; set; } = null!;
         public int QuestaoId { get; set; }
-        public Questao Questao { get; set; }
+        public Questao Questao { get; set; } = null!;
         public int AlternativaId { get; set; }
-        public Alternativa Alternativa { get; set; }
+        public Alternativa Alternativa { get; set; } = null!;
     }
 }

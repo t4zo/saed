@@ -37,7 +37,7 @@ namespace SAED.Web.Services
         public record Linha(int Numero, string Escola, string Etapa, string Turma, string Sala, string Nome, string Nascimento, string Cpf)
         {
             public int TurmaId { get; init; }
-            public string TurmaDescricao { get; init; }
+            public string? TurmaDescricao { get; init; }
             public List<string> Erros { get; } = new();
             public bool Valida => Erros.Count == 0;
         }
@@ -105,15 +105,15 @@ namespace SAED.Web.Services
                 .Select(t => new { t.Id, t.Nome, t.Extinta, Sala = t.Sala.Nome, Escola = t.Sala.Escola.Nome, Etapa = t.Etapa.Nome })
                 .ToListAsync();
 
-            var cpfsCadastrados = (await _context.Alunos.AsNoTracking().Select(a => a.Cpf.Codigo).ToListAsync())
+            var cpfsCadastrados = (await _context.Alunos.AsNoTracking().Select(a => a.Cpf!.Codigo).ToListAsync())
                 .Where(c => c != null)
                 .Select(SoDigitos)
                 .ToHashSet();
             // Conta de acesso que sobrou de um aluno removido à mão, por exemplo: o CPF não pode virar usuário de novo.
             var cpfsDoArquivo = resultado.Linhas.Select(x => SoDigitos(x.Cpf)).Where(x => x.Length > 0).Distinct().ToList();
             var contasExistentes = (await _context.Users.AsNoTracking()
-                    .Where(u => cpfsDoArquivo.Contains(u.UserName))
-                    .Select(u => u.UserName)
+                    .Where(u => u.UserName != null && cpfsDoArquivo.Contains(u.UserName))
+                    .Select(u => u.UserName!)
                     .ToListAsync())
                 .ToHashSet();
             var cpfsNoArquivo = new HashSet<string>();
@@ -170,7 +170,7 @@ namespace SAED.Web.Services
                 }
 
                 var turmaId = 0;
-                string turmaDescricao = null;
+                string? turmaDescricao = null;
                 if (candidatas.Count == 0)
                 {
                     erros.Add("Turma não encontrada (confira escola, etapa e turma; cadastre a turma antes).");
@@ -231,17 +231,17 @@ namespace SAED.Web.Services
             }
         }
 
-        private static string SoDigitos(string valor) => new((valor ?? string.Empty).Where(char.IsAsciiDigit).ToArray());
+        private static string SoDigitos(string? valor) => new((valor ?? string.Empty).Where(char.IsAsciiDigit).ToArray());
 
         // Compara nomes sem diferenciar maiúsculas, acentos e espaços repetidos ("5º ANO" = "5º Ano").
-        private static bool Igual(string a, string b) => Normalizar(a) == Normalizar(b);
+        private static bool Igual(string? a, string? b) => Normalizar(a) == Normalizar(b);
 
-        private static string Normalizar(string valor)
+        private static string Normalizar(string? valor)
         {
             var semAcento = new string((valor ?? string.Empty).Normalize(NormalizationForm.FormD)
                 .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
                 .ToArray());
-            return string.Join(' ', semAcento.ToLowerInvariant().Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            return string.Join(' ', semAcento.ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         }
 
         // Leitor de CSV (RFC 4180): aspas, aspas duplicadas e quebras de linha dentro de aspas.

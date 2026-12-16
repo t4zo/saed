@@ -24,8 +24,8 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
         public bool EscopoRestrito { get; set; }
 
         // Resultado.
-        public string NomeMedida { get; set; }
-        public string Recorte { get; set; }
+        public string NomeMedida { get; set; } = string.Empty;
+        public string Recorte { get; set; } = string.Empty;
         public List<ColunaEvolucao> Colunas { get; set; } = new();
         public List<LinhaEvolucao> Linhas { get; set; } = new();
     }
@@ -35,9 +35,8 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
     public class LinhaEvolucao
     {
         // Disciplina do tema ou descritor; nulo quando a medida é a própria disciplina.
-        public string Grupo { get; set; }
-        public string Nome { get; set; }
-
+        public string? Grupo { get; set; }
+        public string Nome { get; set; } = string.Empty;
         // Taxa de acerto (0 a 100) em cada avaliação; nulo quando não houve respostas.
         public List<double?> Taxas { get; set; } = new();
 

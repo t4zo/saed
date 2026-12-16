@@ -30,7 +30,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         }
 
         [Authorize(AuthorizationConstants.Permissions.Alunos.View)]
-        public async Task<IActionResult> Index(int? escolaId, int? etapaId, string busca, int pagina = 1)
+        public async Task<IActionResult> Index(int? escolaId, int? etapaId, string? busca, int pagina = 1)
         {
             // Filtros, busca e paginação vão para o SQL: só a página pedida sai do banco.
             // Usuário vinculado a escolas só vê os alunos delas.
@@ -53,7 +53,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 var digitos = new string(busca.Where(char.IsDigit).ToArray());
                 if (digitos.Length > 0 && busca.All(c => char.IsDigit(c) || c is '.' || c is '-' || c is ' '))
                 {
-                    query = query.Where(x => x.Cpf.Codigo.Replace(".", "").Replace("-", "").Contains(digitos));
+                    query = query.Where(x => x.Cpf!.Codigo!.Replace(".", "").Replace("-", "").Contains(digitos));
                 }
                 else
                 {
@@ -123,7 +123,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 .ThenInclude(x => x.Escola)
                 .FirstOrDefaultAsync(x => x.Id == aluno.TurmaId);
 
-            if (aluno.Cpf.Codigo == null || !aluno.Cpf.IsValid())
+            // Turma inexistente (id adulterado no formulário): antes derrubava a página.
+            if (turma is null)
+            {
+                return NotFound();
+            }
+
+            if (aluno.Cpf is null || !aluno.Cpf.IsValid())
             {
                 ModelState.AddModelError("", "CPF Inválido");
 
@@ -154,9 +160,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
 
-                ViewData["EscolaId"] = new SelectList(await EscolasAsync(), "Id", "Nome", turma.Sala.EscolaId);
-                ViewData["SalaId"] = new SelectList(_context.Salas.Where(x => x.EscolaId == turma.Sala.EscolaId).OrderBy(x => x.Nome), "Id", "Nome", turma.SalaId);
-                ViewData["TurmaId"] = new SelectList(_context.Turmas.Where(x => x.SalaId == turma.SalaId), "Id", "Nome", turma.Id);
+                await ResetDataSelectValuesAsync(turma);
                 return View(aluno);
             }
 
@@ -242,6 +246,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 .ThenInclude(x => x.Escola)
                 .FirstOrDefaultAsync(x => x.Id == aluno.TurmaId);
 
+            // Turma inexistente (id adulterado no formulário): antes derrubava a página.
+            if (turma is null)
+            {
+                return NotFound();
+            }
+
             if (!ModelState.IsValid)
             {
                 if (ModelState.ContainsKey("Nascimento"))
@@ -258,7 +268,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(aluno);
             }
 
-            if (aluno.Cpf.Codigo == null || !aluno.Cpf.IsValid())
+            if (aluno.Cpf is null || !aluno.Cpf.IsValid())
             {
                 ModelState.AddModelError("", "CPF Inválido");
 
@@ -280,7 +290,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     return NotFound();
                 }
 
-                if (aluno.Cpf.Normalize() != alunoOriginal.Cpf.Normalize())
+                if (aluno.Cpf.Normalize() != alunoOriginal.Cpf?.Normalize())
                 {
                     var result = await _userService.AtualizarContaDeAlunoAsync(aluno, alunoOriginal);
                     if (!result.Succeeded)

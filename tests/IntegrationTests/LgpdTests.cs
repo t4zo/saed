@@ -113,7 +113,7 @@ namespace SAED.IntegrationTests
             await using var conexao = new NpgsqlConnection(_factory.ConnectionString);
             await conexao.OpenAsync();
             await using var comando = new NpgsqlCommand(sql, conexao);
-            return (T)await comando.ExecuteScalarAsync();
+            return (T)(await comando.ExecuteScalarAsync())!;
         }
     }
 
@@ -182,7 +182,7 @@ namespace SAED.IntegrationTests
             await using var conexao = new NpgsqlConnection(_factory.ConnectionString);
             await conexao.OpenAsync();
             await using var comando = new NpgsqlCommand(sql, conexao);
-            return (T)await comando.ExecuteScalarAsync();
+            return (T)(await comando.ExecuteScalarAsync())!;
         }
     }
 }

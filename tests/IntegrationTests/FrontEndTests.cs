@@ -126,7 +126,7 @@ namespace SAED.IntegrationTests
             {
                 await conexao.OpenAsync();
                 await using var comando = new NpgsqlCommand(@"SELECT ""Area"" FROM ""Salas"" WHERE ""Id"" = 1", conexao);
-                Assert.Equal(12.5, (double)await comando.ExecuteScalarAsync());
+                Assert.Equal(12.5, (double)(await comando.ExecuteScalarAsync())!);
             }
 
             var edicao = await client.Http.GetStringAsync("/administrador/salas/edit/1");

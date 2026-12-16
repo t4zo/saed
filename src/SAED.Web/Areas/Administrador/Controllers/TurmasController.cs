@@ -194,7 +194,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             _context.Salas.Where(x => x.Id == salaId).Select(x => (int?)x.EscolaId).FirstOrDefaultAsync();
 
         // Escola e salas só das escolas do usuário; com uma escola escolhida, só as salas dela.
-        private async Task PreencherListasAsync(Turma turma, int? escolaId)
+        private async Task PreencherListasAsync(Turma? turma, int? escolaId)
         {
             var salas = await _escopo.FiltrarAsync(_context.Salas.AsNoTracking());
             if (escolaId is not null)

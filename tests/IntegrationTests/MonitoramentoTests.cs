@@ -25,7 +25,7 @@ namespace SAED.IntegrationTests
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             base.ConfigureWebHost(builder);
-            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string>
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Alertas:WebhookUrl"] = "https://alertas.exemplo.invalid/webhook",
                 // Ninguém escuta nesta porta: a aplicação precisa funcionar mesmo assim.
@@ -51,7 +51,7 @@ namespace SAED.IntegrationTests
         }
 
         // Espera até 10 s por uma mensagem que contenha o texto.
-        public async Task<string> EsperarAsync(string texto)
+        public async Task<string?> EsperarAsync(string texto)
         {
             for (var i = 0; i < 100; i++)
             {

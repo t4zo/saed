@@ -4,7 +4,7 @@
 @{
     var qtdAlternativas = Model.Questao.Alternativas.Count;
 
-    var questoes = Context.Session.Get<List<Questao>>(SessionConstants.Questoes);
+    var questoes = Context.Session.Obter<List<Questao>>(SessionConstants.Questoes);
     var disciplina = Model.Questao.Descritor.Tema.Disciplina;
 
     var questoesDisciplina = questoes.Where(x => x.Descritor.Tema.DisciplinaId == disciplina.Id).ToList();

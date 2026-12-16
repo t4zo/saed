@@ -51,22 +51,30 @@ namespace SAED.Web.Services
         // ela é criada na primeira entrada com código.
         public async Task<IdentityResult> AtualizarContaDeAlunoAsync(Aluno novoAluno, Aluno alunoOriginal)
         {
+            // Aluno cadastrado sem CPF não tem conta para acompanhar.
+            if (alunoOriginal.Cpf is null || novoAluno.Cpf is null)
+            {
+                return IdentityResult.Success;
+            }
+
             var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == alunoOriginal.Cpf.Normalize());
             if (user is null)
             {
                 return IdentityResult.Success;
             }
 
-            await _userManager.SetEmailAsync(user, novoAluno.Cpf.Normalize());
-            return await _userManager.SetUserNameAsync(user, novoAluno.Cpf.Normalize());
+            var cpf = novoAluno.Cpf.Normalize();
+            await _userManager.SetEmailAsync(user, cpf);
+            return await _userManager.SetUserNameAsync(user, cpf);
         }
 
-        public async Task<IEnumerable<IdentityError>> ValidatePasswordAsync(string password)
+        public async Task<IEnumerable<IdentityError>> ValidatePasswordAsync(string? password)
         {
             var passwordErrors = new List<IdentityError>();
             foreach (var passwordValidator in _userManager.PasswordValidators)
             {
-                var validationResult = await passwordValidator.ValidateAsync(_userManager, null, password);
+                // Senha vazia chega nula do formulário, e o validador do Identity lança exceção com null.
+                var validationResult = await passwordValidator.ValidateAsync(_userManager, null!, password ?? string.Empty);
                 if (!validationResult.Succeeded)
                 {
                     passwordErrors = validationResult.Errors.ToList();

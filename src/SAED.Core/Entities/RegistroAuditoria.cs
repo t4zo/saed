@@ -12,10 +12,10 @@ namespace SAED.Core.Entities
 
         public long Id { get; set; }
         public DateTime Data { get; set; }
-        public string Usuario { get; set; }
-        public string Acao { get; set; }
-        public string Entidade { get; set; }
-        public string Chave { get; set; }
-        public string Alteracoes { get; set; }
+        public string Usuario { get; set; } = null!;
+        public string Acao { get; set; } = null!;
+        public string Entidade { get; set; } = null!;
+        public string? Chave { get; set; }
+        public string? Alteracoes { get; set; }
     }
 }

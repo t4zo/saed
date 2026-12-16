@@ -27,9 +27,14 @@ namespace SAED.Web.Areas.Api.Controllers
         [Authorize(Permissions.Selecao.View)]
         public async Task<ActionResult<IEnumerable<Etapa>>> Get(int escolaId)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
 
             var escola = await _context.Escolas.AsNoTracking().Include(x => x.Salas).ThenInclude(x => x.Turmas).ThenInclude(x => x.Etapa).FirstOrDefaultAsync(x => x.Id == escolaId);
+            if (escola is null)
+            {
+                return NotFound();
+            }
+
             var etapasEscola = escola.Salas.SelectMany(x => x.Turmas.Select(y => y.Etapa)).Distinct().ToList();
 
             var allAvaliacaoDisciplinasEtapas = await _context.AvaliacaoDisciplinasEtapas

@@ -8,6 +8,7 @@ using SAED.Persistence.Data;
 using SAED.Persistence.Identity;
 using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Extensions;
+using System;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -60,7 +61,8 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(viewModel);
             }
 
-            var role = await _roleManager.FindByNameAsync(viewModel.Nome);
+            var role = await _roleManager.FindByNameAsync(viewModel.Nome)
+                ?? throw new InvalidOperationException($"Grupo {viewModel.Nome} não encontrado depois de criado.");
 
             if (viewModel.PermissoesEscolhidas is not null)
             {
@@ -79,19 +81,24 @@ namespace SAED.Web.Areas.Administrador.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             var role = await _context.Roles.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+            if (role is null)
+            {
+                return NotFound();
+            }
+
             HttpContext.Session.Set(SessionConstants.Role, role.Name);
             ViewBag.Role = role;
 
             var roleClaims = await _context.RoleClaims
                 .AsNoTracking()
-                .Where(x => x.RoleId == role.Id)
-                .Select(x => x.ClaimValue)
+                .Where(x => x.RoleId == role.Id && x.ClaimValue != null)
+                .Select(x => x.ClaimValue!)
                 .ToListAsync();
 
             ViewBag.AllPermissions = typeof(Permissions).GetAllPublicConstantValues<string>()
                 .Where(permission => !roleClaims.Contains(permission)).OrderBy(permission => permission).ToList();
 
-            return View(new GrupoViewModel { Nome = role.Name, PermissoesEscolhidas = roleClaims });
+            return View(new GrupoViewModel { Nome = role.Name ?? string.Empty, PermissoesEscolhidas = roleClaims });
         }
 
         [Authorize(Permissions.Grupos.Update)]

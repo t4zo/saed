@@ -18,8 +18,7 @@ namespace SAED.Web.Services
         // Webhook que recebe um POST JSON {"text": ..., "content": ...}: formato aceito por
         // Slack, Mattermost, Rocket.Chat, Google Chat e Discord. Vazio desliga os alertas.
         // É um segredo: defina pela variável Alertas__WebhookUrl, nunca no appsettings.
-        public string WebhookUrl { get; set; }
-
+        public string? WebhookUrl { get; set; }
         // O mesmo erro (categoria + tipo da exceção) só gera um alerta a cada intervalo.
         public int IntervaloMinutos { get; set; } = 15;
 
@@ -68,7 +67,7 @@ namespace SAED.Web.Services
                 _fila = fila;
             }
 
-            public IDisposable BeginScope<TState>(TState state) where TState : notnull => null;
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
             // O próprio envio (HttpClient e este serviço) não pode gerar alertas: viraria um laço.
             public bool IsEnabled(LogLevel logLevel) =>
@@ -76,7 +75,7 @@ namespace SAED.Web.Services
                 && !_categoria.StartsWith("System.Net.Http", StringComparison.Ordinal)
                 && !_categoria.StartsWith(typeof(EnvioDeAlertas).FullName!, StringComparison.Ordinal);
 
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
             {
                 if (!IsEnabled(logLevel))
                 {

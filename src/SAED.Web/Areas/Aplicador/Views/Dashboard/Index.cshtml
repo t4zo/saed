@@ -5,8 +5,8 @@
     ViewData["Title"] = "Aluno";
     var disciplinas = Model.Questoes.Select(x => x.Descritor.Tema.Disciplina).Distinct().ToList();
     IEnumerable<Questao> questoesDisciplina;
-    IEnumerable<RespostaViewModel> respostasViewModel;
-    RespostaViewModel respostaViewModel;
+    IEnumerable<RespostaViewModel>? respostasViewModel;
+    RespostaViewModel? respostaViewModel;
     var stateHasError = false;
 }
 <main class="uk-height-viewport uk-flex uk-flex-1 uk-flex-center uk-flex-middle">
@@ -77,7 +77,7 @@
                                 <li class="uk-grid-small" uk-grid>
                                     <div class="uk-width-expand" uk-leader>@questaoDisciplina.Item</div>
                                     @{ respostasViewModel = Model.RespostasViewModel?.Respostas; }
-                                    @{ respostaViewModel = respostasViewModel.FirstOrDefault(x => x.QuestaoId == questaoDisciplina.Id); }
+                                    @{ respostaViewModel = respostasViewModel?.FirstOrDefault(x => x.QuestaoId == questaoDisciplina.Id); }
                                     @if (respostaViewModel?.AlternativaEscolhida is null)
                                     {
                                         {

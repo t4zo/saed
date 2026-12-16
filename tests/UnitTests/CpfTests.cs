@@ -28,7 +28,7 @@ namespace SAED.UnitTests
         [InlineData("")]
         [InlineData("   ")]
         [InlineData(null)]
-        public void IsValid_rejeita_cpf_invalido(string codigo)
+        public void IsValid_rejeita_cpf_invalido(string? codigo)
         {
             Assert.False(Cpf.IsValid(codigo));
         }
@@ -56,7 +56,7 @@ namespace SAED.UnitTests
         [InlineData("52998224725", "***.982.247-**")]
         [InlineData("123", "***")]
         [InlineData(null, "***")]
-        public void Masked_mostra_so_os_digitos_do_meio(string codigo, string esperado)
+        public void Masked_mostra_so_os_digitos_do_meio(string? codigo, string esperado)
         {
             Assert.Equal(esperado, new Cpf(codigo).Masked());
         }

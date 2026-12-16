@@ -1,6 +1,7 @@
 using SAED.Core.Entities;
 using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Areas.Aplicador.ViewModels;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace SAED.Web.Mappings
@@ -20,7 +21,7 @@ namespace SAED.Web.Mappings
                 Descricao = questao.Descricao,
                 Enunciado = questao.Enunciado,
                 Habilitada = questao.Habilitada,
-                Alternativas = questao.Alternativas?.ToList()
+                Alternativas = questao.Alternativas?.ToList() ?? new List<Alternativa>()
             };
         }
 
@@ -36,7 +37,7 @@ namespace SAED.Web.Mappings
                 Descricao = viewModel.Descricao,
                 Enunciado = viewModel.Enunciado,
                 Habilitada = viewModel.Habilitada,
-                Alternativas = viewModel.Alternativas?.ToList()
+                Alternativas = viewModel.Alternativas?.ToList() ?? new List<Alternativa>()
             };
         }
 

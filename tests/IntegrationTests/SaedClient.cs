@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
@@ -19,7 +20,10 @@ namespace SAED.IntegrationTests
             Http = http;
         }
 
-        public static string GetAntiforgeryToken(string html)
+        public static string GetAntiforgeryToken(string html) =>
+            TryGetAntiforgeryToken(html) ?? throw new InvalidOperationException("A página não tem token antiforgery.");
+
+        public static string? TryGetAntiforgeryToken(string html)
         {
             var match = TokenRegex.Match(html);
             return match.Success ? WebUtility.HtmlDecode(match.Groups[1].Value) : null;

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -103,7 +104,7 @@ namespace SAED.Web.Filters
 
             if (string.Equals(controller, "Selecao", StringComparison.OrdinalIgnoreCase))
             {
-                if (HttpMethods.IsGet(http.Request.Method) && context.RouteData.Values["alunoId"]?.ToString() != alunoId.ToString())
+                if (HttpMethods.IsGet(http.Request.Method) && context.RouteData.Values["alunoId"]?.ToString() != alunoId.ToString(CultureInfo.InvariantCulture))
                 {
                     context.Result = new RedirectResult(propria);
                     return;

@@ -44,13 +44,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
         private async Task<IActionResult> Relatorio(string codigo, string titulo, MedidaRelatorio medida, AgrupamentoRelatorio agrupamento)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
             var respostas = await CarregarRespostasAsync(avaliacao.Id);
             var relatorio = MontadorRelatorio.Montar(codigo, titulo, medida, agrupamento, respostas);
             relatorio.EscopoRestrito = await _escopo.EscolasAsync() is not null;
 
             // ?formato=csv|xlsx|pdf baixa o mesmo relatório como arquivo.
-            string formato = Request.Query["formato"];
+            string? formato = Request.Query["formato"];
             if (!string.IsNullOrEmpty(formato))
             {
                 return Exportar(relatorio.ParaExportacao(avaliacao.Codigo), formato);

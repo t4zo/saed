@@ -6,13 +6,13 @@ namespace SAED.Core.Entities
 {
     public class Cpf : ValueObject
     {
-        public string Codigo { get; set; }
+        public string? Codigo { get; set; }
 
         public Cpf()
         {
         }
 
-        public Cpf(string codigo)
+        public Cpf(string? codigo)
         {
             Codigo = codigo;
         }
@@ -28,7 +28,7 @@ namespace SAED.Core.Entities
         public bool IsValid() => IsValid(Codigo);
 
         // Valida os dois dígitos verificadores. Aceita com ou sem pontuação (000.000.000-00).
-        public static bool IsValid(string codigo)
+        public static bool IsValid(string? codigo)
         {
             if (string.IsNullOrWhiteSpace(codigo)) return false;
 
@@ -66,12 +66,12 @@ namespace SAED.Core.Entities
 
         public string Normalize()
         {
-            return Codigo.Replace(".", string.Empty).Replace("-", string.Empty);
+            return (Codigo ?? string.Empty).Replace(".", string.Empty).Replace("-", string.Empty);
         }
 
         public override string ToString()
         {
-            return Codigo;
+            return Codigo ?? string.Empty;
         }
 
         public static implicit operator Cpf(string codigo)

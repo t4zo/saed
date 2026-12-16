@@ -9,10 +9,10 @@ namespace SAED.Core.Entities
     // source: https://github.com/jhewlett/ValueObject
     public abstract class ValueObject : IEquatable<ValueObject>
     {
-        private List<PropertyInfo> _properties;
-        private List<FieldInfo> _fields;
+        private List<PropertyInfo>? _properties;
+        private List<FieldInfo>? _fields;
 
-        public static bool operator ==(ValueObject obj1, ValueObject obj2)
+        public static bool operator ==(ValueObject? obj1, ValueObject? obj2)
         {
             if (Equals(obj1, null))
             {
@@ -22,20 +22,20 @@ namespace SAED.Core.Entities
                 }
                 return false;
             }
-            return obj1.Equals(obj2);
+            return obj1!.Equals(obj2);
         }
 
-        public static bool operator !=(ValueObject obj1, ValueObject obj2)
+        public static bool operator !=(ValueObject? obj1, ValueObject? obj2)
         {
             return !(obj1 == obj2);
         }
 
-        public bool Equals(ValueObject obj)
+        public bool Equals(ValueObject? obj)
         {
             return Equals(obj as object);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (obj == null || GetType() != obj.GetType()) return false;
 
@@ -53,13 +53,13 @@ namespace SAED.Core.Entities
             return Equals(f.GetValue(this), f.GetValue(obj));
         }
 
-        private IEnumerable<PropertyInfo> GetProperties()
+        private List<PropertyInfo> GetProperties()
         {
             if (_properties == null)
             {
                 _properties = GetType()
                     .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                    .Where(p => p.GetCustomAttribute(typeof(IgnoreMemberAttribute)) == null)
+                    .Where(p => p.GetCustomAttribute<IgnoreMemberAttribute>() == null)
                     .ToList();
 
                 // Not available in Core
@@ -69,12 +69,12 @@ namespace SAED.Core.Entities
             return _properties;
         }
 
-        private IEnumerable<FieldInfo> GetFields()
+        private List<FieldInfo> GetFields()
         {
             if (_fields == null)
             {
                 _fields = GetType().GetFields(BindingFlags.Instance | BindingFlags.Public)
-                    .Where(p => p.GetCustomAttribute(typeof(IgnoreMemberAttribute)) == null)
+                    .Where(p => p.GetCustomAttribute<IgnoreMemberAttribute>() == null)
                     .ToList();
             }
 
@@ -102,7 +102,7 @@ namespace SAED.Core.Entities
             }
         }
 
-        private int HashValue(int seed, object value)
+        private static int HashValue(int seed, object? value)
         {
             var currentHash = value?.GetHashCode() ?? 0;
             return seed * 23 + currentHash;

@@ -22,15 +22,11 @@ namespace SAED.Web.Areas.Identity.Pages.Account
         private readonly UserManager<ApplicationUser> _userManager;
 
         [BindProperty]
-        public InputModel Input { get; set; }
-
-        public IList<AuthenticationScheme> ExternalLogins { get; set; }
-
-        public string ReturnUrl { get; set; }
-
+        public InputModel Input { get; set; } = new();
+        public IList<AuthenticationScheme> ExternalLogins { get; set; } = new List<AuthenticationScheme>();
+        public string? ReturnUrl { get; set; }
         [TempData]
-        public string ErrorMessage { get; set; }
-
+        public string? ErrorMessage { get; set; }
         public LoginModel(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager,
             ILogger<LoginModel> logger, ApplicationDbContext context)
         {
@@ -40,7 +36,7 @@ namespace SAED.Web.Areas.Identity.Pages.Account
             _context = context;
         }
 
-        public async Task<IActionResult> OnGetAsync(string returnUrl = null)
+        public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
@@ -54,7 +50,7 @@ namespace SAED.Web.Areas.Identity.Pages.Account
 
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
-            if (User.Identity.IsAuthenticated)
+            if (User.Identity?.IsAuthenticated == true)
             {
                 return LocalRedirect(Url.Content("~/avaliacoes"));
             }
@@ -63,7 +59,7 @@ namespace SAED.Web.Areas.Identity.Pages.Account
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(string returnUrl = null)
+        public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
 
@@ -102,12 +98,10 @@ namespace SAED.Web.Areas.Identity.Pages.Account
         public class InputModel
         {
             [Required]
-            public string Email { get; set; }
-
+            public string Email { get; set; } = string.Empty;
             [Required]
             [DataType(DataType.Password)]
-            public string Password { get; set; }
-
+            public string Password { get; set; } = string.Empty;
             [Display(Name = "Remember me?")]
             public bool RememberMe { get; set; }
         }

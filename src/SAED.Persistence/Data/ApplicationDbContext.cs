@@ -114,7 +114,7 @@ namespace SAED.Persistence.Data
 
             using var transacao = Database.CurrentTransaction is null ? Database.BeginTransaction() : null;
             var alteradas = base.SaveChanges(acceptAllChangesOnSuccess);
-            Auditoria.AddRange(Auditor.Gerar(pendentes, usuario, DateTime.UtcNow));
+            Auditoria.AddRange(Auditor.Gerar(pendentes, usuario!, DateTime.UtcNow));
             base.SaveChanges(true);
             transacao?.Commit();
             return alteradas;
@@ -135,7 +135,7 @@ namespace SAED.Persistence.Data
 
             await using var transacao = Database.CurrentTransaction is null ? await Database.BeginTransactionAsync(cancellationToken) : null;
             var alteradas = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-            Auditoria.AddRange(Auditor.Gerar(pendentes, usuario, DateTime.UtcNow));
+            Auditoria.AddRange(Auditor.Gerar(pendentes, usuario!, DateTime.UtcNow));
             await base.SaveChangesAsync(true, cancellationToken);
             if (transacao is not null)
             {
@@ -147,7 +147,7 @@ namespace SAED.Persistence.Data
 
         // Só mudanças feitas por alguém logado vão para a auditoria. O seed na inicialização e as
         // tentativas de login (contador de falhas) ficam de fora.
-        private string UsuarioAutenticado()
+        private string? UsuarioAutenticado()
         {
             var usuario = _httpContextAccessor.HttpContext?.User;
             return usuario?.Identity?.IsAuthenticated == true ? usuario.FindFirst(ClaimTypes.Name)?.Value ?? usuario.Identity.Name : null;

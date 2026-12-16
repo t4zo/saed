@@ -27,7 +27,7 @@ namespace SAED.IntegrationTests
         [InlineData("", "")]
         [InlineData(null, "")]
         [InlineData("[1,2]", "[1,2]")]
-        public void Texto_que_nao_e_delta_fica_como_esta(string conteudo, string esperado)
+        public void Texto_que_nao_e_delta_fica_como_esta(string? conteudo, string esperado)
         {
             Assert.Equal(esperado, conteudo.ParaTextoSimples());
         }

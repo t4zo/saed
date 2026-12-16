@@ -30,6 +30,8 @@ namespace SAED.Web
 {
     public class Startup
     {
+        private static readonly string[] TagsProntidao = { "ready" };
+
         private readonly IWebHostEnvironment _env;
         private readonly IConfiguration _configuration;
 
@@ -80,7 +82,7 @@ namespace SAED.Web
 
             // /health/live: o processo responde. /health/ready (e /health): também alcança o banco.
             services.AddHealthChecks()
-                .AddDbContextCheck<ApplicationDbContext>("database", tags: new[] { "ready" });
+                .AddDbContextCheck<ApplicationDbContext>("database", tags: TagsProntidao);
 
             services.AddDefaultIdentity<ApplicationUser>(configureOptions =>
                 {
@@ -198,6 +200,10 @@ namespace SAED.Web
                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
                 // A sessão aberta pelo aluno com o código só alcança a própria prova.
                 options.Filters.Add<SessaoDeAlunoFilter>();
+                // Com Nullable ligado, o MVC trataria toda propriedade não anulável como [Required],
+                // inclusive as navegações das entidades usadas nos formulários (Aluno.Turma...).
+                // A validação continua só com os [Required] explícitos, como antes (vale também para as Razor Pages).
+                options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
             });
 
             services.AddRazorPages();

@@ -1,3 +1,4 @@
+using System.Globalization;
 using SAED.Core.Entities;
 using SAED.Web.Areas.Administrador.ViewModels.Relatorios;
 using System;
@@ -67,7 +68,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                         if (agrupamento != AgrupamentoRelatorio.EscolaAluno)
                         {
                             linha.Identificacao.Add(contador.Alunos(etapaId: grupo.EtapaId, distritoId: grupo.DistritoId,
-                                escolaId: grupo.EscolaId).ToString());
+                                escolaId: grupo.EscolaId).ToString(CultureInfo.InvariantCulture));
                         }
                         linha.Taxas.AddRange(itens.Select(item => Taxa(contador, grupo, medida, item.Id)));
                         secao.Linhas.Add(linha);
@@ -144,7 +145,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             _ => "Descritor",
         };
 
-        private static IEnumerable<string> RotulosDoGrupo(AgrupamentoRelatorio agrupamento) => agrupamento switch
+        private static string[] RotulosDoGrupo(AgrupamentoRelatorio agrupamento) => agrupamento switch
         {
             AgrupamentoRelatorio.Municipio => Array.Empty<string>(),
             AgrupamentoRelatorio.Distrito => new[] { "Distrito" },
@@ -155,7 +156,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
         // Recorte de uma linha: os ids filtram as contagens; seção e rótulos vão para a tela.
         private sealed record Grupo(int? DistritoId, int? EscolaId, int? EtapaId, int? AlunoId,
-            int SecaoId, string SecaoNome, int Ordem, string[] Rotulos)
+            int SecaoId, string? SecaoNome, int Ordem, string[] Rotulos)
         {
             public static readonly Grupo Todos = new(null, null, null, null, 0, null, 0, Array.Empty<string>());
 
@@ -179,7 +180,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             }
 
             // Igualdade pelos ids (os rótulos são derivados deles).
-            public bool Equals(Grupo other) => other is not null && DistritoId == other.DistritoId
+            public bool Equals(Grupo? other) => other is not null && DistritoId == other.DistritoId
                 && EscolaId == other.EscolaId && EtapaId == other.EtapaId && AlunoId == other.AlunoId;
 
             public override int GetHashCode() => HashCode.Combine(DistritoId, EscolaId, EtapaId, AlunoId);

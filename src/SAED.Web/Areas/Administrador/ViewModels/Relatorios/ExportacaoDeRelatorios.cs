@@ -33,7 +33,7 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
                 {
                     Titulo = secao.Titulo,
                     Linhas = secao.Linhas
-                        .Select(linha => linha.Identificacao.Cast<object>().Concat(linha.Taxas.Cast<object>()).ToList())
+                        .Select(linha => linha.Identificacao.Cast<object?>().Concat(linha.Taxas.Cast<object?>()).ToList())
                         .ToList(),
                 }).ToList(),
             };
@@ -79,13 +79,13 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
                     {
                         Linhas = evolucao.Linhas.Select(linha =>
                         {
-                            var celulas = new List<object>();
+                            var celulas = new List<object?>();
                             if (comGrupo)
                             {
                                 celulas.Add(linha.Grupo);
                             }
                             celulas.Add(linha.Nome);
-                            celulas.AddRange(linha.Taxas.Cast<object>());
+                            celulas.AddRange(linha.Taxas.Cast<object?>());
                             if (comVariacao)
                             {
                                 celulas.Add(linha.Variacao is { } variacao ? new Pontos(variacao) : null);

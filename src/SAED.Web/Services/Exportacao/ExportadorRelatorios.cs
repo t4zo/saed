@@ -4,6 +4,7 @@ using MigraDoc.DocumentObjectModel.Tables;
 using MigraDoc.Rendering;
 using SAED.Core.Constants;
 using System;
+using System.Buffers;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -72,14 +73,16 @@ namespace SAED.Web.Services.Exportacao
         }
 
         // Aspas quando preciso e um apóstrofo antes de texto que o Excel leria como fórmula.
-        private static string Campo(string valor)
+        private static readonly SearchValues<char> PedemAspas = SearchValues.Create(";\"\n\r");
+
+        private static string Campo(string? valor)
         {
             valor ??= "";
             if (valor.Length > 0 && "=+-@\t\r".Contains(valor[0]))
             {
                 valor = "'" + valor;
             }
-            return valor.IndexOfAny(new[] { ';', '"', '\n', '\r' }) >= 0
+            return valor.AsSpan().IndexOfAny(PedemAspas) >= 0
                 ? $"\"{valor.Replace("\"", "\"\"")}\""
                 : valor;
         }
@@ -137,7 +140,7 @@ namespace SAED.Web.Services.Exportacao
                         else if (coluna < tabela.ColunasDeTexto)
                         {
                             // Valor de texto: nunca vira fórmula.
-                            celula.Value = (string)valores[coluna] ?? "";
+                            celula.Value = valores[coluna] as string ?? "";
                         }
                     }
                     linha++;
@@ -157,7 +160,7 @@ namespace SAED.Web.Services.Exportacao
 
             var documento = new Document();
             documento.Info.Title = tabela.Titulo;
-            documento.Styles[StyleNames.Normal].Font.Name = FonteEmbutida.Familia;
+            documento.Styles[StyleNames.Normal]!.Font.Name = FonteEmbutida.Familia;
 
             var secaoPdf = documento.AddSection();
             secaoPdf.PageSetup = documento.DefaultPageSetup.Clone();
@@ -252,7 +255,7 @@ namespace SAED.Web.Services.Exportacao
                         }
                         else
                         {
-                            linha.Cells[i].AddParagraph((string)valores[i] ?? "");
+                            linha.Cells[i].AddParagraph(valores[i] as string ?? "");
                         }
                     }
                 }

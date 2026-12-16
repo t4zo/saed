@@ -1,6 +1,6 @@
 @{
     Layout = null;
-    var statusCode = (int)ViewData["StatusCode"];
+    var statusCode = ViewData["StatusCode"] as int? ?? 500;
     var (titulo, mensagem) = statusCode switch
     {
         404 => ("Página não encontrada", "O endereço acessado não existe ou foi removido."),

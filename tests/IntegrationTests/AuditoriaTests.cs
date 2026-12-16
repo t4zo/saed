@@ -121,7 +121,7 @@ namespace SAED.IntegrationTests
             await conexao.OpenAsync();
             await using var comando = new NpgsqlCommand(sql, conexao);
             var valor = await comando.ExecuteScalarAsync();
-            return valor is System.DBNull ? default : (T)valor;
+            return valor is System.DBNull or null ? default! : (T)valor;
         }
     }
 }

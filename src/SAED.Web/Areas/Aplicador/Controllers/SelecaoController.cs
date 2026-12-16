@@ -30,7 +30,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Selecao.View)]
         public async Task<IActionResult> Index()
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
 
             var allEtapas = await _context.AvaliacaoDisciplinasEtapas
                 .AsNoTracking()
@@ -58,7 +58,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
         [HttpGet("[area]/[controller]/{alunoId}")]
         public async Task<IActionResult> Index(int? alunoId)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
 
             HttpContext.Session.Clear();
             HttpContext.Session.Set(SessionConstants.Avaliacao, avaliacao);
@@ -103,9 +103,10 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             dashboardAplicadorViewModel.EtapaId = cadastro.EtapaId;
             dashboardAplicadorViewModel.TurmaId = cadastro.TurmaId;
 
+            // Existem: o cadastro do aluno acima já passou por elas.
             dashboardAplicadorViewModel.Escola = await _context.Escolas
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.Id == dashboardAplicadorViewModel.EscolaId);
+                .SingleAsync(x => x.Id == dashboardAplicadorViewModel.EscolaId);
 
             dashboardAplicadorViewModel.Etapa = await _context.Etapas
                 .AsNoTracking()
@@ -118,7 +119,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                     SegmentoId = x.SegmentoId,
                     Segmento = x.Segmento
                 })
-                .FirstOrDefaultAsync();
+                .SingleAsync();
 
             dashboardAplicadorViewModel.Turma = await _context.Turmas
                 .AsNoTracking()
@@ -135,7 +136,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                     Turno = x.Turno,
                     Extinta = x.Extinta
                 })
-                .FirstOrDefaultAsync();
+                .SingleAsync();
 
             dashboardAplicadorViewModel.Aluno = await _context.Alunos
                 .AsNoTracking()
@@ -147,7 +148,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                     Nascimento = x.Nascimento,
                     TurmaId = x.TurmaId
                 })
-                .FirstOrDefaultAsync();
+                .SingleAsync();
 
             HttpContext.Session.Set(SessionConstants.Aluno, dashboardAplicadorViewModel);
 

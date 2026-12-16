@@ -34,8 +34,8 @@ namespace SAED.Web.Areas.Aplicador.Controllers
         [Authorize(AuthorizationConstants.Permissions.DashboardAplicador.View)]
         public async Task<IActionResult> Index()
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
-            var dashboardAplicadorViewModel = HttpContext.Session.Get<DashboardAplicadorViewModel>(SessionConstants.Aluno);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var dashboardAplicadorViewModel = HttpContext.Session.Obter<DashboardAplicadorViewModel>(SessionConstants.Aluno);
 
             if (await _aplicacao.FinalizadaAsync(avaliacao.Id, dashboardAplicadorViewModel.AlunoId))
             {
@@ -62,8 +62,8 @@ namespace SAED.Web.Areas.Aplicador.Controllers
         [HttpPost]
         public async Task<IActionResult> Index(string _)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
-            var dashboardAplicadorViewModel = HttpContext.Session.Get<DashboardAplicadorViewModel>(SessionConstants.Aluno);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var dashboardAplicadorViewModel = HttpContext.Session.Obter<DashboardAplicadorViewModel>(SessionConstants.Aluno);
             var alunoId = dashboardAplicadorViewModel.AlunoId;
 
             var resultado = await _aplicacao.ConcluirAsync(avaliacao.Id, alunoId);
@@ -89,7 +89,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
         }
 
         // O aplicador volta à escolha da avaliação; o aluno que entrou com código sai do sistema.
-        private async Task<IActionResult> DepoisDeConcluirAsync(string mensagem)
+        private async Task<IActionResult> DepoisDeConcluirAsync(string? mensagem)
         {
             if (User.HasClaim(x => x.Type == AuthorizationConstants.CustomClaimTypes.AlunoDaSessao))
             {

@@ -26,10 +26,9 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
     // Modelo único dos relatórios R100 a R305 (view Relatorio.cshtml).
     public class RelatorioViewModel
     {
-        public string Codigo { get; set; }
-        public string Titulo { get; set; }
-        public string NomeMedida { get; set; }
-
+        public string Codigo { get; set; } = string.Empty;
+        public string Titulo { get; set; } = string.Empty;
+        public string NomeMedida { get; set; } = string.Empty;
         public int QtdTotalQuestoes { get; set; }
         public int QtdAlunos { get; set; }
 
@@ -54,7 +53,7 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
     public class SecaoRelatorio
     {
         // Nulo quando o relatório tem uma tabela só.
-        public string Titulo { get; set; }
+        public string? Titulo { get; set; }
         public List<LinhaRelatorio> Linhas { get; set; } = new();
     }
 

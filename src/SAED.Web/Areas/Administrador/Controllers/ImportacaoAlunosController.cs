@@ -98,7 +98,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             // Aluno, sem senha) e alunos. Antes era uma conta por vez pelo UserManager, e 1000
             // alunos levavam uns dois minutos.
             var alunos = resultado.Linhas.Select(ImportadorAlunos.ParaAluno).ToList();
-            var contas = _userService.NovasContasDeAluno(alunos.Select(x => x.Cpf.Normalize()).ToList());
+            var contas = _userService.NovasContasDeAluno(alunos.Select(x => x.Cpf!.Normalize()).ToList());
             var grupoAluno = await _context.Roles.Where(x => x.Name == AuthorizationConstants.Roles.Aluno).Select(x => x.Id).SingleAsync();
 
             await using var transacao = await _context.Database.BeginTransactionAsync();

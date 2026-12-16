@@ -4,6 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <AnalysisLevel>latest</AnalysisLevel>
-    <!-- Nullable e ImplicitUsings ficam para a Fase 3 (geram centenas de avisos no código atual). -->
+    <AnalysisMode>Recommended</AnalysisMode>
+    <Nullable>enable</Nullable>
+    <!-- Aviso de nulidade quebra o build: a base já está limpa. -->
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
   </PropertyGroup>
 </Project>

@@ -143,7 +143,7 @@ namespace SAED.IntegrationTests
             return await client.Http.SendAsync(pedido);
         }
 
-        private static async Task<string> SituacaoAsync(HttpResponseMessage resposta)
+        private static async Task<string?> SituacaoAsync(HttpResponseMessage resposta)
         {
             var json = await resposta.Content.ReadFromJsonAsync<JsonElement>();
             return json.GetProperty("situacao").GetString();
@@ -174,7 +174,7 @@ namespace SAED.IntegrationTests
             await using var conexao = new NpgsqlConnection(_factory.ConnectionString);
             await conexao.OpenAsync();
             await using var comando = new NpgsqlCommand(sql, conexao);
-            return (T)await comando.ExecuteScalarAsync();
+            return (T)(await comando.ExecuteScalarAsync())!;
         }
     }
 }

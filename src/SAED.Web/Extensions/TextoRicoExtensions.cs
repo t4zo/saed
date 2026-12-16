@@ -8,7 +8,7 @@ namespace SAED.Web.Extensions
     {
         // Enunciados e alternativas são guardados como delta do Quill (JSON). Para listagens,
         // basta o texto: junta os trechos inseridos e corta no limite pedido.
-        public static string ParaTextoSimples(this string conteudo, int limite = 120)
+        public static string ParaTextoSimples(this string? conteudo, int limite = 120)
         {
             if (string.IsNullOrWhiteSpace(conteudo))
             {
@@ -43,7 +43,7 @@ namespace SAED.Web.Extensions
                 texto.Append(conteudo);
             }
 
-            var resultado = string.Join(' ', texto.ToString().Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+            var resultado = string.Join(' ', texto.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
             return resultado.Length <= limite ? resultado : resultado[..(limite - 1)].TrimEnd() + "…";
         }
     }

@@ -178,9 +178,9 @@ namespace SAED.IntegrationTests
                     {
                         Linhas = new()
                         {
-                            new List<object> { "=HYPERLINK(\"x\")", 50.0 },
-                            new List<object> { "Silva; Souza", null },
-                            new List<object> { "-1", 72.26 },
+                            new List<object?> { "=HYPERLINK(\"x\")", 50.0 },
+                            new List<object?> { "Silva; Souza", null },
+                            new List<object?> { "-1", 72.26 },
                         },
                     },
                 },

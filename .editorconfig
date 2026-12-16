@@ -329,3 +329,26 @@ tab_width=4
 indent_style=space
 indent_size=2
 tab_width=2
+
+#### Analisadores (AnalysisMode=Recommended, em Directory.Build.props) ####
+
+[*.cs]
+# Logs só em caminhos raros (erros, avisos de segurança): LoggerMessage gerado não compensaria.
+dotnet_diagnostic.CA1848.severity=none
+dotnet_diagnostic.CA1873.severity=none
+
+# Migrações são geradas pelo EF.
+[src/SAED.Persistence/Migrations/*.cs]
+generated_code=true
+
+# Seeds herdam o contexto por campo protegido.
+[src/SAED.Persistence/Data/Seed/*.cs]
+dotnet_diagnostic.CA1051.severity=none
+dotnet_diagnostic.CA1707.severity=none
+
+# Testes: nomes com "_", ids em formulários e arrays literais nas asserções.
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity=none
+dotnet_diagnostic.CA1305.severity=none
+dotnet_diagnostic.CA1861.severity=none
+dotnet_diagnostic.CA1875.severity=none

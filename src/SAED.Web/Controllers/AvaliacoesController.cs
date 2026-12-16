@@ -44,12 +44,12 @@ namespace SAED.Web.Controllers
 
             if (User.IsInRole(Roles.Superuser) || User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Diretor))
             {
-                return Redirect($"{AuthorizationConstants.Areas.Administrador}/Dashboard".ToLower());
+                return Redirect($"{AuthorizationConstants.Areas.Administrador}/Dashboard".ToLowerInvariant());
             }
 
             if (User.IsInRole(Roles.Aplicador))
             {
-                return Redirect($"{AuthorizationConstants.Areas.Aplicador}/Selecao".ToLower());
+                return Redirect($"{AuthorizationConstants.Areas.Aplicador}/Selecao".ToLowerInvariant());
             }
 
             // O aluno não passa por aqui: entra em /aluno com o código, que já define a avaliação.

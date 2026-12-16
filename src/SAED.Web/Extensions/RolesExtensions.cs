@@ -27,7 +27,7 @@ namespace SAED.Web.Extensions
             {
                 if (!await roleManager.RoleExistsAsync(role))
                 {
-                    await roleManager.CreateAsync(new ApplicationRole { Name = role, NormalizedName = role.ToUpper() });
+                    await roleManager.CreateAsync(new ApplicationRole { Name = role, NormalizedName = role.ToUpperInvariant() });
                     await SeedRoleClaims(roleManager, role);
                 }
             }
@@ -51,16 +51,17 @@ namespace SAED.Web.Extensions
         private static async Task SeedRoleClaims(RoleManager<ApplicationRole> roleManager, string roleName)
         {
             var permissions = typeof(Permissions).GetAllPublicConstantValues<string>();
-            var role = await roleManager.FindByNameAsync(roleName);
+            var role = await roleManager.FindByNameAsync(roleName)
+                ?? throw new InvalidOperationException($"Grupo {roleName} não encontrado.");
 
-            if (role.Name.Equals(Roles.Superuser))
+            if (role.Name == Roles.Superuser)
             {
                 foreach (var permission in permissions)
                 {
                     await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, permission));
                 }
             }
-            else if (role.Name.Equals(Roles.Administrador))
+            else if (role.Name == Roles.Administrador)
             {
                 foreach (var permission in permissions)
                 {
@@ -70,7 +71,7 @@ namespace SAED.Web.Extensions
                     }
                 }
             }
-            else if (role.Name.Equals(Roles.Aplicador))
+            else if (role.Name == Roles.Aplicador)
             {
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.Avaliacoes.View));
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.DashboardAplicador.View));
@@ -79,7 +80,7 @@ namespace SAED.Web.Extensions
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.Aplicacao.Create));
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.CodigosAcesso.Create));
             }
-            else if (role.Name.Equals(Roles.Diretor))
+            else if (role.Name == Roles.Diretor)
             {
                 // Consulta, sem cadastro: as telas filtram pelas escolas vinculadas ao usuário.
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.Avaliacoes.View));
@@ -87,7 +88,7 @@ namespace SAED.Web.Extensions
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.Relatorios.View));
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.Alunos.View));
             }
-            else if (role.Name.Equals(Roles.Aluno))
+            else if (role.Name == Roles.Aluno)
             {
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.DashboardAplicador.View));
                 await roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, Permissions.Aplicacao.View));

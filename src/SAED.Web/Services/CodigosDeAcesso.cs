@@ -26,7 +26,7 @@ namespace SAED.Web.Services
 
         // Hash de um código qualquer: conferido quando o CPF não existe ou não tem código, para que
         // o tempo de resposta não revele quais CPFs são de alunos.
-        private static readonly Lazy<string> HashFalso = new(() => new PasswordHasher<CodigoAcesso>().HashPassword(null, NovoCodigo()));
+        private static readonly Lazy<string> HashFalso = new(() => new PasswordHasher<CodigoAcesso>().HashPassword(null!, NovoCodigo()));
 
         public CodigosDeAcesso(ApplicationDbContext context)
         {
@@ -88,12 +88,12 @@ namespace SAED.Web.Services
 
             var formatado = $"{digitos[..3]}.{digitos[3..6]}.{digitos[6..9]}-{digitos[9..]}";
             var alunoId = await _context.Alunos
-                .Where(x => x.Cpf.Codigo == formatado || x.Cpf.Codigo == digitos)
+                .Where(x => x.Cpf!.Codigo == formatado || x.Cpf.Codigo == digitos)
                 .Select(x => (int?)x.Id)
                 .FirstOrDefaultAsync();
             if (alunoId is null)
             {
-                _hasher.VerifyHashedPassword(null, HashFalso.Value, normalizado);
+                _hasher.VerifyHashedPassword(null!, HashFalso.Value, normalizado);
                 return new Validacao(Situacao.Invalido);
             }
 
@@ -104,7 +104,7 @@ namespace SAED.Web.Services
 
             if (ativos.Count == 0)
             {
-                _hasher.VerifyHashedPassword(null, HashFalso.Value, normalizado);
+                _hasher.VerifyHashedPassword(null!, HashFalso.Value, normalizado);
                 return new Validacao(Situacao.Invalido);
             }
 

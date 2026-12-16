@@ -127,7 +127,7 @@ namespace SAED.IntegrationTests
         {
             var painel = await client.Http.GetAsync("/aplicador/dashboard");
             var html = await painel.Content.ReadAsStringAsync();
-            var token = SaedClient.GetAntiforgeryToken(html) ?? SaedClient.GetAntiforgeryToken(await client.Http.GetStringAsync("/avaliacoes"));
+            var token = SaedClient.TryGetAntiforgeryToken(html) ?? SaedClient.GetAntiforgeryToken(await client.Http.GetStringAsync("/avaliacoes"));
             return await client.Http.PostAsync("/aplicador/dashboard", new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["EscolaId"] = "0",
@@ -148,7 +148,7 @@ namespace SAED.IntegrationTests
             await using var conexao = new NpgsqlConnection(_factory.ConnectionString);
             await conexao.OpenAsync();
             await using var comando = new NpgsqlCommand(sql, conexao);
-            return (T)await comando.ExecuteScalarAsync();
+            return (T)(await comando.ExecuteScalarAsync())!;
         }
     }
 }

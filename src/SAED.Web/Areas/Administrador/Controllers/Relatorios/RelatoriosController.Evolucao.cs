@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
     // recorte escolhido: município, escola, turma ou aluno.
     public partial class RelatoriosController
     {
-        public async Task<IActionResult> Evolucao(EvolucaoViewModel filtros, string formato = null)
+        public async Task<IActionResult> Evolucao(EvolucaoViewModel filtros, string? formato = null)
         {
             var modelo = new EvolucaoViewModel
             {
@@ -39,7 +40,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
             modelo.AvaliacaoIds = avaliacoes.Where(x => escolhidas.Contains(x.Id)).Select(x => x.Id).ToList();
             modelo.Avaliacoes = avaliacoes
-                .Select(x => new SelectListItem(x.Codigo, x.Id.ToString(), escolhidas.Contains(x.Id)))
+                .Select(x => new SelectListItem(x.Codigo, x.Id.ToString(CultureInfo.InvariantCulture), escolhidas.Contains(x.Id)))
                 .ToList();
 
             await MontarRecorteAsync(modelo, filtros);
@@ -90,7 +91,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                         : (double?)null)
                     .ToList();
 
-                var conhecidas = taxas.Where(x => x.HasValue).Select(x => x.Value).ToList();
+                var conhecidas = taxas.OfType<double>().ToList();
                 return new LinhaEvolucao
                 {
                     Grupo = item.Grupo,
@@ -118,7 +119,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 .ToListAsync();
 
             modelo.EscolaId = escolas.Any(x => x.Id == filtros.EscolaId) ? filtros.EscolaId : null;
-            modelo.Escolas = escolas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(), x.Id == modelo.EscolaId)).ToList();
+            modelo.Escolas = escolas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(CultureInfo.InvariantCulture), x.Id == modelo.EscolaId)).ToList();
             modelo.Recorte = modelo.EscopoRestrito ? "Escolas vinculadas ao seu usuário" : "Município";
 
             if (modelo.EscolaId is null)
@@ -137,7 +138,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 .ToListAsync();
 
             modelo.TurmaId = turmas.Any(x => x.Id == filtros.TurmaId) ? filtros.TurmaId : null;
-            modelo.Turmas = turmas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(), x.Id == modelo.TurmaId)).ToList();
+            modelo.Turmas = turmas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(CultureInfo.InvariantCulture), x.Id == modelo.TurmaId)).ToList();
 
             if (modelo.TurmaId is null)
             {
@@ -154,7 +155,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 .ToListAsync();
 
             modelo.AlunoId = alunos.Any(x => x.Id == filtros.AlunoId) ? filtros.AlunoId : null;
-            modelo.Alunos = alunos.Select(x => new SelectListItem(x.Nome, x.Id.ToString(), x.Id == modelo.AlunoId)).ToList();
+            modelo.Alunos = alunos.Select(x => new SelectListItem(x.Nome, x.Id.ToString(CultureInfo.InvariantCulture), x.Id == modelo.AlunoId)).ToList();
 
             if (modelo.AlunoId is not null)
             {
@@ -176,7 +177,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         };
 
         // Nomes dos itens, na mesma ordem dos relatórios: disciplina, tema e descritor por id.
-        private async Task<List<(int Id, string Grupo, string Nome)>> ItensAsync(MedidaRelatorio medida, List<int> ids)
+        private async Task<List<(int Id, string? Grupo, string Nome)>> ItensAsync(MedidaRelatorio medida, List<int> ids)
         {
             switch (medida)
             {
@@ -186,21 +187,21 @@ namespace SAED.Web.Areas.Administrador.Controllers
                         .OrderBy(x => x.Id)
                         .Select(x => new { x.Id, x.Nome })
                         .ToListAsync())
-                        .Select(x => (x.Id, (string)null, x.Nome)).ToList();
+                        .Select(x => (x.Id, (string?)null, x.Nome)).ToList();
                 case MedidaRelatorio.Tema:
                     return (await _context.Temas.AsNoTracking()
                         .Where(x => ids.Contains(x.Id))
                         .OrderBy(x => x.DisciplinaId).ThenBy(x => x.Id)
                         .Select(x => new { x.Id, Grupo = x.Disciplina.Nome, x.Nome })
                         .ToListAsync())
-                        .Select(x => (x.Id, x.Grupo, x.Nome)).ToList();
+                        .Select(x => (x.Id, (string?)x.Grupo, x.Nome)).ToList();
                 default:
                     return (await _context.Descritores.AsNoTracking()
                         .Where(x => ids.Contains(x.Id))
                         .OrderBy(x => x.Tema.DisciplinaId).ThenBy(x => x.TemaId).ThenBy(x => x.Id)
                         .Select(x => new { x.Id, Grupo = x.Tema.Disciplina.Nome, x.Nome })
                         .ToListAsync())
-                        .Select(x => (x.Id, x.Grupo, x.Nome)).ToList();
+                        .Select(x => (x.Id, (string?)x.Grupo, x.Nome)).ToList();
             }
         }
 

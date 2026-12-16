@@ -81,7 +81,7 @@
                 {
                     var campos = string.IsNullOrEmpty(registro.Alteracoes)
                         ? new List<AuditoriaViewModel.Campo>()
-                        : System.Text.Json.JsonSerializer.Deserialize<List<AuditoriaViewModel.Campo>>(registro.Alteracoes);
+                        : System.Text.Json.JsonSerializer.Deserialize<List<AuditoriaViewModel.Campo>>(registro.Alteracoes) ?? new List<AuditoriaViewModel.Campo>();
                     <tr>
                         <td class="uk-text-nowrap">@registro.Data.ParaHorarioLocal().ToString("dd/MM/yyyy HH:mm:ss")</td>
                         <td>@registro.Usuario</td>
@@ -150,5 +150,5 @@
         valores.GetType().GetProperties()
             .Select(p => (p.Name, Valor: p.GetValue(valores)?.ToString()))
             .Where(p => !string.IsNullOrEmpty(p.Valor))
-            .ToDictionary(p => p.Name, p => p.Valor);
+            .ToDictionary(p => p.Name, p => p.Valor!);
 }

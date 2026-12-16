@@ -1,3 +1,4 @@
+using System.Globalization;
 using SAED.Core.Entities;
 using System;
 using System.Collections.Generic;
@@ -14,8 +15,7 @@ namespace SAED.Web.Areas.Administrador.ViewModels
 
         public int? EscolaId { get; set; }
         public int? EtapaId { get; set; }
-        public string Busca { get; set; }
-
+        public string? Busca { get; set; }
         public int Pagina { get; set; } = 1;
         public int Total { get; set; }
         public int TotalPaginas => Math.Max(1, (int)Math.Ceiling(Total / (double)TamanhoPagina));
@@ -25,9 +25,9 @@ namespace SAED.Web.Areas.Administrador.ViewModels
         // Parâmetros da URL para a página informada, mantendo filtros e busca.
         public Dictionary<string, string> Rota(int pagina)
         {
-            var rota = new Dictionary<string, string> { ["pagina"] = pagina.ToString() };
-            if (EscolaId.HasValue) rota["escolaId"] = EscolaId.ToString();
-            if (EtapaId.HasValue) rota["etapaId"] = EtapaId.ToString();
+            var rota = new Dictionary<string, string> { ["pagina"] = pagina.ToString(CultureInfo.InvariantCulture) };
+            if (EscolaId.HasValue) rota["escolaId"] = EscolaId.Value.ToString(CultureInfo.InvariantCulture);
+            if (EtapaId.HasValue) rota["etapaId"] = EtapaId.Value.ToString(CultureInfo.InvariantCulture);
             if (!string.IsNullOrWhiteSpace(Busca)) rota["busca"] = Busca;
             return rota;
         }

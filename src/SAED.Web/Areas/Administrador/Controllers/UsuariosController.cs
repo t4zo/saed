@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +40,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View();
             }
 
-            return View(await _context.Users?.ToListAsync());
+            return View(await _context.Users.ToListAsync());
         }
 
         [Authorize(Permissions.Usuarios.Create)]
@@ -61,7 +62,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             if (errors.Count == 0)
             {
                 var user = new ApplicationUser { UserName = viewModel.Usuario.UserName, Email = viewModel.Usuario.Email };
-                var result = await _userManager.CreateAsync(user, viewModel.Password);
+                var result = await _userManager.CreateAsync(user, viewModel.Password ?? string.Empty);
                 if (result.Succeeded)
                 {
                     return await ConcluirCriacaoAsync(user, viewModel);
@@ -115,14 +116,14 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
             var userRoles = _context.UserRoles.Where(x => x.UserId == user.Id);
             var roles = _context.Roles
-                .Where(role => userRoles.Select(userRole => userRole.RoleId).Contains(role.Id))
-                .Select(x => x.Name)
+                .Where(role => userRoles.Select(userRole => userRole.RoleId).Contains(role.Id) && role.Name != null)
+                .Select(x => x.Name!)
                 .OrderBy(role => role)
                 .ToList();
 
             ViewBag.AllRoles = _context.Roles
-                .Where(role => !roles.Contains(role.Name))
-                .Select(role => role.Name)
+                .Where(role => role.Name != null && !roles.Contains(role.Name))
+                .Select(role => role.Name!)
                 .OrderBy(role => role)
                 .ToList();
 
@@ -143,7 +144,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             ViewBag.Escolas = await EscolasAsync();
             var escolas = await _context.UsuariosEscolas
                 .Where(x => x.UserId == user.Id)
-                .Select(x => x.EscolaId.ToString())
+                .Select(x => x.EscolaId.ToString(CultureInfo.InvariantCulture))
                 .ToListAsync();
 
             return View(new UsuarioViewModel
@@ -173,6 +174,10 @@ namespace SAED.Web.Areas.Administrador.Controllers
             }
 
             var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == viewModel.Usuario.Id);
+            if (user is null)
+            {
+                return NotFound();
+            }
 
             if (user.Email != viewModel.Usuario.Email)
             {
@@ -221,7 +226,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         {
             return await _context.Escolas
                 .AsNoTracking()
-                .ToDictionaryAsync(x => x.Id.ToString(), x => x.Nome);
+                .ToDictionaryAsync(x => x.Id.ToString(CultureInfo.InvariantCulture), x => x.Nome);
         }
 
         // Troca os vínculos do usuário pelas escolas escolhidas (ids que não existem são ignorados).

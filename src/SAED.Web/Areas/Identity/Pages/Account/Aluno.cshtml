@@ -25,7 +25,7 @@
         <p>Digite seu CPF e o código de acesso que o aplicador entregou.</p>
         @if (outraSessao)
         {
-            <p class="uk-text-small uk-text-meta">Você está conectado como @User.Identity.Name. Entrar como aluno encerra essa sessão.</p>
+            <p class="uk-text-small uk-text-meta">Você está conectado como @User.Identity?.Name. Entrar como aluno encerra essa sessão.</p>
         }
         <form method="post">
             <div asp-validation-summary="All" class="uk-text-danger" role="alert"></div>

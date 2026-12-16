@@ -41,15 +41,16 @@ namespace SAED.Persistence.Data
 
         private static readonly Regex PareceCpf = new(@"^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$", RegexOptions.Compiled);
 
-        internal sealed record Campo(string Nome, string Antes, string Depois);
+        internal sealed record Campo(string Nome, string? Antes, string? Depois);
 
         internal sealed class Pendente
         {
-            public EntityEntry Entrada { get; init; }
-            public string Acao { get; init; }
-            public string Entidade { get; init; }
-            public string Chave { get; set; }
-            public List<Campo> Campos { get; init; }
+            public required EntityEntry Entrada { get; init; }
+            public required string Acao { get; init; }
+            public required string Entidade { get; init; }
+            // Nula até o INSERT de uma criação.
+            public string? Chave { get; set; }
+            public required List<Campo> Campos { get; init; }
         }
 
         // Entidade alterada com Update() sem ter sido carregada (o caso das telas de edição) chega com
@@ -57,7 +58,7 @@ namespace SAED.Persistence.Data
         public static async Task<List<Pendente>> CapturarAsync(ChangeTracker changeTracker, CancellationToken cancellationToken)
         {
             // Chave: a própria entidade. Entries() devolve EntityEntry novos a cada chamada.
-            var doBanco = new Dictionary<object, PropertyValues>(ReferenceEqualityComparer.Instance);
+            var doBanco = new Dictionary<object, PropertyValues?>(ReferenceEqualityComparer.Instance);
             foreach (var entrada in changeTracker.Entries().Where(e => e.State == EntityState.Modified && !Ignorados.Contains(e.Metadata.ClrType)).ToList())
             {
                 doBanco[entrada.Entity] = await entrada.GetDatabaseValuesAsync(cancellationToken);
@@ -75,7 +76,7 @@ namespace SAED.Persistence.Data
             return Capturar(changeTracker, doBanco);
         }
 
-        private static List<Pendente> Capturar(ChangeTracker changeTracker, IReadOnlyDictionary<object, PropertyValues> doBanco)
+        private static List<Pendente> Capturar(ChangeTracker changeTracker, Dictionary<object, PropertyValues?> doBanco)
         {
             var pendentes = new List<Pendente>();
             foreach (var entrada in changeTracker.Entries().ToList())
@@ -183,7 +184,7 @@ namespace SAED.Persistence.Data
         // "IdentityUserRole`1" -> "IdentityUserRole".
         private static string Nome(Type tipo) => tipo.Name.Split('`')[0];
 
-        private static string Formatar(object valor)
+        private static string? Formatar(object? valor)
         {
             var texto = valor switch
             {

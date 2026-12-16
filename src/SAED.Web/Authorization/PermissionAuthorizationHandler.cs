@@ -47,7 +47,7 @@ namespace SAED.Web.Authorization
             }
 
             var userRoleNames = await _userManager.GetRolesAsync(user);
-            var userRoles = _roleManager.Roles.Where(x => userRoleNames.Contains(x.Name)).ToList();
+            var userRoles = _roleManager.Roles.Where(x => x.Name != null && userRoleNames.Contains(x.Name)).ToList();
 
             foreach (var role in userRoles)
             {

@@ -11,7 +11,7 @@ namespace SAED.Core.Entities
         public StatusAvaliacao Status { get; set; }
         public ICollection<Questao> Questoes { get; }
         public ICollection<AvaliacaoDisciplinaEtapa> AvaliacaoDisciplinasEtapas { get; }
-        public ICollection<RespostaAluno> RespostaAlunos { get; set; }
+        public ICollection<RespostaAluno> RespostaAlunos { get; set; } = new List<RespostaAluno>();
         public int Id { get; set; }
 
         private Avaliacao()
@@ -29,14 +29,14 @@ namespace SAED.Core.Entities
         }
 
 
-        public bool Equals(Avaliacao other)
+        public bool Equals(Avaliacao? other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
             return Id == other.Id;
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;

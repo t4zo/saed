@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -39,8 +40,7 @@ namespace SAED.Web.Areas.Identity.Pages.Account
         }
 
         [BindProperty]
-        public InputModel Input { get; set; }
-
+        public InputModel Input { get; set; } = new();
         public void OnGet()
         {
         }
@@ -83,8 +83,8 @@ namespace SAED.Web.Areas.Identity.Pages.Account
 
             await _signInManager.SignInWithClaimsAsync(user, isPersistent: false, new[]
             {
-                new Claim(CustomClaimTypes.AlunoDaSessao, validacao.AlunoId.ToString()),
-                new Claim(CustomClaimTypes.AvaliacaoDaSessao, validacao.AvaliacaoId.ToString()),
+                new Claim(CustomClaimTypes.AlunoDaSessao, validacao.AlunoId.ToString(CultureInfo.InvariantCulture)),
+                new Claim(CustomClaimTypes.AvaliacaoDaSessao, validacao.AvaliacaoId.ToString(CultureInfo.InvariantCulture)),
             });
 
             var avaliacao = await _context.Avaliacoes.AsNoTracking().FirstAsync(x => x.Id == validacao.AvaliacaoId);
@@ -98,10 +98,9 @@ namespace SAED.Web.Areas.Identity.Pages.Account
         public class InputModel
         {
             [Required(ErrorMessage = "Informe o CPF.")]
-            public string Cpf { get; set; }
-
+            public string Cpf { get; set; } = string.Empty;
             [Required(ErrorMessage = "Informe o código de acesso.")]
-            public string Codigo { get; set; }
+            public string Codigo { get; set; } = string.Empty;
         }
     }
 }

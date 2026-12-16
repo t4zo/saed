@@ -4,7 +4,7 @@ using SAED.Core.Entities;
 
 namespace SAED.Persistence.Data.FluentConfigurations
 {
-    internal class AvaliacaoConfiguration : IEntityTypeConfiguration<Avaliacao>
+    internal sealed class AvaliacaoConfiguration : IEntityTypeConfiguration<Avaliacao>
     {
         public void Configure(EntityTypeBuilder<Avaliacao> builder)
         {

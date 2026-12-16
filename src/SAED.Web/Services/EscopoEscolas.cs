@@ -18,7 +18,7 @@ namespace SAED.Web.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        private Task<List<int>> _escolas;
+        private Task<List<int>?>? _escolas;
 
         public EscopoEscolas(ApplicationDbContext context, IHttpContextAccessor httpContextAccessor)
         {
@@ -26,7 +26,7 @@ namespace SAED.Web.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public Task<List<int>> EscolasAsync() => _escolas ??= CarregarAsync();
+        public Task<List<int>?> EscolasAsync() => _escolas ??= CarregarAsync();
 
         public async Task<IQueryable<Escola>> FiltrarAsync(IQueryable<Escola> escolas)
         {
@@ -86,7 +86,7 @@ namespace SAED.Web.Services
         // Usuário restrito a escolas não cria escolas nem mexe em cadastros de toda a rede.
         public async Task<bool> RestritoAsync() => await EscolasAsync() is not null;
 
-        private async Task<List<int>> CarregarAsync()
+        private async Task<List<int>?> CarregarAsync()
         {
             var user = _httpContextAccessor.HttpContext?.User;
             if (user?.Identity?.IsAuthenticated != true || user.IsInRole(AuthorizationConstants.Roles.Superuser)

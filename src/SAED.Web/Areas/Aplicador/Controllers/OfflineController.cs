@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -105,7 +106,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                     .Select(x => new { x.AlunoId, x.QuestaoId, x.AlternativaId })
                     .ToListAsync())
                 .GroupBy(x => x.AlunoId)
-                .ToDictionary(g => g.Key, g => g.ToDictionary(x => x.QuestaoId.ToString(), x => x.AlternativaId));
+                .ToDictionary(g => g.Key, g => g.ToDictionary(x => x.QuestaoId.ToString(CultureInfo.InvariantCulture), x => x.AlternativaId));
 
             _logger.LogInformation("{Usuario} baixou a turma {TurmaId} da avaliação {AvaliacaoId} para aplicar sem internet",
                 User.Identity?.Name, turma.Id, avaliacao.Id);

@@ -9,6 +9,6 @@ namespace SAED.Core.Entities
     {
         public int UserId { get; set; }
         public int EscolaId { get; set; }
-        public Escola Escola { get; set; }
+        public Escola Escola { get; set; } = null!;
     }
 }

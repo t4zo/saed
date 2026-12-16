@@ -54,7 +54,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return Buscar(alunoId, etapaId, distritoId, escolaId, disciplinaId, temaId, descritorId)?.Corretas ?? 0;
         }
 
-        private Grupo Buscar(int? alunoId, int? etapaId, int? distritoId, int? escolaId,
+        private Grupo? Buscar(int? alunoId, int? etapaId, int? distritoId, int? escolaId,
             int? disciplinaId, int? temaId, int? descritorId)
         {
             var filtros = (alunoId.HasValue ? Aluno : 0)

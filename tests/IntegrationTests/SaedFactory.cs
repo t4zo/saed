@@ -49,7 +49,7 @@ namespace SAED.IntegrationTests
             builder.UseEnvironment(Environments.Production);
             builder.ConfigureAppConfiguration((_, config) =>
             {
-                config.AddInMemoryCollection(new Dictionary<string, string>
+                config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:DefaultConnection"] = ConnectionString,
                     ["AppOptions:Users:0:UserName"] = AdminEmail,

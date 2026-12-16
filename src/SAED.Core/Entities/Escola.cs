@@ -8,19 +8,19 @@ namespace SAED.Core.Entities
     {
         public int? Inep { get; set; }
         public int? MatrizId { get; set; }
-        public Escola Matriz { get; set; }
-        public string Nome { get; set; }
+        public Escola Matriz { get; set; } = null!;
+        public string Nome { get; set; } = null!;
         public int DistritoId { get; set; }
-        public Distrito Distrito { get; set; }
-        public string Bairro { get; set; }
-        public string Rua { get; set; }
+        public Distrito Distrito { get; set; } = null!;
+        public string? Bairro { get; set; }
+        public string? Rua { get; set; }
         public int? Numero { get; set; }
-        public string Email { get; set; }
-        public string Telefone { get; set; }
-        public ICollection<Sala> Salas { get; set; }
+        public string Email { get; set; } = null!;
+        public string? Telefone { get; set; }
+        public ICollection<Sala> Salas { get; set; } = new List<Sala>();
         public int Id { get; set; }
 
-        public bool Equals(Escola other)
+        public bool Equals(Escola? other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
@@ -28,7 +28,7 @@ namespace SAED.Core.Entities
                    Numero == other.Numero && Email == other.Email && Telefone == other.Telefone;
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;

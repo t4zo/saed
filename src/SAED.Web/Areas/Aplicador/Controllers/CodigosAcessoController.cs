@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -64,7 +65,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 return View(nameof(Index), modelo);
             }
 
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
             var gerados = await _codigos.GerarAsync(avaliacao.Id, alunos.Select(x => x.Id).ToList(), TimeSpan.FromHours(horas));
             _logger.LogInformation("{Usuario} gerou {Quantidade} códigos de acesso para a turma {TurmaId} na avaliação {AvaliacaoId}",
                 User.Identity?.Name, gerados.Count, turmaId, avaliacao.Id);
@@ -84,7 +85,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
 
         private async Task<CodigosAcessoViewModel> MontarAsync(int? escolaId, int? etapaId, int? turmaId, int horas)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
             var modelo = new CodigosAcessoViewModel { Avaliacao = avaliacao.Codigo, Horas = horas };
 
             var escolas = await (await _escopo.FiltrarAsync(_context.Escolas.AsNoTracking()))
@@ -92,7 +93,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 .Select(x => new { x.Id, x.Nome })
                 .ToListAsync();
             modelo.EscolaId = escolas.Any(x => x.Id == escolaId) ? escolaId : null;
-            modelo.Escolas = escolas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(), x.Id == modelo.EscolaId)).ToList();
+            modelo.Escolas = escolas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(CultureInfo.InvariantCulture), x.Id == modelo.EscolaId)).ToList();
 
             // Só as etapas que fazem esta avaliação.
             var etapas = await _context.AvaliacaoDisciplinasEtapas
@@ -103,7 +104,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 .OrderBy(x => x.Nome)
                 .ToListAsync();
             modelo.EtapaId = etapas.Any(x => x.Id == etapaId) ? etapaId : null;
-            modelo.Etapas = etapas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(), x.Id == modelo.EtapaId)).ToList();
+            modelo.Etapas = etapas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(CultureInfo.InvariantCulture), x.Id == modelo.EtapaId)).ToList();
 
             if (modelo.EscolaId is null || modelo.EtapaId is null)
             {
@@ -117,7 +118,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 .Select(x => new { x.Id, x.Nome })
                 .ToListAsync();
             modelo.TurmaId = turmas.Any(x => x.Id == turmaId) ? turmaId : null;
-            modelo.Turmas = turmas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(), x.Id == modelo.TurmaId)).ToList();
+            modelo.Turmas = turmas.Select(x => new SelectListItem(x.Nome, x.Id.ToString(CultureInfo.InvariantCulture), x.Id == modelo.TurmaId)).ToList();
 
             if (modelo.TurmaId is null)
             {

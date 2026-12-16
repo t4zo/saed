@@ -13,10 +13,10 @@ namespace SAED.Core.Entities
 
         public int Id { get; set; }
         public int AvaliacaoId { get; set; }
-        public Avaliacao Avaliacao { get; set; }
+        public Avaliacao Avaliacao { get; set; } = null!;
         public int AlunoId { get; set; }
-        public Aluno Aluno { get; set; }
-        public string CodigoHash { get; set; }
+        public Aluno Aluno { get; set; } = null!;
+        public string CodigoHash { get; set; } = null!;
         public DateTime ValidoAte { get; set; }
         public int Tentativas { get; set; }
     }

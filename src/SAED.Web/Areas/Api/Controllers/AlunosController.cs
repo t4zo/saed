@@ -30,7 +30,7 @@ namespace SAED.Web.Areas.Api.Controllers
         [Authorize(Permissions.Selecao.View)]
         public async Task<ActionResult> Get(int turmaId)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
 
             // Só Id e Nome: a lista da seleção não precisa de CPF nem de data de nascimento.
             // Quem já concluiu sai da lista; quem começou e não concluiu fica, marcado, para retomar.

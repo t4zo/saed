@@ -67,13 +67,13 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             }
 
             // Avaliação e aluno vêm da sessão do aplicador, nunca do formulário.
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
-            var aluno = HttpContext.Session.Get<DashboardAplicadorViewModel>(SessionConstants.Aluno).Aluno;
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var aluno = HttpContext.Session.Obter<DashboardAplicadorViewModel>(SessionConstants.Aluno).Aluno;
             var questoes = Questoes();
 
             var questao = questoes.FirstOrDefault(x => x.Id == respostaViewModel.QuestaoId);
             var alternativa = questao?.Alternativas.FirstOrDefault(x => x.Id == respostaViewModel.AlternativaEscolhidaId);
-            if (alternativa is null)
+            if (questao is null || alternativa is null)
             {
                 return BadRequest();
             }
@@ -89,12 +89,12 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 : RedirectToAction(nameof(Proximo), new { questaoId = proxima.Id });
         }
 
-        private List<Questao> Questoes() => HttpContext.Session.Get<List<Questao>>(SessionConstants.Questoes);
+        private List<Questao> Questoes() => HttpContext.Session.Obter<List<Questao>>(SessionConstants.Questoes);
 
         private async Task<RespostaViewModel> MontarAsync(Questao questao)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
-            var aluno = HttpContext.Session.Get<DashboardAplicadorViewModel>(SessionConstants.Aluno).Aluno;
+            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var aluno = HttpContext.Session.Obter<DashboardAplicadorViewModel>(SessionConstants.Aluno).Aluno;
 
             var respostaViewModel = questao.ToRespostaViewModel();
             respostaViewModel.Populate(avaliacao.Id, aluno.Id, questao);
