@@ -63,6 +63,10 @@ Tudo pode ser definido por variável de ambiente, usando `__` no lugar de `:`.
 | `Retencao__ProvasEmAndamentoDias` | Dias sem atividade até apagar uma prova começada e não concluída. Padrão: `30` |
 | `Retencao__CodigosVencidosDias` | Dias depois do vencimento até apagar um código de acesso. Padrão: `1` |
 | `Privacidade__Contato` | Contato do responsável pelos dados, mostrado em `/privacidade`. Sem ele, a página orienta a procurar a escola |
+| `AllowedHosts` | Domínios aceitos no cabeçalho `Host`, separados por `;`. Padrão: `saed.taciosc.com;localhost;127.0.0.1` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Coletor OpenTelemetry (OTLP) que recebe rastreamento, métricas e logs. Sem ele, o OpenTelemetry fica desligado. Opcionais: `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_SERVICE_NAME` (padrão `saed`) |
+| `Alertas__WebhookUrl` | Webhook (Slack, Mattermost, Rocket.Chat, Google Chat ou Discord) que recebe um aviso a cada erro registrado. É um segredo; vazio desliga |
+| `Alertas__IntervaloMinutos`, `Alertas__MaximoPorHora` | Limites dos alertas: o mesmo erro só repete depois do intervalo (padrão `15`), e no máximo `20` avisos por hora |
 
 Papéis: `Superuser`, `Administrador`, `Diretor`, `Aplicador` e `Aluno`. As permissões padrão de cada papel ficam em
 `src/SAED.Web/Extensions/RolesExtensions.cs`: a cada início, papéis que faltam são criados e o `Superuser` recebe as
@@ -95,6 +99,10 @@ permissões novas; as permissões de papéis que já existem não são alteradas
   painel, nos relatórios, na evolução e na lista de alunos. Sem vínculo, vê o município inteiro. O papel `Diretor`
   já vem com as permissões de consulta (painel, relatórios, avaliações e alunos). O vínculo vale também nas telas de
   cadastro (alunos, turmas, salas e escolas) e nas listas da seleção.
+- **Exportação dos relatórios:** cada relatório (R100 a R305 e a evolução) tem botões CSV, Excel e PDF que baixam
+  a tabela da tela com os mesmos filtros e o mesmo escopo do usuário. O CSV segue o Excel em português (`;`, vírgula
+  decimal, UTF-8 com BOM). O PDF usa a fonte Liberation Sans embutida (`src/SAED.Web/Fonts`, licença SIL OFL 1.1).
+- **Lista de alunos paginada no servidor:** 50 por página, com busca por nome ou CPF e filtros de escola e etapa.
 - **Privacidade (LGPD):** aviso em `/privacidade`, CPF mascarado nas listagens e na auditoria, listas da seleção só
   com nome, e limpeza automática do que passou do prazo de guarda (ver `Retencao__*`).
 

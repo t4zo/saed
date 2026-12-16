@@ -495,3 +495,28 @@ a,
     background: #fdf6ec;
     color: #6b4000;
 }
+
+/* Botões de download (CSV, Excel, PDF) ao lado do título dos relatórios. */
+.botoes-exportacao {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 12px;
+    vertical-align: middle;
+}
+
+.botoes-exportacao .uk-button-small {
+    padding: 0 8px;
+    text-transform: none;
+}
+
+/* Paginação no servidor: o cinza padrão do UIkit (#999) não atinge 4,5:1. */
+.uk-pagination > li > a,
+.uk-pagination > li > span {
+    color: #5c5c5c;
+}
+
+.uk-pagination > .uk-active > * {
+    color: #222;
+    font-weight: 600;
+}

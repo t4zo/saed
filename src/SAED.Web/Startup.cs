@@ -54,6 +54,10 @@ namespace SAED.Web
             services.AddOptions<RetencaoOptions>().Bind(_configuration.GetSection("Retencao"));
             services.AddHostedService<LimpezaDeDados>();
 
+            // Monitoramento: OpenTelemetry (se houver coletor OTLP) e alertas de erro (se houver webhook).
+            services.AddObservabilidade(_configuration);
+            services.AddAlertasDeErro(_configuration);
+
             // A cada revalidação do carimbo de segurança o Identity remonta o usuário do cookie;
             // sem isto, a sessão do aluno perderia o aluno e a avaliação a que está presa.
             services.Configure<SecurityStampValidatorOptions>(options =>

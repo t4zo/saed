@@ -5,8 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
+using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Filters;
 using SAED.Web.Services;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -28,9 +30,9 @@ namespace SAED.Web.Areas.Administrador.Controllers
         }
 
         [Authorize(AuthorizationConstants.Permissions.Alunos.View)]
-        public async Task<IActionResult> Index(int? escolaId, int? etapaId)
+        public async Task<IActionResult> Index(int? escolaId, int? etapaId, string busca, int pagina = 1)
         {
-            // Os filtros vão para o SQL: antes todos os alunos eram carregados e filtrados em memória.
+            // Filtros, busca e paginação vão para o SQL: só a página pedida sai do banco.
             // Usuário vinculado a escolas só vê os alunos delas.
             var query = await _escopo.FiltrarAsync(_context.Alunos.AsNoTracking());
 
@@ -44,19 +46,48 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 query = query.Where(x => x.Turma.EtapaId == etapaId);
             }
 
-            var alunos = await query
+            busca = busca?.Trim();
+            if (!string.IsNullOrEmpty(busca))
+            {
+                // Só dígitos (e pontuação de CPF): procura no CPF; senão, no nome.
+                var digitos = new string(busca.Where(char.IsDigit).ToArray());
+                if (digitos.Length > 0 && busca.All(c => char.IsDigit(c) || c is '.' || c is '-' || c is ' '))
+                {
+                    query = query.Where(x => x.Cpf.Codigo.Replace(".", "").Replace("-", "").Contains(digitos));
+                }
+                else
+                {
+                    var padrao = "%" + busca.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+                    query = query.Where(x => EF.Functions.ILike(x.Nome, padrao, "\\"));
+                }
+            }
+
+            var modelo = new AlunosIndexViewModel
+            {
+                EscolaId = escolaId,
+                EtapaId = etapaId,
+                Busca = busca,
+                Total = await query.CountAsync(),
+            };
+            modelo.Pagina = Math.Clamp(pagina, 1, modelo.TotalPaginas);
+
+            modelo.Alunos = await query
                 .Include(a => a.Turma)
                 .ThenInclude(x => x.Etapa)
                 .Include(x => x.Turma)
                 .ThenInclude(x => x.Sala)
                 .ThenInclude(x => x.Escola)
+                .OrderBy(x => x.Nome)
+                .ThenBy(x => x.Id)
+                .Skip((modelo.Pagina - 1) * AlunosIndexViewModel.TamanhoPagina)
+                .Take(AlunosIndexViewModel.TamanhoPagina)
                 .ToListAsync();
 
             var escolas = await _escopo.FiltrarAsync(_context.Escolas.AsNoTracking());
             ViewBag.Escolas = new SelectList(await escolas.OrderBy(x => x.Nome).ToListAsync(), "Id", "Nome", escolaId);
             ViewBag.Etapas = new SelectList(_context.Etapas.OrderBy(x => x.Nome), "Id", "Nome", etapaId);
 
-            return View(alunos);
+            return View(modelo);
         }
 
         [Authorize(AuthorizationConstants.Permissions.Alunos.Create)]

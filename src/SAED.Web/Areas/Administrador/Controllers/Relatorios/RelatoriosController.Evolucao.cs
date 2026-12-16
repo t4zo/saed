@@ -15,7 +15,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
     // recorte escolhido: município, escola, turma ou aluno.
     public partial class RelatoriosController
     {
-        public async Task<IActionResult> Evolucao(EvolucaoViewModel filtros)
+        public async Task<IActionResult> Evolucao(EvolucaoViewModel filtros, string formato = null)
         {
             var modelo = new EvolucaoViewModel
             {
@@ -99,6 +99,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     Variacao = conhecidas.Count >= 2 ? Math.Round(conhecidas[^1] - conhecidas[0], 1) : null,
                 };
             }).ToList();
+
+            if (!string.IsNullOrEmpty(formato))
+            {
+                return Exportar(modelo.ParaExportacao(), formato);
+            }
 
             return View(modelo);
         }

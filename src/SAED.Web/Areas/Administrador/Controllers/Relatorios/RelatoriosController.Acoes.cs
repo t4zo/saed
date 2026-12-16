@@ -4,6 +4,7 @@ using SAED.Core.Entities;
 using SAED.Web.Areas.Administrador.ViewModels.Relatorios;
 using SAED.Web.Extensions;
 using SAED.Web.Filters;
+using SAED.Web.Services.Exportacao;
 using System.Threading.Tasks;
 
 namespace SAED.Web.Areas.Administrador.Controllers
@@ -47,7 +48,26 @@ namespace SAED.Web.Areas.Administrador.Controllers
             var respostas = await CarregarRespostasAsync(avaliacao.Id);
             var relatorio = MontadorRelatorio.Montar(codigo, titulo, medida, agrupamento, respostas);
             relatorio.EscopoRestrito = await _escopo.EscolasAsync() is not null;
+
+            // ?formato=csv|xlsx|pdf baixa o mesmo relatório como arquivo.
+            string formato = Request.Query["formato"];
+            if (!string.IsNullOrEmpty(formato))
+            {
+                return Exportar(relatorio.ParaExportacao(avaliacao.Codigo), formato);
+            }
+
             return View("Relatorio", relatorio);
+        }
+
+        private IActionResult Exportar(TabelaExportavel tabela, string formato)
+        {
+            if (!ExportadorRelatorios.TentarLerFormato(formato, out var lido))
+            {
+                return BadRequest();
+            }
+
+            var arquivo = ExportadorRelatorios.Exportar(tabela, lido);
+            return File(arquivo.Conteudo, arquivo.ContentType, arquivo.NomeArquivo);
         }
     }
 }
