@@ -46,7 +46,8 @@ Pré-requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download), [Node.js 
    alunos fictícios.
 
 Para rodar tudo em contêineres, com a mesma imagem usada em produção, use `docker compose up --build`. A aplicação
-fica em http://localhost:8080.
+fica em http://localhost:8080. Na imagem, o processo roda como o usuário sem privilégios `app` (UID 1654), sem
+permissão de escrita nos arquivos da aplicação; continua na porta 80, sem mudança no Dokploy.
 
 ## Configuração
 

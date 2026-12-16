@@ -34,11 +34,21 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 LABEL maintainer="Tacio de Souza Campos"
 WORKDIR /var/www/app
 # Desde o .NET 8 a imagem escuta na 8080 por padrão. Mantém a porta 80 usada até agora pelo
-# Dokploy/Traefik. Para rodar como usuário sem privilégios (USER app), troque para 8080 aqui
-# e na porta do serviço no Dokploy.
+# Dokploy/Traefik, sem mudar nada no serviço.
 ENV ASPNETCORE_HTTP_PORTS=80
+# Porta abaixo de 1024 sem root: só o executável do dotnet ganha a permissão de abrir a porta
+# (CAP_NET_BIND_SERVICE), em vez de o processo inteiro rodar como root.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libcap2-bin \
+    && setcap cap_net_bind_service=+ep "$(readlink -f /usr/bin/dotnet)" \
+    && apt-get purge -y --auto-remove libcap2-bin \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=publish /var/www/app/publish .
 # Commit da imagem, servido em /version.txt (usado pelo CI/CD para confirmar o deploy)
 ARG GIT_SHA=dev
 RUN echo "$GIT_SHA" > wwwroot/version.txt
+# Usuário sem privilégios que já vem na imagem (UID 1654). Os arquivos do app continuam do
+# root: o processo lê, mas não altera o próprio código. Nada é gravado em disco (chaves de
+# proteção de dados e auditoria ficam no banco; logs vão para o console).
+USER $APP_UID
 ENTRYPOINT ["dotnet", "SAED.Web.dll"]
