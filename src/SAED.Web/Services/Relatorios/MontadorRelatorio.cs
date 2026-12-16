@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace SAED.Web.Areas.Administrador.Controllers
+namespace SAED.Web.Services.Relatorios
 {
     // Monta qualquer um dos relatórios R100 a R305 a partir das respostas da avaliação.
     //
@@ -101,13 +101,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         private static double? Taxa(ContadorRespostas contador, Grupo grupo, MedidaRelatorio medida, int itemId)
         {
             var respostas = Contar(contador.Respostas, grupo, medida, itemId);
-            if (respostas == 0)
-            {
-                return null;
-            }
-
-            var corretas = Contar(contador.Corretas, grupo, medida, itemId);
-            return Math.Round(100.0 * corretas / respostas, 1);
+            return TaxaDeAcerto.Calcular(Contar(contador.Corretas, grupo, medida, itemId), respostas);
         }
 
         private delegate int Contagem(int? alunoId, int? etapaId, int? distritoId, int? escolaId,

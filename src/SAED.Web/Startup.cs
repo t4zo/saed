@@ -52,6 +52,8 @@ namespace SAED.Web
             services.AddScoped<ImportadorAlunos>();
             services.AddScoped<EscopoEscolas>();
             services.AddScoped<AvaliacaoSelecionada>();
+            services.AddScoped<CadastroDeAlunos>();
+            services.AddScoped<SAED.Web.Services.Relatorios.ServicoDeRelatorios>();
             services.AddScoped<CodigosDeAcesso>();
             services.AddScoped<AplicacaoDeProvas>();
             services.AddOptions<RetencaoOptions>().Bind(_configuration.GetSection("Retencao"));

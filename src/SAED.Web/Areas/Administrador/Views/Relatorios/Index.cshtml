@@ -1,5 +1,13 @@
-﻿@{
+@using SAED.Web.Areas.Administrador.ViewModels.Relatorios
+@using SAED.Web.Services.Relatorios
+@{
     ViewData["Title"] = "Relatórios";
+
+    // A lista sai do mesmo catálogo que monta os relatórios: não há como divergir.
+    var porAluno = CatalogoRelatorios.Buscar("106")!;
+    var grupos = CatalogoRelatorios.Todos
+        .Where(x => x != porAluno)
+        .GroupBy(x => x.Medida);
 }
 <div class="uk-card uk-card-default uk-card-body relatorios">
     <div class="uk-width-auto">
@@ -20,162 +28,34 @@
             <section>
                 <div class="uk-flex uk-flex-between">
                     <div></div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Aluno</div>
-                    <a asp-controller="Relatorios" asp-action="R106" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <h4 class="text-header uk-margin-bottom">Consolidado por Disciplina</h4>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>100</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado do Município</div>
-                    <a asp-controller="Relatorios" asp-action="R100" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>101</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R101" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>102</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Distrito</div>
-                    <a asp-controller="Relatorios" asp-action="R102" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>103</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Distrito > Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R103" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>104</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Escola</div>
-                    <a asp-controller="Relatorios" asp-action="R104" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>105</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Escola > Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R105" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
+                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">@porAluno.Titulo</div>
+                    <a asp-controller="Relatorios" asp-action="R@(porAluno.Codigo)" class="uk-text-center" uk-icon="expand" title="Visualizar" aria-label="Visualizar @porAluno.Titulo"></a>
                 </div>
                 <hr class="uk-margin-small-top" />
             </section>
         </div>
-        <div class="uk-margin-large-bottom">
-            <h4 class="text-header uk-margin-bottom">Consolidado por Tema</h4>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>200</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado do Município</div>
-                    <a asp-controller="Relatorios" asp-action="R200" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>201</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R201" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>202</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Distrito</div>
-                    <a asp-controller="Relatorios" asp-action="R202" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>203</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Distrito > Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R203" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>204</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Escola</div>
-                    <a asp-controller="Relatorios" asp-action="R204" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>205</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Escola > Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R205" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-        </div>
-        <div class="uk-margin-bottom">
-            <h4 class="text-header uk-margin-bottom">Consolidado por Descritor</h4>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>300</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado do Município</div>
-                    <a asp-controller="Relatorios" asp-action="R300" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>301</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R301" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>302</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Distrito</div>
-                    <a asp-controller="Relatorios" asp-action="R302" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>303</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Distrito > Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R303" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>304</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Escola</div>
-                    <a asp-controller="Relatorios" asp-action="R304" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-            <section>
-                <div class="uk-flex uk-flex-between">
-                    <div>305</div>
-                    <div class="uk-flex-1 uk-flex-left uk-margin-small-left">Consolidado por Escola > Etapa</div>
-                    <a asp-controller="Relatorios" asp-action="R305" class="uk-text-center" uk-icon="expand" title="Visualizar"></a>
-                </div>
-                <hr class="uk-margin-small-top" />
-            </section>
-        </div>
+        @foreach (var grupo in grupos)
+        {
+            var medida = grupo.Key switch
+            {
+                MedidaRelatorio.Disciplina => "Disciplina",
+                MedidaRelatorio.Tema => "Tema",
+                _ => "Descritor",
+            };
+            <div class="uk-margin-large-bottom">
+                <h4 class="text-header uk-margin-bottom">Consolidado por @medida</h4>
+                @foreach (var relatorio in grupo)
+                {
+                    <section>
+                        <div class="uk-flex uk-flex-between">
+                            <div>@relatorio.Codigo</div>
+                            <div class="uk-flex-1 uk-flex-left uk-margin-small-left">@relatorio.Titulo</div>
+                            <a asp-controller="Relatorios" asp-action="R@(relatorio.Codigo)" class="uk-text-center" uk-icon="expand" title="Visualizar" aria-label="Visualizar relatório @relatorio.Codigo, @relatorio.Titulo por @medida.ToLowerInvariant()"></a>
+                        </div>
+                        <hr class="uk-margin-small-top" />
+                    </section>
+                }
+            </div>
+        }
     </div>
 </div>

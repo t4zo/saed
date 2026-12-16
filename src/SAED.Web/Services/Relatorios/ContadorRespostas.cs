@@ -1,7 +1,7 @@
 using SAED.Core.Entities;
 using System.Collections.Generic;
 
-namespace SAED.Web.Areas.Administrador.Controllers
+namespace SAED.Web.Services.Relatorios
 {
     // Contagens usadas pelos relatórios: alunos distintos, questões distintas, respostas e
     // respostas corretas, filtradas por qualquer combinação de aluno, etapa, distrito, escola,

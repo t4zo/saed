@@ -19,13 +19,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
     public class AlunosController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly UserService _userService;
+        private readonly CadastroDeAlunos _cadastro;
         private readonly EscopoEscolas _escopo;
 
-        public AlunosController(ApplicationDbContext context, UserService userService, EscopoEscolas escopo)
+        public AlunosController(ApplicationDbContext context, CadastroDeAlunos cadastro, EscopoEscolas escopo)
         {
             _context = context;
-            _userService = userService;
+            _cadastro = cadastro;
             _escopo = escopo;
         }
 
@@ -111,31 +111,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(aluno);
             }
 
-            // Usuário vinculado a escolas só cadastra nas turmas delas.
-            if (!await _escopo.PermiteTurmaAsync(aluno.TurmaId))
-            {
-                return NotFound();
-            }
-
-            var turma = await _context.Turmas
-                .AsNoTracking()
-                .Include(x => x.Sala)
-                .ThenInclude(x => x.Escola)
-                .FirstOrDefaultAsync(x => x.Id == aluno.TurmaId);
-
-            // Turma inexistente (id adulterado no formulário): antes derrubava a página.
+            // Turma inexistente (id adulterado) ou de escola fora do escopo do usuário.
+            var turma = await _cadastro.TurmaPermitidaAsync(aluno.TurmaId);
             if (turma is null)
             {
                 return NotFound();
-            }
-
-            if (aluno.Cpf is null || !aluno.Cpf.IsValid())
-            {
-                ModelState.AddModelError("", "CPF Inválido");
-
-                await ResetDataSelectValuesAsync(turma);
-
-                return View(aluno);
             }
 
             if (!ModelState.IsValid)
@@ -154,20 +134,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(aluno);
             }
 
-            var result = await _userService.CriarContaDeAlunoAsync(aluno.Cpf.Normalize());
-
-            if (!result.Succeeded)
-            {
-                ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
-
-                await ResetDataSelectValuesAsync(turma);
-                return View(aluno);
-            }
-
-            _context.Add(aluno);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            return await DepoisDeSalvarAsync(await _cadastro.CriarAsync(aluno, turma), aluno, turma);
         }
 
         [Authorize(AuthorizationConstants.Permissions.Alunos.Update)]
@@ -234,19 +201,8 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(aluno);
             }
 
-            // Usuário vinculado a escolas só cadastra nas turmas delas.
-            if (!await _escopo.PermiteTurmaAsync(aluno.TurmaId))
-            {
-                return NotFound();
-            }
-
-            var turma = await _context.Turmas
-                .AsNoTracking()
-                .Include(x => x.Sala)
-                .ThenInclude(x => x.Escola)
-                .FirstOrDefaultAsync(x => x.Id == aluno.TurmaId);
-
-            // Turma inexistente (id adulterado no formulário): antes derrubava a página.
+            // Turma inexistente (id adulterado) ou de escola fora do escopo do usuário.
+            var turma = await _cadastro.TurmaPermitidaAsync(aluno.TurmaId);
             if (turma is null)
             {
                 return NotFound();
@@ -268,55 +224,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(aluno);
             }
 
-            if (aluno.Cpf is null || !aluno.Cpf.IsValid())
-            {
-                ModelState.AddModelError("", "CPF Inválido");
-
-                await ResetDataSelectValuesAsync(turma);
-
-                return View(aluno);
-            }
-
-            try
-            {
-                // AsNoTracking: o Update(aluno) abaixo anexa outra instância com o mesmo Id; com o
-                // original rastreado, o EF Core lançava "another instance with the same key value".
-                var alunoOriginal = await _context.Alunos
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(x => x.Id == aluno.Id);
-
-                if (alunoOriginal is null)
-                {
-                    return NotFound();
-                }
-
-                if (aluno.Cpf.Normalize() != alunoOriginal.Cpf?.Normalize())
-                {
-                    var result = await _userService.AtualizarContaDeAlunoAsync(aluno, alunoOriginal);
-                    if (!result.Succeeded)
-                    {
-                        ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
-
-                        await ResetDataSelectValuesAsync(turma);
-
-                        return View(aluno);
-                    }
-                }
-
-                _context.Update(aluno);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!_context.Alunos.Any(e => e.Id == id))
-                {
-                    return NotFound();
-                }
-
-                throw;
-            }
-
-            return RedirectToAction(nameof(Index));
+            return await DepoisDeSalvarAsync(await _cadastro.AtualizarAsync(aluno, turma), aluno, turma);
         }
 
 
@@ -380,6 +288,26 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
         private async Task<IQueryable<Escola>> EscolasAsync() =>
             (await _escopo.FiltrarAsync(_context.Escolas.AsNoTracking())).OrderBy(x => x.Nome);
+
+        private async Task<IActionResult> DepoisDeSalvarAsync(CadastroDeAlunos.Situacao situacao, Aluno aluno, Turma turma)
+        {
+            switch (situacao)
+            {
+                case CadastroDeAlunos.Situacao.Salvo:
+                    return RedirectToAction(nameof(Index));
+                case CadastroDeAlunos.Situacao.NaoEncontrado:
+                    return NotFound();
+                case CadastroDeAlunos.Situacao.CpfInvalido:
+                    ModelState.AddModelError("", "CPF Inválido");
+                    break;
+                default:
+                    ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
+                    break;
+            }
+
+            await ResetDataSelectValuesAsync(turma);
+            return View(aluno);
+        }
 
         private async Task ResetDataSelectValuesAsync(Turma turma)
         {

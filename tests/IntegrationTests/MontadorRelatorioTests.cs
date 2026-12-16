@@ -1,5 +1,5 @@
 using SAED.Core.Entities;
-using SAED.Web.Areas.Administrador.Controllers;
+using SAED.Web.Services.Relatorios;
 using SAED.Web.Areas.Administrador.ViewModels.Relatorios;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,27 +1,26 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
-using SAED.Core.Entities;
-using SAED.Persistence.Data;
+using SAED.Web.Areas.Administrador.ViewModels.Relatorios;
+using SAED.Web.Filters;
 using SAED.Web.Services;
-using System.Collections.Generic;
-using System.Linq;
+using SAED.Web.Services.Exportacao;
+using SAED.Web.Services.Relatorios;
 using System.Threading.Tasks;
 
 namespace SAED.Web.Areas.Administrador.Controllers
 {
+    // Só a parte HTTP: as contas ficam no ServicoDeRelatorios e a lista de relatórios no
+    // CatalogoRelatorios. ?formato=csv|xlsx|pdf baixa a mesma tabela como arquivo.
     [Area(AuthorizationConstants.Areas.Administrador)]
     [Authorize(AuthorizationConstants.Permissions.Relatorios.View)]
-    public partial class RelatoriosController : Controller
+    public class RelatoriosController : Controller
     {
-        private readonly ApplicationDbContext _context;
-        private readonly EscopoEscolas _escopo;
+        private readonly ServicoDeRelatorios _relatorios;
 
-        public RelatoriosController(ApplicationDbContext context, EscopoEscolas escopo)
+        public RelatoriosController(ServicoDeRelatorios relatorios)
         {
-            _context = context;
-            _escopo = escopo;
+            _relatorios = relatorios;
         }
 
         public IActionResult Index()
@@ -29,49 +28,60 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View();
         }
 
-        // Carrega as respostas da avaliação com o mesmo grafo que os relatórios usam
-        // (Alternativa.Questao.Descritor.Tema.Disciplina e Aluno.Turma.Etapa/Sala.Escola.Distrito),
-        // mas em três consultas pequenas em vez de um JOIN de 8 tabelas por resposta:
-        // as respostas vêm só com os ids, e alternativas e alunos são carregados uma vez
-        // e compartilhados entre todas as respostas.
-        private async Task<List<RespostaAluno>> CarregarRespostasAsync(int avaliacaoId)
+        // Um endereço por relatório (/relatorios/r106...), como sempre foi.
+        [RequerSelecao] public Task<IActionResult> R100(string? formato = null) => Relatorio("100", formato);
+        [RequerSelecao] public Task<IActionResult> R101(string? formato = null) => Relatorio("101", formato);
+        [RequerSelecao] public Task<IActionResult> R102(string? formato = null) => Relatorio("102", formato);
+        [RequerSelecao] public Task<IActionResult> R103(string? formato = null) => Relatorio("103", formato);
+        [RequerSelecao] public Task<IActionResult> R104(string? formato = null) => Relatorio("104", formato);
+        [RequerSelecao] public Task<IActionResult> R105(string? formato = null) => Relatorio("105", formato);
+        [RequerSelecao] public Task<IActionResult> R106(string? formato = null) => Relatorio("106", formato);
+
+        [RequerSelecao] public Task<IActionResult> R200(string? formato = null) => Relatorio("200", formato);
+        [RequerSelecao] public Task<IActionResult> R201(string? formato = null) => Relatorio("201", formato);
+        [RequerSelecao] public Task<IActionResult> R202(string? formato = null) => Relatorio("202", formato);
+        [RequerSelecao] public Task<IActionResult> R203(string? formato = null) => Relatorio("203", formato);
+        [RequerSelecao] public Task<IActionResult> R204(string? formato = null) => Relatorio("204", formato);
+        [RequerSelecao] public Task<IActionResult> R205(string? formato = null) => Relatorio("205", formato);
+
+        [RequerSelecao] public Task<IActionResult> R300(string? formato = null) => Relatorio("300", formato);
+        [RequerSelecao] public Task<IActionResult> R301(string? formato = null) => Relatorio("301", formato);
+        [RequerSelecao] public Task<IActionResult> R302(string? formato = null) => Relatorio("302", formato);
+        [RequerSelecao] public Task<IActionResult> R303(string? formato = null) => Relatorio("303", formato);
+        [RequerSelecao] public Task<IActionResult> R304(string? formato = null) => Relatorio("304", formato);
+        [RequerSelecao] public Task<IActionResult> R305(string? formato = null) => Relatorio("305", formato);
+
+        // Evolução entre avaliações: não depende da avaliação escolhida.
+        public async Task<IActionResult> Evolucao(EvolucaoViewModel filtros, string? formato = null)
         {
-            // Usuário vinculado a escolas só vê as respostas dos alunos delas.
-            var respostasDaAvaliacao = await _escopo.FiltrarAsync(_context.RespostaAlunos.Where(x => x.AvaliacaoId == avaliacaoId));
+            var modelo = await _relatorios.EvolucaoAsync(filtros);
+            return string.IsNullOrEmpty(formato) ? View(modelo) : Exportar(modelo.ParaExportacao(), formato);
+        }
 
-            var alternativas = await _context.Alternativas
-                .AsNoTrackingWithIdentityResolution()
-                .Include(x => x.Questao)
-                .ThenInclude(x => x.Descritor)
-                .ThenInclude(x => x.Tema)
-                .ThenInclude(x => x.Disciplina)
-                .Where(x => respostasDaAvaliacao.Any(r => r.AlternativaId == x.Id))
-                .ToDictionaryAsync(x => x.Id);
-
-            var alunos = await _context.Alunos
-                .AsNoTrackingWithIdentityResolution()
-                .Include(x => x.Turma)
-                .ThenInclude(x => x.Etapa)
-                .Include(x => x.Turma)
-                .ThenInclude(x => x.Sala)
-                .ThenInclude(x => x.Escola)
-                .ThenInclude(x => x.Distrito)
-                .Where(x => respostasDaAvaliacao.Any(r => r.AlunoId == x.Id))
-                .ToDictionaryAsync(x => x.Id);
-
-            var ids = await respostasDaAvaliacao
-                .AsNoTracking()
-                .Select(x => new { x.AlunoId, x.AlternativaId })
-                .ToListAsync();
-
-            return ids.Select(x => new RespostaAluno
+        private async Task<IActionResult> Relatorio(string codigo, string? formato)
+        {
+            var definicao = CatalogoRelatorios.Buscar(codigo);
+            if (definicao is null)
             {
-                AvaliacaoId = avaliacaoId,
-                AlunoId = x.AlunoId,
-                Aluno = alunos[x.AlunoId],
-                AlternativaId = x.AlternativaId,
-                Alternativa = alternativas[x.AlternativaId],
-            }).ToList();
+                return NotFound();
+            }
+
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
+            var relatorio = await _relatorios.MontarAsync(definicao, avaliacao.Id);
+            return string.IsNullOrEmpty(formato)
+                ? View("Relatorio", relatorio)
+                : Exportar(relatorio.ParaExportacao(avaliacao.Codigo), formato);
+        }
+
+        private IActionResult Exportar(TabelaExportavel tabela, string formato)
+        {
+            if (!ExportadorRelatorios.TentarLerFormato(formato, out var lido))
+            {
+                return BadRequest();
+            }
+
+            var arquivo = ExportadorRelatorios.Exportar(tabela, lido);
+            return File(arquivo.Conteudo, arquivo.ContentType, arquivo.NomeArquivo);
         }
     }
 }
