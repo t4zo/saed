@@ -3,6 +3,7 @@ using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Web.Areas.Administrador.ViewModels.Relatorios;
 using SAED.Web.Extensions;
+using SAED.Web.Services;
 using SAED.Web.Filters;
 using SAED.Web.Services.Exportacao;
 using System.Threading.Tasks;
@@ -44,7 +45,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
         private async Task<IActionResult> Relatorio(string codigo, string titulo, MedidaRelatorio medida, AgrupamentoRelatorio agrupamento)
         {
-            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
             var respostas = await CarregarRespostasAsync(avaliacao.Id);
             var relatorio = MontadorRelatorio.Montar(codigo, titulo, medida, agrupamento, respostas);
             relatorio.EscopoRestrito = await _escopo.EscolasAsync() is not null;

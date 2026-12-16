@@ -74,7 +74,7 @@ namespace SAED.IntegrationTests
                 ["__RequestVerificationToken"] = SaedClient.GetAntiforgeryToken(selecao),
             }));
             Assert.Equal(HttpStatusCode.Redirect, escolha.StatusCode);
-            Assert.Equal("administrador/dashboard", escolha.Headers.Location?.OriginalString.TrimStart('/'));
+            Assert.StartsWith("/administrador/avaliacao/", escolha.Headers.Location?.OriginalString);
 
             var painel = await diretor.Http.GetStringAsync("/administrador/dashboard");
             Assert.Matches(@"<h1 class=""uk-margin-remove"">1</h1>\s*<p class=""uk-margin-remove uk-text-large"">Aluno</p>", painel);

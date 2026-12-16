@@ -7,6 +7,7 @@ using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Extensions;
+using SAED.Web.Services;
 using SAED.Web.Filters;
 using SAED.Web.Mappings;
 using System.Collections.Generic;
@@ -29,7 +30,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Questoes.View)]
         public async Task<IActionResult> Index(int? disciplinaId, int? temaId, int? descritorId, int? etapaId)
         {
-            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
             var disciplinas = await _context.Disciplinas.AsNoTracking().ToListAsync();
 
             var questoes = await GetQuestoesAsync(etapaId).ToListAsync();
@@ -72,7 +73,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Questoes.Create)]
         public async Task<IActionResult> Create()
         {
-            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
 
             var etapas = await _context.AvaliacaoDisciplinasEtapas
                 .AsNoTracking()
@@ -95,7 +96,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         {
             if (ModelState.IsValid)
             {
-                var avaliacaoSession = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+                var avaliacaoSession = await HttpContext.AvaliacaoSelecionadaAsync();
                 var avaliacao = await _context.Avaliacoes.FindAsync(avaliacaoSession.Id);
 
                 if (avaliacao is null)
@@ -166,7 +167,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Questoes.Update)]
         public async Task<IActionResult> Edit(int id)
         {
-            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
 
             var questao = await _context.Questoes
                 .AsNoTracking()
@@ -231,7 +232,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(questaoViewModel);
             }
 
-            var avaliacaoSession = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacaoSession = await HttpContext.AvaliacaoSelecionadaAsync();
             var avaliacao = await _context.Avaliacoes.FindAsync(avaliacaoSession.Id);
 
             if (avaliacao is null)

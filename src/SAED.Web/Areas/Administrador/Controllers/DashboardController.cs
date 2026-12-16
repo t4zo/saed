@@ -29,7 +29,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Dashboard.View)]
         public async Task<IActionResult> Index()
         {
-            var avaliacao = HttpContext.Session.Obter<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
 
             // Contagens feitas no banco; antes todas as respostas da avaliação eram carregadas para contar em memória.
             // Usuário vinculado a escolas só vê os números delas.

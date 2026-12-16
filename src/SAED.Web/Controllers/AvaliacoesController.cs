@@ -44,7 +44,8 @@ namespace SAED.Web.Controllers
 
             if (User.IsInRole(Roles.Superuser) || User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Diretor))
             {
-                return Redirect($"{AuthorizationConstants.Areas.Administrador}/Dashboard".ToLowerInvariant());
+                // A avaliação vai no endereço: outra aba pode ficar em outra avaliação.
+                return RedirectToAction("Index", "Dashboard", new { area = AuthorizationConstants.Areas.Administrador, avaliacaoId = avaliacao.Id });
             }
 
             if (User.IsInRole(Roles.Aplicador))

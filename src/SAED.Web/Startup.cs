@@ -51,6 +51,7 @@ namespace SAED.Web
             services.AddScoped<UserService>();
             services.AddScoped<ImportadorAlunos>();
             services.AddScoped<EscopoEscolas>();
+            services.AddScoped<AvaliacaoSelecionada>();
             services.AddScoped<CodigosDeAcesso>();
             services.AddScoped<AplicacaoDeProvas>();
             services.AddOptions<RetencaoOptions>().Bind(_configuration.GetSection("Retencao"));
@@ -288,6 +289,12 @@ namespace SAED.Web
 
             app.UseEndpoints(endpoints =>
             {
+                // A avaliação em uso vai no endereço; os links gerados dentro dela a mantêm.
+                endpoints.MapAreaControllerRoute(
+                    "administrador-avaliacao",
+                    "Administrador",
+                    "administrador/avaliacao/{avaliacaoId:int}/{controller=Dashboard}/{action=Index}/{id?}");
+
                 endpoints.MapAreaControllerRoute(
                     "administrador",
                     "Administrador",

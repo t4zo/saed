@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.DependencyInjection;
 using SAED.Core.Constants;
+using SAED.Web.Services;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -31,7 +33,17 @@ namespace SAED.Web.Filters
             string? faltando = null;
             string? destino = null;
 
-            if (!Tem(session, SessionConstants.Avaliacao))
+            // Avaliação no endereço: vale ela, não a da sessão. Id inexistente é 404.
+            var selecionada = context.HttpContext.RequestServices.GetRequiredService<AvaliacaoSelecionada>();
+            if (selecionada.IdDaRota() is not null)
+            {
+                if (await selecionada.ObterAsync() is null)
+                {
+                    context.Result = new NotFoundResult();
+                    return;
+                }
+            }
+            else if (!Tem(session, SessionConstants.Avaliacao))
             {
                 faltando = "avaliação";
                 destino = SelecaoAvaliacaoUrl;

@@ -3,10 +3,10 @@
 @using Microsoft.AspNetCore.Http
 @using SAED.Core.Entities
 @using SAED.Core.Constants
-@inject IHttpContextAccessor HttpContextAccessor
+@inject SAED.Web.Services.AvaliacaoSelecionada AvaliacaoSelecionada
 
 @{
-    var avaliacao = HttpContextAccessor.HttpContext?.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+    var avaliacao = await AvaliacaoSelecionada.ObterAsync();
 }
 
 <!DOCTYPE html>
