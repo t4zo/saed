@@ -89,11 +89,20 @@
                 <button type="submit" class="botao-link">Não sou eu: sair</button>
             </form>
         }
-        else if (User.HasClaim(AuthorizationConstants.CustomClaimTypes.Permission, AuthorizationConstants.Permissions.CodigosAcesso.Create))
+        else
         {
-            <p class="uk-text-center uk-margin-small-top">
-                <a asp-area="Aplicador" asp-controller="CodigosAcesso" asp-action="Index">Códigos de acesso para os alunos</a>
-            </p>
+            @if (User.HasClaim(AuthorizationConstants.CustomClaimTypes.Permission, AuthorizationConstants.Permissions.CodigosAcesso.Create))
+            {
+                <p class="uk-text-center uk-margin-small-top">
+                    <a asp-area="Aplicador" asp-controller="CodigosAcesso" asp-action="Index">Códigos de acesso para os alunos</a>
+                </p>
+            }
+            @if (User.HasClaim(AuthorizationConstants.CustomClaimTypes.Permission, AuthorizationConstants.Permissions.Aplicacao.Create))
+            {
+                <p class="uk-text-center uk-margin-small-top">
+                    <a href="/aplicador/offline/">Aplicar sem internet</a>
+                </p>
+            }
         }
     </div>
 </main>

@@ -139,7 +139,7 @@
                                             <input type="hidden" name="horas" value="@Model.Horas" />
                                             <input type="hidden" name="alunoId" value="@aluno.Id" />
                                             <button type="submit" class="uk-button uk-button-default uk-button-small"
-                                                    aria-label="Gerar novo código para @aluno.Nome"
+                                                    aria-label="@(aluno.ValidoAte is null ? "Gerar código" : "Gerar outro código") para @aluno.Nome"
                                                     data-confirmar="@(aluno.ValidoAte is not null ? $"O código atual de {aluno.Nome} deixa de valer. Gerar outro?" : null)">
                                                 @(aluno.ValidoAte is null ? "Gerar código" : "Gerar outro")
                                             </button>

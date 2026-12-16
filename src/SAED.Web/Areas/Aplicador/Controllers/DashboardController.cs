@@ -21,13 +21,13 @@ namespace SAED.Web.Areas.Aplicador.Controllers
     public class DashboardController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly CodigosDeAcesso _codigos;
+        private readonly AplicacaoDeProvas _aplicacao;
         private readonly SignInManager<ApplicationUser> _signInManager;
 
-        public DashboardController(ApplicationDbContext context, CodigosDeAcesso codigos, SignInManager<ApplicationUser> signInManager)
+        public DashboardController(ApplicationDbContext context, AplicacaoDeProvas aplicacao, SignInManager<ApplicationUser> signInManager)
         {
             _context = context;
-            _codigos = codigos;
+            _aplicacao = aplicacao;
             _signInManager = signInManager;
         }
 
@@ -37,7 +37,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
             var dashboardAplicadorViewModel = HttpContext.Session.Get<DashboardAplicadorViewModel>(SessionConstants.Aluno);
 
-            if (await FinalizadaAsync(avaliacao.Id, dashboardAplicadorViewModel.AlunoId))
+            if (await _aplicacao.FinalizadaAsync(avaliacao.Id, dashboardAplicadorViewModel.AlunoId))
             {
                 if (User.HasClaim(x => x.Type == AuthorizationConstants.CustomClaimTypes.AlunoDaSessao))
                 {
@@ -48,7 +48,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 return Redirect("/aplicador/selecao");
             }
 
-            var questoes = await CarregarQuestoesAsync(avaliacao.Id, dashboardAplicadorViewModel.EtapaId);
+            var questoes = await _aplicacao.QuestoesAsync(avaliacao.Id, dashboardAplicadorViewModel.EtapaId);
             HttpContext.Session.Set(SessionConstants.Questoes, questoes);
 
             dashboardAplicadorViewModel.Questoes = questoes;
@@ -66,48 +66,26 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             var dashboardAplicadorViewModel = HttpContext.Session.Get<DashboardAplicadorViewModel>(SessionConstants.Aluno);
             var alunoId = dashboardAplicadorViewModel.AlunoId;
 
-            await using var transacao = await _context.Database.BeginTransactionAsync();
-
-            // Trava a linha do aluno até o fim da transação: dois envios simultâneos não passam juntos
-            // pela verificação abaixo.
-            await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"Alunos\" WHERE \"Id\" = {alunoId} FOR UPDATE");
+            var resultado = await _aplicacao.ConcluirAsync(avaliacao.Id, alunoId);
 
             // Enviar duas vezes (duplo clique, voltar e reenviar) não duplica nem apaga nada.
-            if (await FinalizadaAsync(avaliacao.Id, alunoId))
+            if (resultado.Situacao == AplicacaoDeProvas.Conclusao.JaConcluida)
             {
                 return await DepoisDeConcluirAsync(null);
             }
 
-            var emAndamento = await _context.RespostasEmAndamento
-                .Where(x => x.AvaliacaoId == avaliacao.Id && x.AlunoId == alunoId)
-                .ToListAsync();
-
-            if (emAndamento.Count == 0)
+            if (resultado.Situacao == AplicacaoDeProvas.Conclusao.SemRespostas)
             {
                 TempData["Mensagem"] = "Nenhuma questão foi respondida. Responda ao menos uma antes de concluir.";
                 return RedirectToAction(nameof(Index));
             }
 
-            _context.RespostaAlunos.AddRange(emAndamento.Select(x => new RespostaAluno
-            {
-                AvaliacaoId = x.AvaliacaoId,
-                AlunoId = x.AlunoId,
-                AlternativaId = x.AlternativaId,
-            }));
-            _context.RespostasEmAndamento.RemoveRange(emAndamento);
-
-            await _context.SaveChangesAsync();
-            await transacao.CommitAsync();
-
-            var totalQuestoes = HttpContext.Session.Get<List<Questao>>(SessionConstants.Questoes)?.Count ?? emAndamento.Count;
+            var totalQuestoes = HttpContext.Session.Get<List<Questao>>(SessionConstants.Questoes)?.Count ?? resultado.Respondidas;
             HttpContext.Session.Remove(SessionConstants.Aluno);
             HttpContext.Session.Remove(SessionConstants.Questoes);
 
-            // O código de acesso do aluno para esta avaliação não serve mais.
-            await _codigos.RemoverAsync(avaliacao.Id, alunoId);
-
             var nome = await _context.Alunos.Where(x => x.Id == alunoId).Select(x => x.Nome).SingleAsync();
-            return await DepoisDeConcluirAsync($"Prova de {nome} concluída: {emAndamento.Count} de {totalQuestoes} questões respondidas.");
+            return await DepoisDeConcluirAsync($"Prova de {nome} concluída: {resultado.Respondidas} de {totalQuestoes} questões respondidas.");
         }
 
         // O aplicador volta à escolha da avaliação; o aluno que entrou com código sai do sistema.
@@ -126,37 +104,6 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 TempData["Mensagem"] = mensagem;
             }
             return Redirect("/avaliacoes");
-        }
-
-        private Task<bool> FinalizadaAsync(int avaliacaoId, int alunoId) =>
-            _context.RespostaAlunos.AnyAsync(x => x.AvaliacaoId == avaliacaoId && x.AlunoId == alunoId);
-
-        private async Task<List<Questao>> CarregarQuestoesAsync(int avaliacaoId, int etapaId)
-        {
-            // Ordem fixa (questões e alternativas por Id): a letra de cada alternativa não muda
-            // quando a prova é retomada em outra sessão.
-            var questoes = await _context.Questoes
-                .AsNoTracking()
-                .Include(x => x.Descritor)
-                .ThenInclude(x => x.Tema)
-                .ThenInclude(x => x.Disciplina)
-                .Include(x => x.Alternativas.OrderBy(a => a.Id))
-                .Where(x => x.Avaliacoes.Any(y => y.Id == avaliacaoId))
-                .Where(x => x.EtapaId == etapaId)
-                .OrderBy(x => x.Id)
-                .ToListAsync();
-
-            foreach (var questao in questoes)
-            {
-                questao.ClearReferenceCycle();
-
-                foreach (var alternativa in questao.Alternativas)
-                {
-                    alternativa.ClearReferenceCycle();
-                }
-            }
-
-            return questoes;
         }
 
         private async Task<RespostasViewModel> RespostasAsync(int avaliacaoId, int alunoId, List<Questao> questoes)

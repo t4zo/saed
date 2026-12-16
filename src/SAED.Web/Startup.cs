@@ -50,6 +50,7 @@ namespace SAED.Web
             services.AddScoped<ImportadorAlunos>();
             services.AddScoped<EscopoEscolas>();
             services.AddScoped<CodigosDeAcesso>();
+            services.AddScoped<AplicacaoDeProvas>();
             services.AddOptions<RetencaoOptions>().Bind(_configuration.GetSection("Retencao"));
             services.AddHostedService<LimpezaDeDados>();
 
@@ -235,7 +236,14 @@ namespace SAED.Web
                     var headers = context.Context.Response.Headers;
                     var path = context.Context.Request.Path;
 
-                    if (path.Equals("/version.txt"))
+                    if (path.Equals("/dist/sw.js"))
+                    {
+                        // Service worker da aplicação sem internet: controla /aplicador/offline/ e o
+                        // navegador precisa ver logo a versão nova.
+                        headers["Service-Worker-Allowed"] = "/aplicador/offline/";
+                        headers.CacheControl = "no-cache";
+                    }
+                    else if (path.Equals("/version.txt"))
                     {
                         // Lido pelo CI/CD para confirmar o deploy: nunca deve vir de cache.
                         headers.CacheControl = "no-store";

@@ -66,6 +66,11 @@ button[aria-busy="true"] {
     color: #5c5c5c;
 }
 
+/* O UIkit marca .uk-text-muted com !important. */
+.uk-text-muted {
+    color: #5c5c5c !important;
+}
+
 /* O azul padrão do UIkit (#1e87f0) fica em 3,6:1 com branco; #1565c0 passa de 5,7:1. */
 a,
 .uk-link,
@@ -417,6 +422,11 @@ a,
     color: #0b4f8a;
 }
 
+/* Laranja do alerta de aviso sobre o fundo dele: 1,9:1. Este passa de 4,5:1. */
+.uk-alert-warning {
+    color: #7a4100;
+}
+
 /* Códigos de acesso: fichas para recortar e entregar a cada aluno. */
 .fichas-codigo {
     display: grid;
@@ -470,4 +480,18 @@ a,
     font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
     letter-spacing: 0.2em;
     text-transform: uppercase;
+}
+
+/* Aplicação sem internet */
+.estado-conexao {
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid #32a852;
+    background: #f2f8f4;
+    color: #1e5c30;
+}
+
+.estado-conexao.sem-conexao {
+    border-left-color: #b26b00;
+    background: #fdf6ec;
+    color: #6b4000;
 }

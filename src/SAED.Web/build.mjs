@@ -13,6 +13,8 @@ const options = {
     entryPoints: {
         app: "Assets/js/app.js",
         editor: "Assets/js/editor.js",
+        offline: "Assets/js/offline.js",
+        sw: "Assets/js/sw.js",
         "app-style": "Assets/css/app.css",
         "editor-style": "Assets/css/editor.css",
     },

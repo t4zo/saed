@@ -8,6 +8,7 @@ using SAED.Web.Areas.Aplicador.ViewModels;
 using SAED.Web.Extensions;
 using SAED.Web.Filters;
 using SAED.Web.Mappings;
+using SAED.Web.Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,10 +23,12 @@ namespace SAED.Web.Areas.Aplicador.Controllers
     public class AplicacaoController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly AplicacaoDeProvas _aplicacao;
 
-        public AplicacaoController(ApplicationDbContext context)
+        public AplicacaoController(ApplicationDbContext context, AplicacaoDeProvas aplicacao)
         {
             _context = context;
+            _aplicacao = aplicacao;
         }
 
         [Authorize(AuthorizationConstants.Permissions.Aplicacao.View)]
@@ -75,7 +78,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 return BadRequest();
             }
 
-            await GravarAsync(avaliacao.Id, aluno.Id, questao.Id, alternativa.Id);
+            await _aplicacao.GravarAsync(avaliacao.Id, aluno.Id, questao.Id, alternativa.Id);
 
             // Segue para a próxima questão da mesma disciplina; depois da última, volta ao painel.
             var questoesDisciplina = questoes.Where(x => x.Descritor.Tema.DisciplinaId == questao.Descritor.Tema.DisciplinaId).ToList();
@@ -103,41 +106,6 @@ namespace SAED.Web.Areas.Aplicador.Controllers
                 .FirstOrDefaultAsync();
 
             return respostaViewModel;
-        }
-
-        private async Task GravarAsync(int avaliacaoId, int alunoId, int questaoId, int alternativaId)
-        {
-            for (var tentativa = 1; ; tentativa++)
-            {
-                var resposta = await _context.RespostasEmAndamento
-                    .FirstOrDefaultAsync(x => x.AvaliacaoId == avaliacaoId && x.AlunoId == alunoId && x.QuestaoId == questaoId);
-
-                if (resposta is null)
-                {
-                    _context.RespostasEmAndamento.Add(new RespostaEmAndamento
-                    {
-                        AvaliacaoId = avaliacaoId,
-                        AlunoId = alunoId,
-                        QuestaoId = questaoId,
-                        AlternativaId = alternativaId,
-                    });
-                }
-                else
-                {
-                    resposta.AlternativaId = alternativaId;
-                }
-
-                try
-                {
-                    await _context.SaveChangesAsync();
-                    return;
-                }
-                catch (DbUpdateException) when (tentativa == 1)
-                {
-                    // Outra aba gravou a mesma questão ao mesmo tempo: relê e atualiza.
-                    _context.ChangeTracker.Clear();
-                }
-            }
         }
     }
 }

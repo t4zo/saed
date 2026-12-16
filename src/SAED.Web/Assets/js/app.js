@@ -15,8 +15,10 @@ const ao = (evento, seletor, acao) =>
     });
 
 // <button data-confirmar="Remover?">: pede confirmação antes de enviar o formulário ou seguir o link.
+// Atributo vazio (a view só pede confirmação em alguns casos) não abre diálogo.
 ao("click", "[data-confirmar]", (botao, e) => {
-    if (!window.confirm(botao.dataset.confirmar)) e.preventDefault();
+    const pergunta = botao.dataset.confirmar;
+    if (pergunta && !window.confirm(pergunta)) e.preventDefault();
 });
 
 // <button data-imprimir>
