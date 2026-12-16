@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
+using SAED.Web.Services;
 using SAED.Web.Extensions;
 using SAED.Web.Filters;
 using System.Collections.Generic;
@@ -17,49 +18,34 @@ namespace SAED.Web.Areas.Api.Controllers
     public class AlunosController : BaseApiController
     {
         private readonly ApplicationDbContext _context;
+        private readonly EscopoEscolas _escopo;
 
-        public AlunosController(ApplicationDbContext context)
+        public AlunosController(ApplicationDbContext context, EscopoEscolas escopo)
         {
             _context = context;
+            _escopo = escopo;
         }
 
         [RequerSelecao]
         [Authorize(Permissions.Selecao.View)]
-        public async Task<ActionResult<IEnumerable<Aluno>>> Get(int turmaId)
+        public async Task<ActionResult> Get(int turmaId)
         {
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
 
-            var alunosRespondidos = await _context.RespostaAlunos
-                .AsNoTracking()
-                .Include(x => x.Aluno)
-                //.ThenInclude(x => x.Turma)
-                .Where(x => x.Aluno.TurmaId == turmaId && x.AvaliacaoId == avaliacao.Id)
-                .Select(x => x.Aluno)
-                .Distinct()
-                .ToListAsync();
-
-            if (alunosRespondidos is null)
-            {
-                return NotFound();
-            }
-
-            var todosAlunos = await _context.Alunos
-                .AsNoTracking()
+            // Só Id e Nome: a lista da seleção não precisa de CPF nem de data de nascimento.
+            // Quem já concluiu sai da lista; quem começou e não concluiu fica, marcado, para retomar.
+            var alunos = await (await _escopo.FiltrarAsync(_context.Alunos.AsNoTracking()))
                 .Where(x => x.TurmaId == turmaId)
+                .Where(x => !_context.RespostaAlunos.Any(r => r.AvaliacaoId == avaliacao.Id && r.AlunoId == x.Id))
+                .OrderBy(x => x.Nome)
+                .Select(x => new
+                {
+                    x.Id,
+                    Nome = _context.RespostasEmAndamento.Any(r => r.AvaliacaoId == avaliacao.Id && r.AlunoId == x.Id)
+                        ? x.Nome + " (prova em andamento)"
+                        : x.Nome,
+                })
                 .ToListAsync();
-
-            var alunos = todosAlunos.Except(alunosRespondidos).ToList();
-
-            // Quem começou e não concluiu continua na lista, marcado, para retomar a prova.
-            var emAndamento = await _context.RespostasEmAndamento
-                .Where(x => x.AvaliacaoId == avaliacao.Id && x.Aluno.TurmaId == turmaId)
-                .Select(x => x.AlunoId)
-                .Distinct()
-                .ToListAsync();
-            foreach (var aluno in alunos.Where(x => emAndamento.Contains(x.Id)))
-            {
-                aluno.Nome += " (prova em andamento)";
-            }
 
             return Ok(JsonSerializer.Serialize(alunos));
         }

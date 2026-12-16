@@ -8,6 +8,7 @@ using SAED.Persistence.Data;
 using SAED.Web.Areas.Aplicador.ViewModels;
 using SAED.Web.Extensions;
 using SAED.Web.Filters;
+using SAED.Web.Services;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -18,10 +19,12 @@ namespace SAED.Web.Areas.Aplicador.Controllers
     public class SelecaoController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly EscopoEscolas _escopo;
 
-        public SelecaoController(ApplicationDbContext context)
+        public SelecaoController(ApplicationDbContext context, EscopoEscolas escopo)
         {
             _context = context;
+            _escopo = escopo;
         }
 
         [Authorize(AuthorizationConstants.Permissions.Selecao.View)]
@@ -44,7 +47,9 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             HttpContext.Session.Set(SessionConstants.Avaliacao, avaliacao);
 
             ViewData["AlunoPreenchido"] = false;
-            ViewData["EscolaId"] = new SelectList(_context.Escolas, "Id", "Nome");
+            // Aplicador vinculado a escolas só aplica nelas.
+            var escolas = await _escopo.FiltrarAsync(_context.Escolas.AsNoTracking());
+            ViewData["EscolaId"] = new SelectList(escolas.OrderBy(x => x.Nome), "Id", "Nome");
             ViewData["EtapaId"] = new SelectList(etapas, "Id", "Nome");
             return View();
         }
@@ -58,8 +63,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
             HttpContext.Session.Clear();
             HttpContext.Session.Set(SessionConstants.Avaliacao, avaliacao);
 
-            var aluno = await _context.Alunos
-                .AsNoTracking()
+            var aluno = await (await _escopo.FiltrarAsync(_context.Alunos.AsNoTracking()))
                 .Include(x => x.Turma)
                 .ThenInclude(x => x.Sala)
                 .ThenInclude(x => x.Escola)
@@ -86,8 +90,7 @@ namespace SAED.Web.Areas.Aplicador.Controllers
 
             // Escola, etapa e turma vêm do cadastro do aluno, não do formulário: antes, um aluno de
             // uma etapa podia ser enviado com outra e receber as questões erradas.
-            var cadastro = await _context.Alunos
-                .AsNoTracking()
+            var cadastro = await (await _escopo.FiltrarAsync(_context.Alunos.AsNoTracking()))
                 .Where(x => x.Id == dashboardAplicadorViewModel.AlunoId)
                 .Select(x => new { x.TurmaId, x.Turma.EtapaId, x.Turma.Sala.EscolaId })
                 .FirstOrDefaultAsync();

@@ -28,6 +28,7 @@ namespace SAED.Web.Filters
     // responder no lugar de outro aluno ou listar os alunos de qualquer turma.
     public class SessaoDeAlunoFilter : IAsyncActionFilter
     {
+        private static readonly string[] PaginasPublicas = { "Privacidade", "Error" };
         private static readonly string[] TelasDaProva = { "Selecao", "Dashboard", "Aplicacao" };
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -59,6 +60,14 @@ namespace SAED.Web.Filters
 
             var area = context.RouteData.Values["area"]?.ToString();
             var controller = context.RouteData.Values["controller"]?.ToString();
+
+            // Páginas públicas (aviso de privacidade, erro) valem para qualquer um.
+            if (area is null && PaginasPublicas.Contains(controller, StringComparer.OrdinalIgnoreCase))
+            {
+                await next();
+                return;
+            }
+
             var telaDaProva = string.Equals(area, AuthorizationConstants.Areas.Aplicador, StringComparison.OrdinalIgnoreCase)
                 && TelasDaProva.Contains(controller, StringComparer.OrdinalIgnoreCase);
             var listaDeAvaliacoes = area is null && string.Equals(controller, "Avaliacoes", StringComparison.OrdinalIgnoreCase);

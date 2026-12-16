@@ -5,40 +5,46 @@ using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
+using SAED.Web.Services;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace SAED.Web.Areas.Administrador.Controllers
 {
+    // Usuário vinculado a escolas só vê e cadastra salas delas (EscopoEscolas).
     [Area(AuthorizationConstants.Areas.Administrador)]
     public class SalasController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly EscopoEscolas _escopo;
 
-        public SalasController(ApplicationDbContext context)
+        public SalasController(ApplicationDbContext context, EscopoEscolas escopo)
         {
             _context = context;
+            _escopo = escopo;
         }
 
         [Authorize(AuthorizationConstants.Permissions.Salas.View)]
         public async Task<IActionResult> Index(int? escolaId)
         {
-            var salas = await _context.Salas.Include(s => s.Escola).ToListAsync();
+            var query = await _escopo.FiltrarAsync(_context.Salas.AsNoTracking());
 
             if (escolaId.HasValue)
             {
-                salas = salas.Where(x => x.EscolaId == escolaId).ToList();
+                query = query.Where(x => x.EscolaId == escolaId);
             }
 
-            ViewBag.EscolaId = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome");
+            var salas = await query.Include(s => s.Escola).ToListAsync();
+
+            ViewBag.EscolaId = new SelectList(await EscolasAsync(), "Id", "Nome", escolaId);
 
             return View(salas);
         }
 
         [Authorize(AuthorizationConstants.Permissions.Salas.Create)]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewData["EscolaId"] = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome");
+            ViewData["EscolaId"] = new SelectList(await EscolasAsync(), "Id", "Nome");
             return View();
         }
 
@@ -47,6 +53,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Sala sala)
         {
+            if (!await _escopo.PermiteEscolaAsync(sala.EscolaId))
+            {
+                return NotFound();
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Add(sala);
@@ -55,7 +66,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["EscolaId"] = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", sala.EscolaId);
+            ViewData["EscolaId"] = new SelectList(await EscolasAsync(), "Id", "Nome", sala.EscolaId);
 
             return View(sala);
         }
@@ -63,14 +74,14 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Salas.Update)]
         public async Task<IActionResult> Edit(int id)
         {
-            var sala = await _context.Salas.FindAsync(id);
+            var sala = await (await _escopo.FiltrarAsync(_context.Salas.AsNoTracking())).FirstOrDefaultAsync(x => x.Id == id);
 
             if (sala is null)
             {
                 return NotFound();
             }
 
-            ViewData["EscolaId"] = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", sala.EscolaId);
+            ViewData["EscolaId"] = new SelectList(await EscolasAsync(), "Id", "Nome", sala.EscolaId);
 
             return View(sala);
         }
@@ -80,7 +91,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Sala sala)
         {
-            if (id != sala.Id)
+            if (id != sala.Id || !await _escopo.PermiteSalaAsync(id) || !await _escopo.PermiteEscolaAsync(sala.EscolaId))
             {
                 return NotFound();
             }
@@ -105,7 +116,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["EscolaId"] = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", sala.EscolaId);
+            ViewData["EscolaId"] = new SelectList(await EscolasAsync(), "Id", "Nome", sala.EscolaId);
 
             return View(sala);
         }
@@ -113,7 +124,8 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Salas.Delete)]
         public async Task<IActionResult> Delete(int id)
         {
-            var sala = await _context.Salas.Include(s => s.Escola)
+            var sala = await (await _escopo.FiltrarAsync(_context.Salas.AsNoTracking()))
+                .Include(s => s.Escola)
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (sala is null)
@@ -130,11 +142,18 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var sala = await _context.Salas.FindAsync(id);
-            _context.Salas.Remove(sala);
+            var sala = await (await _escopo.FiltrarAsync(_context.Salas)).FirstOrDefaultAsync(x => x.Id == id);
+            if (sala is null)
+            {
+                return NotFound();
+            }
 
+            _context.Salas.Remove(sala);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        private async Task<IQueryable<Escola>> EscolasAsync() =>
+            (await _escopo.FiltrarAsync(_context.Escolas.AsNoTracking())).OrderBy(x => x.Nome);
     }
 }

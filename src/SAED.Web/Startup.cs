@@ -50,6 +50,8 @@ namespace SAED.Web
             services.AddScoped<ImportadorAlunos>();
             services.AddScoped<EscopoEscolas>();
             services.AddScoped<CodigosDeAcesso>();
+            services.AddOptions<RetencaoOptions>().Bind(_configuration.GetSection("Retencao"));
+            services.AddHostedService<LimpezaDeDados>();
 
             // A cada revalidação do carimbo de segurança o Identity remonta o usuário do cookie;
             // sem isto, a sessão do aluno perderia o aluno e a avaliação a que está presa.

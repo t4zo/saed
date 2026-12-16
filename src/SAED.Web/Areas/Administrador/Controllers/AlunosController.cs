@@ -1,12 +1,10 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
-using SAED.Persistence.Identity;
 using SAED.Web.Filters;
 using SAED.Web.Services;
 using System.Linq;
@@ -19,14 +17,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
     public class AlunosController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly UserManager<ApplicationUser> _userManager;
         private readonly UserService _userService;
         private readonly EscopoEscolas _escopo;
 
-        public AlunosController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, UserService userService, EscopoEscolas escopo)
+        public AlunosController(ApplicationDbContext context, UserService userService, EscopoEscolas escopo)
         {
             _context = context;
-            _userManager = userManager;
             _userService = userService;
             _escopo = escopo;
         }
@@ -64,9 +60,9 @@ namespace SAED.Web.Areas.Administrador.Controllers
         }
 
         [Authorize(AuthorizationConstants.Permissions.Alunos.Create)]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewBag.EscolaId = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome");
+            ViewBag.EscolaId = new SelectList(await EscolasAsync(), "Id", "Nome");
             return View();
         }
 
@@ -79,9 +75,15 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 ModelState.AddModelError("", "Escola e/ou Sala e/ou Turma inválido(s)");
 
-                ViewBag.EscolaId = new SelectList(_context.Escolas, "Id", "Nome");
+                ViewBag.EscolaId = new SelectList(await EscolasAsync(), "Id", "Nome");
 
                 return View(aluno);
+            }
+
+            // Usuário vinculado a escolas só cadastra nas turmas delas.
+            if (!await _escopo.PermiteTurmaAsync(aluno.TurmaId))
+            {
+                return NotFound();
             }
 
             var turma = await _context.Turmas
@@ -94,7 +96,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 ModelState.AddModelError("", "CPF Inválido");
 
-                ResetDataSelectValues(turma);
+                await ResetDataSelectValuesAsync(turma);
 
                 return View(aluno);
             }
@@ -110,7 +112,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     ModelState.AddModelError("", "Algum campo está inválido");
                 }
 
-                ResetDataSelectValues(turma);
+                await ResetDataSelectValuesAsync(turma);
 
                 return View(aluno);
             }
@@ -121,7 +123,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
 
-                ViewData["EscolaId"] = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", turma.Sala.EscolaId);
+                ViewData["EscolaId"] = new SelectList(await EscolasAsync(), "Id", "Nome", turma.Sala.EscolaId);
                 ViewData["SalaId"] = new SelectList(_context.Salas.Where(x => x.EscolaId == turma.Sala.EscolaId).OrderBy(x => x.Nome), "Id", "Nome", turma.SalaId);
                 ViewData["TurmaId"] = new SelectList(_context.Turmas.Where(x => x.SalaId == turma.SalaId), "Id", "Nome", turma.Id);
                 return View(aluno);
@@ -136,6 +138,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Alunos.Update)]
         public async Task<IActionResult> Edit(int id)
         {
+            if (!await _escopo.PermiteAlunoAsync(id))
+            {
+                return NotFound();
+            }
+
             var aluno = await _context.Alunos
                 .AsNoTracking()
                 .Include(a => a.Cpf)
@@ -166,7 +173,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return NotFound();
             }
 
-            ViewBag.EscolaId = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", aluno.Turma.Sala.EscolaId);
+            ViewBag.EscolaId = new SelectList(await EscolasAsync(), "Id", "Nome", aluno.Turma.Sala.EscolaId);
             ViewBag.SalaId = new SelectList(salasEscola, "Id", "Nome", aluno.Turma.SalaId);
             ViewBag.TurmaId = new SelectList(turmasSala, "Id", "Nome", aluno.TurmaId);
 
@@ -178,7 +185,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Aluno aluno)
         {
-            if (id != aluno.Id)
+            if (id != aluno.Id || !await _escopo.PermiteAlunoAsync(id))
             {
                 return NotFound();
             }
@@ -187,9 +194,15 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 ModelState.AddModelError("", "Escola e/ou Sala e/ou Turma inválido(s)");
 
-                ViewBag.EscolaId = new SelectList(_context.Escolas, "Id", "Nome");
+                ViewBag.EscolaId = new SelectList(await EscolasAsync(), "Id", "Nome");
 
                 return View(aluno);
+            }
+
+            // Usuário vinculado a escolas só cadastra nas turmas delas.
+            if (!await _escopo.PermiteTurmaAsync(aluno.TurmaId))
+            {
+                return NotFound();
             }
 
             var turma = await _context.Turmas
@@ -209,7 +222,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     ModelState.AddModelError("", "Algum campo está inválido");
                 }
 
-                ResetDataSelectValues(turma);
+                await ResetDataSelectValuesAsync(turma);
 
                 return View(aluno);
             }
@@ -218,7 +231,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 ModelState.AddModelError("", "CPF Inválido");
 
-                ResetDataSelectValues(turma);
+                await ResetDataSelectValuesAsync(turma);
 
                 return View(aluno);
             }
@@ -243,7 +256,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     {
                         ModelState.AddModelError("", "Email e/ou Senha Inválida(s)/Existente");
 
-                        ResetDataSelectValues(turma);
+                        await ResetDataSelectValuesAsync(turma);
 
                         return View(aluno);
                     }
@@ -269,6 +282,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Alunos.Delete)]
         public async Task<IActionResult> Delete(int id)
         {
+            if (!await _escopo.PermiteAlunoAsync(id))
+            {
+                return NotFound();
+            }
+
             var aluno = await _context.Alunos
                 .AsNoTracking()
                 .Include(a => a.Cpf)
@@ -293,6 +311,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            if (!await _escopo.PermiteAlunoAsync(id))
+            {
+                return NotFound();
+            }
+
             var aluno = await _context.Alunos.FindAsync(id);
             if (aluno is null)
             {
@@ -314,9 +337,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private void ResetDataSelectValues(Turma turma)
+        private async Task<IQueryable<Escola>> EscolasAsync() =>
+            (await _escopo.FiltrarAsync(_context.Escolas.AsNoTracking())).OrderBy(x => x.Nome);
+
+        private async Task ResetDataSelectValuesAsync(Turma turma)
         {
-            ViewBag.EscolaId = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", turma.Sala.EscolaId);
+            ViewBag.EscolaId = new SelectList(await EscolasAsync(), "Id", "Nome", turma.Sala.EscolaId);
             ViewBag.SalaId = new SelectList(_context.Salas.Where(x => x.EscolaId == turma.Sala.EscolaId).OrderBy(x => x.Nome), "Id", "Nome", turma.SalaId);
             ViewBag.TurmaId = new SelectList(_context.Turmas.Where(x => x.SalaId == turma.SalaId), "Id", "Nome", turma.Id);
         }
