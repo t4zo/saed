@@ -35,5 +35,11 @@
         <partial name="Partials/_ListaDupla" model="@(new ListaDuplaViewModel(nameof(Model.RolesEscolhidas), "Grupos", ViewBag.AllRoles as IEnumerable<string>, Model?.RolesEscolhidas))" />
         <hr class="uk-list-divider" />
         <partial name="Partials/_ListaDupla" model="@(new ListaDuplaViewModel(nameof(Model.PermissoesEscolhidas), "Permissões", ViewBag.AllPermissions as IEnumerable<string>, Model?.PermissoesEscolhidas))" />
+        <hr class="uk-list-divider" />
+        @{
+            var escolas = ViewBag.Escolas as Dictionary<string, string> ?? new Dictionary<string, string>();
+        }
+        <partial name="Partials/_ListaDupla" model="@(new ListaDuplaViewModel(nameof(Model.EscolasEscolhidas), "Escolas", escolas.Keys, Model?.EscolasEscolhidas, escolas))" />
+        <p class="uk-text-small uk-text-meta">Com escolas escolhidas (perfil de diretor, por exemplo), o usuário só vê dados delas no painel, nos relatórios e na lista de alunos. Sem nenhuma, vê o município inteiro.</p>
     </form>
 </div>

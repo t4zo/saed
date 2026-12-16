@@ -14,6 +14,9 @@
 
             public const string Aplicador = "Aplicador";
             public const string Aluno = "Aluno";
+
+            // Vê só as escolas às quais o usuário está vinculado (UsuarioEscola).
+            public const string Diretor = "Diretor";
         }
 
         public static class Areas
@@ -24,7 +27,6 @@
 
         public static class CustomClaimTypes
         {
-            public const string Permissions = "Permissions";
             public const string Permission = "Permission";
         }
 
@@ -196,6 +198,11 @@
                 public const string Create = "Permissions.Alternativas.Create";
                 public const string Update = "Permissions.Alternativas.Update";
                 public const string Delete = "Permissions.Alternativas.Delete";
+            }
+
+            public static class Auditoria
+            {
+                public const string View = "Permissions.Auditoria.View";
             }
 
             public static class Relatorios

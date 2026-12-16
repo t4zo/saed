@@ -8,6 +8,8 @@ using SAED.Persistence.Data;
 using SAED.Persistence.Identity;
 using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Services;
+using SAED.Core.Entities;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -41,10 +43,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
         }
 
         [Authorize(Permissions.Usuarios.Create)]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
             ViewBag.AllRoles = _context.Roles.Select(x => x.Name).OrderBy(role => role).ToList();
             ViewBag.AllPermissions = typeof(Permissions).GetAllPublicConstantValues<string>().OrderBy(permission => permission).ToList();
+            ViewBag.Escolas = await EscolasAsync();
 
             return View();
         }
@@ -75,6 +78,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
             ViewBag.AllRoles = _context.Roles.Select(x => x.Name).OrderBy(role => role).ToList();
             ViewBag.AllPermissions = typeof(Permissions).GetAllPublicConstantValues<string>().OrderBy(permission => permission).ToList();
+            ViewBag.Escolas = await EscolasAsync();
             return View(viewModel);
         }
 
@@ -88,11 +92,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
             if (viewModel.PermissoesEscolhidas is not null)
             {
                 var claims = viewModel.PermissoesEscolhidas
-                    .Select(x => new Claim(CustomClaimTypes.Permissions, x))
+                    .Select(x => new Claim(CustomClaimTypes.Permission, x))
                     .ToList();
 
                 await _userManager.AddClaimsAsync(user, claims);
             }
+
+            await GravarEscolasAsync(user.Id, viewModel.EscolasEscolhidas);
 
             return RedirectToAction(nameof(Index));
         }
@@ -134,9 +140,15 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 .OrderBy(permission => permission)
                 .ToList();
 
+            ViewBag.Escolas = await EscolasAsync();
+            var escolas = await _context.UsuariosEscolas
+                .Where(x => x.UserId == user.Id)
+                .Select(x => x.EscolaId.ToString())
+                .ToListAsync();
+
             return View(new UsuarioViewModel
             {
-                Usuario = user, RolesEscolhidas = roles, PermissoesEscolhidas = permissions
+                Usuario = user, RolesEscolhidas = roles, PermissoesEscolhidas = permissions, EscolasEscolhidas = escolas
             });
         }
 
@@ -193,13 +205,40 @@ namespace SAED.Web.Areas.Administrador.Controllers
             if (viewModel.PermissoesEscolhidas is not null)
             {
                 var claims = viewModel.PermissoesEscolhidas
-                    .Select(x => new Claim(CustomClaimTypes.Permissions, x))
+                    .Select(x => new Claim(CustomClaimTypes.Permission, x))
                     .ToList();
 
                 await _userManager.AddClaimsAsync(user, claims);
             }
 
+            await GravarEscolasAsync(user.Id, viewModel.EscolasEscolhidas);
+
             return RedirectToAction(nameof(Index));
+        }
+
+        // Id → nome das escolas, para a lista dupla (envia o id, mostra o nome).
+        private async Task<Dictionary<string, string>> EscolasAsync()
+        {
+            return await _context.Escolas
+                .AsNoTracking()
+                .ToDictionaryAsync(x => x.Id.ToString(), x => x.Nome);
+        }
+
+        // Troca os vínculos do usuário pelas escolas escolhidas (ids que não existem são ignorados).
+        private async Task GravarEscolasAsync(int userId, IList<string> escolhidas)
+        {
+            var ids = (escolhidas ?? new List<string>())
+                .Select(x => int.TryParse(x, out var id) ? id : 0)
+                .ToHashSet();
+            var validas = await _context.Escolas.Where(x => ids.Contains(x.Id)).Select(x => x.Id).ToListAsync();
+
+            var atuais = await _context.UsuariosEscolas.Where(x => x.UserId == userId).ToListAsync();
+            _context.UsuariosEscolas.RemoveRange(atuais.Where(x => !validas.Contains(x.EscolaId)));
+            _context.UsuariosEscolas.AddRange(validas
+                .Where(id => atuais.All(x => x.EscolaId != id))
+                .Select(id => new UsuarioEscola { UserId = userId, EscolaId = id }));
+
+            await _context.SaveChangesAsync();
         }
 
         [Authorize(Permissions.Usuarios.Delete)]

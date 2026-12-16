@@ -1,0 +1,147 @@
+@model EvolucaoViewModel
+
+@{
+    ViewData["Title"] = "Evolução entre avaliações";
+    var ptBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+    var mostrarGrupo = Model.Medida != MedidaRelatorio.Disciplina;
+}
+
+<div class="uk-card uk-card-default uk-padding-small evolucao">
+    <h2 class="uk-card-header uk-border-rounded uk-text-center uk-margin-bottom">
+        <span>Evolução entre avaliações</span>
+        <button type="button" class="botao-link uk-icon-link nao-imprimir" data-imprimir uk-icon="icon: print" title="Imprimir" aria-label="Imprimir"></button>
+    </h2>
+
+    <form method="get" asp-action="Evolucao" class="uk-form-stacked nao-imprimir">
+        <div class="uk-grid-small" uk-grid>
+            <fieldset class="uk-width-1-1 uk-fieldset">
+                <legend class="uk-form-label">Avaliações</legend>
+                @if (Model.Avaliacoes.Count == 0)
+                {
+                    <p class="uk-text-muted">Nenhuma avaliação tem respostas registradas.</p>
+                }
+                <div class="evolucao-avaliacoes">
+                    @foreach (var avaliacao in Model.Avaliacoes)
+                    {
+                        <label>
+                            <input class="uk-checkbox" type="checkbox" name="AvaliacaoIds" value="@avaliacao.Value" checked="@avaliacao.Selected" />
+                            @avaliacao.Text
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <div class="uk-width-1-4@m">
+                <label class="uk-form-label" for="Medida">Comparar por</label>
+                <select class="uk-select" id="Medida" name="Medida">
+                    <option value="Disciplina" selected="@(Model.Medida == MedidaRelatorio.Disciplina)">Disciplina</option>
+                    <option value="Tema" selected="@(Model.Medida == MedidaRelatorio.Tema)">Tema</option>
+                    <option value="Descritor" selected="@(Model.Medida == MedidaRelatorio.Descritor)">Descritor</option>
+                </select>
+            </div>
+            <div class="uk-width-1-4@m">
+                <label class="uk-form-label" for="EscolaId">Escola</label>
+                <select class="uk-select" id="EscolaId" name="EscolaId" data-auto-enviar data-limpar="#TurmaId,#AlunoId" asp-items="Model.Escolas">
+                    <option value="">@(Model.EscopoRestrito ? "Todas as minhas escolas" : "Todas as escolas")</option>
+                </select>
+            </div>
+            <div class="uk-width-1-4@m">
+                <label class="uk-form-label" for="TurmaId">Turma</label>
+                <select class="uk-select" id="TurmaId" name="TurmaId" data-auto-enviar data-limpar="#AlunoId" asp-items="Model.Turmas" disabled="@(Model.EscolaId is null)">
+                    <option value="">@(Model.EscolaId is null ? "Escolha uma escola" : "Todas as turmas")</option>
+                </select>
+            </div>
+            <div class="uk-width-1-4@m">
+                <label class="uk-form-label" for="AlunoId">Aluno</label>
+                <select class="uk-select" id="AlunoId" name="AlunoId" asp-items="Model.Alunos" disabled="@(Model.TurmaId is null)">
+                    <option value="">@(Model.TurmaId is null ? "Escolha uma turma" : "Todos os alunos")</option>
+                </select>
+            </div>
+            <div class="uk-width-1-1">
+                <button type="submit" class="uk-button uk-button-primary">Mostrar evolução</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="uk-flex uk-flex-between uk-flex-wrap uk-margin-top">
+        <h3 class="uk-margin-remove">Por @Model.NomeMedida.ToLowerInvariant() — @Model.Recorte</h3>
+        <div class="uk-text-meta">Taxa de corte: @ApplicationConstants.TaxaCorte%</div>
+    </div>
+
+    @if (Model.Linhas.Count == 0)
+    {
+        <p class="uk-text-center uk-text-muted">Nenhuma resposta registrada neste recorte.</p>
+    }
+    else
+    {
+        <div class="uk-overflow-auto">
+            <table class="uk-table uk-table-hover uk-table-striped uk-text-center">
+                <caption class="uk-text-left">
+                    Taxa de acerto (respostas corretas ÷ respostas dadas) em cada avaliação. A variação compara a última avaliação com a primeira em que o item teve respostas.
+                </caption>
+                <thead>
+                <tr>
+                    @if (mostrarGrupo)
+                    {
+                        <th scope="col" class="uk-text-left">Disciplina</th>
+                    }
+                    <th scope="col" class="uk-text-left">@Model.NomeMedida</th>
+                    @foreach (var coluna in Model.Colunas)
+                    {
+                        <th scope="col" class="uk-text-center">
+                            @coluna.Codigo
+                            <span class="uk-text-meta evolucao-alunos">@coluna.QtdAlunos @(coluna.QtdAlunos == 1 ? "aluno" : "alunos")</span>
+                        </th>
+                    }
+                    @if (Model.Colunas.Count > 1)
+                    {
+                        <th scope="col" class="uk-text-center">Variação</th>
+                    }
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var linha in Model.Linhas)
+                {
+                    <tr>
+                        @if (mostrarGrupo)
+                        {
+                            <td class="uk-text-left">@linha.Grupo</td>
+                        }
+                        <th scope="row" class="uk-text-left evolucao-item">@linha.Nome</th>
+                        @foreach (var taxa in linha.Taxas)
+                        {
+                            if (taxa is null)
+                            {
+                                <td class="uk-text-muted" title="Sem respostas">-</td>
+                            }
+                            else
+                            {
+                                var aprovado = taxa >= ApplicationConstants.TaxaCorte;
+                                <td class="@(aprovado ? "uk-text-success" : "uk-text-danger")">@taxa.Value.ToString("0.#", ptBr)%</td>
+                            }
+                        }
+                        @if (Model.Colunas.Count > 1)
+                        {
+                            if (linha.Variacao is null)
+                            {
+                                <td class="uk-text-muted" title="Só há resultado em uma avaliação">-</td>
+                            }
+                            else
+                            {
+                                var variacao = linha.Variacao.Value;
+                                var (classe, seta, texto) = variacao > 0 ? ("uk-text-success", "▲", "subiu")
+                                    : variacao < 0 ? ("uk-text-danger", "▼", "caiu")
+                                    : ("uk-text-muted", "=", "sem mudança");
+                                <td class="@classe">
+                                    <span aria-hidden="true">@seta</span>
+                                    <span class="uk-hidden-visually">@texto</span>
+                                    @Math.Abs(variacao).ToString("0.#", ptBr) p.p.
+                                </td>
+                            }
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

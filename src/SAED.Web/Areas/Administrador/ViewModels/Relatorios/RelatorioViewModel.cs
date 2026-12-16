@@ -36,6 +36,9 @@ namespace SAED.Web.Areas.Administrador.ViewModels.Relatorios
         // Mostra "Quantidade de Alunos" no topo (relatórios do município).
         public bool MostrarQtdAlunos { get; set; }
 
+        // Verdadeiro quando o usuário só vê as escolas a que está vinculado.
+        public bool EscopoRestrito { get; set; }
+
         // Itens da medida (disciplinas, temas ou descritores) com a quantidade de questões de cada um.
         public List<ItemMedida> Itens { get; set; } = new();
 

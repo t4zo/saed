@@ -722,6 +722,48 @@ namespace SAED.Persistence.Migrations
                     b.ToTable("Questoes");
                 });
 
+            modelBuilder.Entity("SAED.Core.Entities.RegistroAuditoria", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Acao")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Alteracoes")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Chave")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Entidade")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Usuario")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Data");
+
+                    b.HasIndex("Entidade", "Chave");
+
+                    b.ToTable("Auditoria", (string)null);
+                });
+
             modelBuilder.Entity("SAED.Core.Entities.RespostaAluno", b =>
                 {
                     b.Property<int>("AvaliacaoId")
@@ -752,6 +794,43 @@ namespace SAED.Persistence.Migrations
                     b.HasIndex("AlunoId");
 
                     b.ToTable("RespostaAlunos");
+                });
+
+            modelBuilder.Entity("SAED.Core.Entities.RespostaEmAndamento", b =>
+                {
+                    b.Property<int>("AvaliacaoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AlunoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuestaoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AlternativaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("AvaliacaoId", "AlunoId", "QuestaoId");
+
+                    b.HasIndex("AlternativaId");
+
+                    b.HasIndex("AlunoId");
+
+                    b.HasIndex("QuestaoId");
+
+                    b.ToTable("RespostasEmAndamento", (string)null);
                 });
 
             modelBuilder.Entity("SAED.Core.Entities.Sala", b =>
@@ -955,6 +1034,33 @@ namespace SAED.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Turnos");
+                });
+
+            modelBuilder.Entity("SAED.Core.Entities.UsuarioEscola", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EscolaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "EscolaId");
+
+                    b.HasIndex("EscolaId");
+
+                    b.ToTable("UsuariosEscolas", (string)null);
                 });
 
             modelBuilder.Entity("SAED.Persistence.Identity.ApplicationRole", b =>
@@ -1312,6 +1418,41 @@ namespace SAED.Persistence.Migrations
                     b.Navigation("Avaliacao");
                 });
 
+            modelBuilder.Entity("SAED.Core.Entities.RespostaEmAndamento", b =>
+                {
+                    b.HasOne("SAED.Core.Entities.Alternativa", "Alternativa")
+                        .WithMany()
+                        .HasForeignKey("AlternativaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SAED.Core.Entities.Aluno", "Aluno")
+                        .WithMany()
+                        .HasForeignKey("AlunoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SAED.Core.Entities.Avaliacao", "Avaliacao")
+                        .WithMany()
+                        .HasForeignKey("AvaliacaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SAED.Core.Entities.Questao", "Questao")
+                        .WithMany()
+                        .HasForeignKey("QuestaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Alternativa");
+
+                    b.Navigation("Aluno");
+
+                    b.Navigation("Avaliacao");
+
+                    b.Navigation("Questao");
+                });
+
             modelBuilder.Entity("SAED.Core.Entities.Sala", b =>
                 {
                     b.HasOne("SAED.Core.Entities.Escola", "Escola")
@@ -1378,6 +1519,23 @@ namespace SAED.Persistence.Migrations
                     b.Navigation("Sala");
 
                     b.Navigation("Turno");
+                });
+
+            modelBuilder.Entity("SAED.Core.Entities.UsuarioEscola", b =>
+                {
+                    b.HasOne("SAED.Core.Entities.Escola", "Escola")
+                        .WithMany()
+                        .HasForeignKey("EscolaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SAED.Persistence.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Escola");
                 });
 
             modelBuilder.Entity("SAED.Core.Entities.Alternativa", b =>

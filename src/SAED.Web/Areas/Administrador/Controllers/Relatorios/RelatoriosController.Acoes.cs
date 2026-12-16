@@ -45,7 +45,9 @@ namespace SAED.Web.Areas.Administrador.Controllers
         {
             var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
             var respostas = await CarregarRespostasAsync(avaliacao.Id);
-            return View("Relatorio", MontadorRelatorio.Montar(codigo, titulo, medida, agrupamento, respostas));
+            var relatorio = MontadorRelatorio.Montar(codigo, titulo, medida, agrupamento, respostas);
+            relatorio.EscopoRestrito = await _escopo.EscolasAsync() is not null;
+            return View("Relatorio", relatorio);
         }
     }
 }

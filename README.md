@@ -60,8 +60,27 @@ Tudo pode ser definido por variável de ambiente, usando `__` no lugar de `:`.
 | `ForwardedHeaders__KnownNetworks` | Redes (CIDR, separadas por vírgula) do proxy reverso confiável. Padrão: `10.0.1.0/24` |
 | `Database__MigrateOnStartup` | `false` para não aplicar as migrations ao iniciar. Padrão: `true` |
 
-Papéis: `Superuser`, `Administrador`, `Aplicador` e `Aluno`. As permissões de cada papel são gravadas no seed
-(`src/SAED.Web/Extensions/RolesExtensions.cs`).
+Papéis: `Superuser`, `Administrador`, `Diretor`, `Aplicador` e `Aluno`. As permissões padrão de cada papel ficam em
+`src/SAED.Web/Extensions/RolesExtensions.cs`: a cada início, papéis que faltam são criados e o `Superuser` recebe as
+permissões novas; as permissões de papéis que já existem não são alteradas.
+
+## Funcionalidades
+
+- **Aplicação da prova:** cada resposta é gravada no banco assim que o aplicador confirma a questão
+  (`RespostasEmAndamento`). Se a sessão cair, o aluno aparece como "prova em andamento" e a prova continua de onde
+  parou. Ao concluir, as respostas passam para `RespostaAlunos` (a tabela dos relatórios) numa única transação.
+- **Importação de alunos** (Alunos › Importar planilha): CSV com as colunas `escola`, `etapa`, `turma`, `sala`
+  (opcional), `nome`, `nascimento` e `cpf`, em UTF-8 ou no Windows-1252 do Excel, separado por `;` ou `,`. A tela
+  mostra a prévia com o erro de cada linha e só grava na confirmação, tudo ou nada. Cada aluno ganha uma conta de
+  acesso como no cadastro manual (usuário e senha iguais ao CPF). Até 1000 linhas por arquivo.
+- **Auditoria** (Segurança › Auditoria, permissão `Permissions.Auditoria.View`, só do `Superuser` por padrão):
+  quem criou, alterou ou removeu cada registro, com os valores antes e depois. Registra só alterações feitas por
+  usuários logados; CPFs aparecem mascarados e senhas e tokens não são gravados.
+- **Evolução entre avaliações** (Relatórios): taxa de acerto por disciplina, tema ou descritor em cada avaliação e
+  a variação entre a primeira e a última, no município, numa escola, turma ou aluno.
+- **Perfil de diretor:** um usuário vinculado a escolas (campo Escolas na tela de usuários) só vê dados delas no
+  painel, nos relatórios, na evolução e na lista de alunos. Sem vínculo, vê o município inteiro. O papel `Diretor`
+  já vem com as permissões de consulta (painel, relatórios, avaliações e alunos).
 
 ## Testes
 

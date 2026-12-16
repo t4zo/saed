@@ -59,6 +59,10 @@
         </div>
 
         <hr class="uk-list-divider uk-divider-icon" />
+        @{
+            var respondidas = Model.RespostasViewModel?.Respostas?.Count ?? 0;
+        }
+        <p class="uk-text-center" role="status">@respondidas de @Model.Questoes.Count questões respondidas. As respostas ficam salvas a cada questão.</p>
         <form method="post">
             @if (Model.RespostasViewModel?.Respostas is not null)
             {
@@ -66,11 +70,11 @@
                     @foreach (var disciplina in disciplinas)
                     {
                         <h2 class="uk-h4 uk-text-center">@disciplina.Nome</h2>
-                        <dl class="uk-description-list">
+                        <ul class="uk-list">
                             @{ questoesDisciplina = Model.Questoes.Where(x => x.Descritor.Tema.DisciplinaId == disciplina.Id); }
                             @foreach (var questaoDisciplina in questoesDisciplina)
                             {
-                                <dt class="uk-grid-small" uk-grid>
+                                <li class="uk-grid-small" uk-grid>
                                     <div class="uk-width-expand" uk-leader>@questaoDisciplina.Item</div>
                                     @{ respostasViewModel = Model.RespostasViewModel?.Respostas; }
                                     @{ respostaViewModel = respostasViewModel.FirstOrDefault(x => x.QuestaoId == questaoDisciplina.Id); }
@@ -86,9 +90,9 @@
                                         var indice = questaoDisciplina.Alternativas?.ToList().FindIndex(x => x.Id == respostaViewModel.AlternativaEscolhida.Id) ?? -1;
                                         <div>@(indice >= 0 ? ((char)('A' + indice)).ToString() : "Respondida")</div>
                                     }
-                                </dt>
+                                </li>
                             }
-                        </dl>
+                        </ul>
                     }
                 </div>
             }
@@ -96,8 +100,8 @@
             <input asp-for="EscolaId" type="hidden" />
             <div class="uk-flex uk-flex-around uk-margin-large-top">
                 <a class="uk-button uk-button-default" href="/avaliacoes">Voltar</a>
-                <button type="submit" class="uk-button uk-button-primary"
-                        data-confirmar="@(stateHasError ? "Existe questão sem resposta. Deseja continuar?" : null)">Confirmar</button>
+                <button type="submit" class="uk-button uk-button-primary" @(respondidas == 0 ? "disabled" : "")
+                        data-confirmar="@(stateHasError ? "Ainda há questões sem resposta. Concluir a prova mesmo assim? Depois de concluída, ela não pode ser alterada." : "Concluir a prova? Depois de concluída, ela não pode ser alterada.")">Concluir prova</button>
             </div>
         </form>
     </div>

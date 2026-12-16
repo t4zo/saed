@@ -1,0 +1,154 @@
+@model AuditoriaViewModel
+@using SAED.Web.Extensions
+
+@{
+    ViewData["Title"] = "Auditoria";
+    var acoes = new[] { RegistroAuditoria.Criacao, RegistroAuditoria.Alteracao, RegistroAuditoria.Remocao };
+
+    // Mesmos filtros, outra página.
+    object Rota(int pagina) => new { De = Model.De?.ToString("yyyy-MM-dd"), Ate = Model.Ate?.ToString("yyyy-MM-dd"), Model.Usuario, Model.Entidade, Model.Acao, Model.Chave, Pagina = pagina };
+}
+
+<form class="uk-card uk-card-default uk-card-body uk-margin-bottom filtros" method="get">
+    <div class="uk-grid-small uk-child-width-1-3@m uk-child-width-1-2@s" uk-grid>
+        <div>
+            <label class="uk-form-label" for="De">De</label>
+            <input class="uk-input" type="date" id="De" name="De" value="@Model.De?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label class="uk-form-label" for="Ate">Até</label>
+            <input class="uk-input" type="date" id="Ate" name="Ate" value="@Model.Ate?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label class="uk-form-label" for="Usuario">Usuário</label>
+            <input class="uk-input" type="search" id="Usuario" name="Usuario" value="@Model.Usuario" placeholder="Parte do e-mail ou login" />
+        </div>
+        <div>
+            <label class="uk-form-label" for="Entidade">Cadastro</label>
+            <select class="uk-select" id="Entidade" name="Entidade">
+                <option value="">Todos</option>
+                @foreach (var entidade in Model.Entidades)
+                {
+                    <option value="@entidade" selected="@(entidade == Model.Entidade)">@AuditoriaViewModel.NomeDaEntidade(entidade)</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="uk-form-label" for="Acao">Ação</label>
+            <select class="uk-select" id="Acao" name="Acao">
+                <option value="">Todas</option>
+                @foreach (var acao in acoes)
+                {
+                    <option value="@acao" selected="@(acao == Model.Acao)">@acao</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="uk-form-label" for="Chave">Código do registro</label>
+            <input class="uk-input" type="search" id="Chave" name="Chave" value="@Model.Chave" inputmode="numeric" />
+        </div>
+    </div>
+    <div class="linha-acoes uk-margin-top">
+        <button type="submit" class="uk-button uk-button-primary">Filtrar</button>
+        <a class="uk-button uk-button-default" asp-action="Index">Limpar</a>
+    </div>
+</form>
+
+<div class="uk-card uk-card-default uk-card-body">
+    <h1 class="uk-card-title">Auditoria</h1>
+    <p class="uk-text-meta">Criações, alterações e remoções feitas nas telas, da mais recente para a mais antiga. CPFs aparecem mascarados e senhas não são registradas.</p>
+
+    @if (Model.Registros.Count == 0)
+    {
+        <p role="status">Nenhum registro encontrado com esses filtros.</p>
+    }
+    else
+    {
+        <div class="uk-overflow-auto">
+            <table class="uk-table uk-table-small uk-table-divider uk-table-top auditoria">
+                <caption class="visualmente-oculto">Registros de auditoria</caption>
+                <thead>
+                <tr>
+                    <th>Quando</th>
+                    <th>Usuário</th>
+                    <th>Ação</th>
+                    <th>Cadastro</th>
+                    <th>O que mudou</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var registro in Model.Registros)
+                {
+                    var campos = string.IsNullOrEmpty(registro.Alteracoes)
+                        ? new List<AuditoriaViewModel.Campo>()
+                        : System.Text.Json.JsonSerializer.Deserialize<List<AuditoriaViewModel.Campo>>(registro.Alteracoes);
+                    <tr>
+                        <td class="uk-text-nowrap">@registro.Data.ParaHorarioLocal().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                        <td>@registro.Usuario</td>
+                        <td>@registro.Acao</td>
+                        <td>
+                            @AuditoriaViewModel.NomeDaEntidade(registro.Entidade)
+                            <a class="uk-text-small" asp-action="Index" asp-route-Entidade="@registro.Entidade" asp-route-Chave="@registro.Chave"
+                               title="Histórico deste registro">#@registro.Chave</a>
+                        </td>
+                        <td>
+                            @if (campos.Count > 0)
+                            {
+                                <details>
+                                    <summary>@campos.Count @(campos.Count == 1 ? "campo" : "campos")</summary>
+                                    <dl class="uk-description-list alteracoes">
+                                        @foreach (var campo in campos)
+                                        {
+                                            <dt>@campo.Nome</dt>
+                                            <dd>
+                                                @if (registro.Acao == RegistroAuditoria.Alteracao)
+                                                {
+                                                    <span class="antes">@(campo.Antes ?? "(vazio)")</span>
+                                                    <span aria-hidden="true">→</span><span class="visualmente-oculto">passou a</span>
+                                                    <span>@(campo.Depois ?? "(vazio)")</span>
+                                                }
+                                                else
+                                                {
+                                                    @(campo.Depois ?? campo.Antes ?? "(vazio)")
+                                                }
+                                            </dd>
+                                        }
+                                    </dl>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="linha-acoes uk-flex-between uk-margin-top" aria-label="Páginas da auditoria">
+            @if (Model.Pagina > 1)
+            {
+                <a class="uk-button uk-button-default" asp-action="Index" asp-all-route-data="@ToRouteData(Rota(Model.Pagina - 1))">Mais recentes</a>
+            }
+            else
+            {
+                <span></span>
+            }
+            <span class="uk-text-meta">Página @Model.Pagina</span>
+            @if (Model.TemProxima)
+            {
+                <a class="uk-button uk-button-default" asp-action="Index" asp-all-route-data="@ToRouteData(Rota(Model.Pagina + 1))">Mais antigos</a>
+            }
+            else
+            {
+                <span></span>
+            }
+        </nav>
+    }
+</div>
+
+@functions {
+    private static Dictionary<string, string> ToRouteData(object valores) =>
+        valores.GetType().GetProperties()
+            .Select(p => (p.Name, Valor: p.GetValue(valores)?.ToString()))
+            .Where(p => !string.IsNullOrEmpty(p.Valor))
+            .ToDictionary(p => p.Name, p => p.Valor);
+}

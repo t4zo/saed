@@ -25,6 +25,8 @@ namespace SAED.IntegrationTests
         public const string AdminEmail = "admin.teste@saed.local";
         public const string AplicadorEmail = "aplicador.teste@saed.local";
         public const string AlunoCpf = "52998224725";
+        public const string SuperuserEmail = "super.teste@saed.local";
+        public const string DiretorEmail = "diretor.teste@saed.local";
         public const string Senha = "SenhaDeTeste123";
         public const int AvaliacaoId = 1;
         public const int AvaliacaoRespondidaId = 2;
@@ -61,6 +63,14 @@ namespace SAED.IntegrationTests
                     ["AppOptions:Users:2:Email"] = AlunoCpf,
                     ["AppOptions:Users:2:Password"] = Senha,
                     ["AppOptions:Users:2:Roles:0"] = "Aluno",
+                    ["AppOptions:Users:3:UserName"] = SuperuserEmail,
+                    ["AppOptions:Users:3:Email"] = SuperuserEmail,
+                    ["AppOptions:Users:3:Password"] = Senha,
+                    ["AppOptions:Users:3:Roles:0"] = "Superuser",
+                    ["AppOptions:Users:4:UserName"] = DiretorEmail,
+                    ["AppOptions:Users:4:Email"] = DiretorEmail,
+                    ["AppOptions:Users:4:Password"] = Senha,
+                    ["AppOptions:Users:4:Roles:0"] = "Diretor",
                 });
             });
         }

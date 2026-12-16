@@ -31,6 +31,25 @@ namespace SAED.Web.Services
             return result;
         }
 
+        // Contas de aluno para a importação em lote, no mesmo formato de CreateUserAsync (usuário,
+        // e-mail e senha = CPF só com dígitos), mas sem uma ida ao banco por aluno: o hash da senha
+        // (PBKDF2, a parte cara) é calculado em paralelo e quem chama grava tudo de uma vez.
+        // A unicidade do CPF é conferida antes, na validação da planilha.
+        public IReadOnlyList<ApplicationUser> NovasContasDeAluno(IReadOnlyList<string> cpfs)
+        {
+            var contas = cpfs.Select(cpf => new ApplicationUser
+            {
+                UserName = cpf,
+                NormalizedUserName = _userManager.NormalizeName(cpf),
+                Email = cpf,
+                NormalizedEmail = _userManager.NormalizeEmail(cpf),
+                SecurityStamp = System.Guid.NewGuid().ToString("N").ToUpperInvariant(),
+            }).ToArray();
+
+            System.Threading.Tasks.Parallel.ForEach(contas, conta => conta.PasswordHash = _userManager.PasswordHasher.HashPassword(conta, conta.UserName));
+            return contas;
+        }
+
         public async Task<IdentityResult> UpdateUserAsync(Aluno novoAluno, Aluno alunoOriginal)
         {
             var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Email == alunoOriginal.Cpf.Normalize());

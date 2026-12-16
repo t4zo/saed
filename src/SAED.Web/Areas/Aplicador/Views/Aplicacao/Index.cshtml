@@ -7,11 +7,10 @@
     var questoes = Context.Session.Get<List<Questao>>(SessionConstants.Questoes);
     var disciplina = Model.Questao.Descritor.Tema.Disciplina;
 
-    var primeiraQuestao = questoes.First(x => x.Descritor.Tema.DisciplinaId == disciplina.Id);
-    var ultimaQuestao = questoes.Last(x => x.Descritor.Tema.DisciplinaId == disciplina.Id);
-
-    var isPrimeiraQuestao = primeiraQuestao.Id == Model.Questao.Id;
-    var isUltimaQuestao = ultimaQuestao.Id == Model.Questao.Id;
+    var questoesDisciplina = questoes.Where(x => x.Descritor.Tema.DisciplinaId == disciplina.Id).ToList();
+    var posicao = questoesDisciplina.FindIndex(x => x.Id == Model.Questao.Id);
+    var anterior = posicao > 0 ? questoesDisciplina[posicao - 1] : null;
+    var isUltimaQuestao = posicao == questoesDisciplina.Count - 1;
 
     ViewData["Title"] = $"Item {Model.Questao.Item}";
 }
@@ -22,6 +21,7 @@
 <main class="uk-height-viewport uk-flex uk-flex-1 uk-flex-center uk-flex-middle">
     <div class="uk-card uk-card-default uk-card-body cartao-medio">
         <h1 class="uk-card-title uk-text-center">@disciplina.Nome · Item @Model.Questao.Item</h1>
+        <p class="uk-text-center uk-text-meta uk-margin-remove-top">Questão @(posicao + 1) de @questoesDisciplina.Count</p>
         <hr class="uk-list-divider uk-divider-icon" />
 
         <div id="enunciado" class="enunciado-prova" data-editor="leitura" data-editor-campo="#Questao_Enunciado"></div>
@@ -50,13 +50,17 @@
             </fieldset>
 
             <div class="uk-flex uk-flex-around uk-margin-large-top">
-                @if (isPrimeiraQuestao)
+                @if (anterior is null)
                 {
-                    <a class="uk-button uk-button-default" asp-controller="Dashboard" asp-action="Index">Voltar</a>
+                    <a class="uk-button uk-button-default" asp-controller="Dashboard" asp-action="Index">Voltar ao painel</a>
                 }
-                <button type="submit" class="uk-button @(isUltimaQuestao ? "uk-button-danger" : "uk-button-primary")"
+                else
+                {
+                    <a class="uk-button uk-button-default" asp-action="Proximo" asp-route-questaoId="@anterior.Id">Anterior</a>
+                }
+                <button type="submit" class="uk-button uk-button-primary"
                         data-habilitar-com="input[name=AlternativaEscolhidaId]" disabled>
-                    @(isUltimaQuestao ? "Finalizar" : "Confirmar")
+                    @(isUltimaQuestao ? "Confirmar e voltar ao painel" : "Confirmar e avançar")
                 </button>
             </div>
 

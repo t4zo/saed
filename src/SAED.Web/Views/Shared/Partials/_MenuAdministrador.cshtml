@@ -1,6 +1,10 @@
 @using static SAED.Core.Constants.AuthorizationConstants
 
 @* Menu do painel, usado na barra lateral e no menu do celular/tablet. *@
+@{
+    var seguranca = User.HasClaim(x => x.Value == Permissions.Grupos.View) || User.HasClaim(x => x.Value == Permissions.Usuarios.View)
+                    || User.HasClaim(x => x.Value == Permissions.Auditoria.View);
+}
 @functions {
     private bool Atual(string controller) =>
         string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), controller, StringComparison.OrdinalIgnoreCase);
@@ -9,7 +13,7 @@
     <a aria-current="@(Atual("Dashboard") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Dashboard" asp-action="Index">Início</a>
 </li>
 
-@if (User.HasClaim(x => x.Value == Permissions.Grupos.View) || User.HasClaim(x => x.Value == Permissions.Usuarios.View))
+@if (seguranca)
 {
     <li class="uk-nav-header">Segurança</li>
 }
@@ -28,7 +32,14 @@
     </li>
 }
 
-@if (User.HasClaim(x => x.Value == Permissions.Grupos.View) || User.HasClaim(x => x.Value == Permissions.Usuarios.View))
+@if (User.HasClaim(x => x.Value == Permissions.Auditoria.View))
+{
+    <li class="@(Atual("Auditoria") ? "uk-active" : null)">
+        <a aria-current="@(Atual("Auditoria") ? "page" : null)" asp-area="@Areas.Administrador" asp-controller="Auditoria" asp-action="Index"><span class="uk-margin-small-right" uk-icon="history" aria-hidden="true"></span> Auditoria</a>
+    </li>
+}
+
+@if (seguranca)
 {
     <li class="uk-nav-divider"></li>
 }

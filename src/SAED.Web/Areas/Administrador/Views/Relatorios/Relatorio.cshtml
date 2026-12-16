@@ -10,6 +10,10 @@
         <span>@Model.Titulo</span>
         <button type="button" class="botao-link uk-icon-link nao-imprimir" data-imprimir uk-icon="icon: print" title="Imprimir" aria-label="Imprimir"></button>
     </h2>
+    @if (Model.EscopoRestrito)
+    {
+        <p class="uk-text-center uk-text-meta">Somente as escolas vinculadas ao seu usuário.</p>
+    }
     <section class="uk-flex uk-flex-center">
         <dl class="uk-column-1-@(Math.Min(Model.Itens.Count + 1, 6)) uk-column-divider uk-description-list uk-text-center">
             <dt>Total de Questões</dt>

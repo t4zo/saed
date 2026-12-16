@@ -50,6 +50,17 @@ namespace SAED.Web.Areas.Api.Controllers
 
             var alunos = todosAlunos.Except(alunosRespondidos).ToList();
 
+            // Quem começou e não concluiu continua na lista, marcado, para retomar a prova.
+            var emAndamento = await _context.RespostasEmAndamento
+                .Where(x => x.AvaliacaoId == avaliacao.Id && x.Aluno.TurmaId == turmaId)
+                .Select(x => x.AlunoId)
+                .Distinct()
+                .ToListAsync();
+            foreach (var aluno in alunos.Where(x => emAndamento.Contains(x.Id)))
+            {
+                aluno.Nome += " (prova em andamento)";
+            }
+
             return Ok(JsonSerializer.Serialize(alunos));
         }
     }

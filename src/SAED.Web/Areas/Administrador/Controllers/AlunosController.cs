@@ -21,19 +21,22 @@ namespace SAED.Web.Areas.Administrador.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly UserService _userService;
+        private readonly EscopoEscolas _escopo;
 
-        public AlunosController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, UserService userService)
+        public AlunosController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, UserService userService, EscopoEscolas escopo)
         {
             _context = context;
             _userManager = userManager;
             _userService = userService;
+            _escopo = escopo;
         }
 
         [Authorize(AuthorizationConstants.Permissions.Alunos.View)]
         public async Task<IActionResult> Index(int? escolaId, int? etapaId)
         {
             // Os filtros vão para o SQL: antes todos os alunos eram carregados e filtrados em memória.
-            var query = _context.Alunos.AsNoTracking();
+            // Usuário vinculado a escolas só vê os alunos delas.
+            var query = await _escopo.FiltrarAsync(_context.Alunos.AsNoTracking());
 
             if (escolaId.HasValue)
             {
@@ -53,7 +56,8 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 .ThenInclude(x => x.Escola)
                 .ToListAsync();
 
-            ViewBag.Escolas = new SelectList(_context.Escolas.OrderBy(x => x.Nome), "Id", "Nome", escolaId);
+            var escolas = await _escopo.FiltrarAsync(_context.Escolas.AsNoTracking());
+            ViewBag.Escolas = new SelectList(await escolas.OrderBy(x => x.Nome).ToListAsync(), "Id", "Nome", escolaId);
             ViewBag.Etapas = new SelectList(_context.Etapas.OrderBy(x => x.Nome), "Id", "Nome", etapaId);
 
             return View(alunos);

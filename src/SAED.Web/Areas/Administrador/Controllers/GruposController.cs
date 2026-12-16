@@ -66,7 +66,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 foreach (var permissaoEscolhida in viewModel.PermissoesEscolhidas)
                 {
-                    await _roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permissions, permissaoEscolhida));
+                    await _roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, permissaoEscolhida));
                 }
             }
 
@@ -120,7 +120,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 foreach (var permissaoEscolhida in viewModel.PermissoesEscolhidas)
                 {
-                    await _roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permissions, permissaoEscolhida));
+                    await _roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, permissaoEscolhida));
                 }
             }
 

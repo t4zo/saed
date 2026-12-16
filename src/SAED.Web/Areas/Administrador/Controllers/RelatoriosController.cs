@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
+using SAED.Web.Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,10 +16,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
     public partial class RelatoriosController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly EscopoEscolas _escopo;
 
-        public RelatoriosController(ApplicationDbContext context)
+        public RelatoriosController(ApplicationDbContext context, EscopoEscolas escopo)
         {
             _context = context;
+            _escopo = escopo;
         }
 
         public IActionResult Index()
@@ -33,7 +36,8 @@ namespace SAED.Web.Areas.Administrador.Controllers
         // e compartilhados entre todas as respostas.
         private async Task<List<RespostaAluno>> CarregarRespostasAsync(int avaliacaoId)
         {
-            var respostasDaAvaliacao = _context.RespostaAlunos.Where(x => x.AvaliacaoId == avaliacaoId);
+            // Usuário vinculado a escolas só vê as respostas dos alunos delas.
+            var respostasDaAvaliacao = await _escopo.FiltrarAsync(_context.RespostaAlunos.Where(x => x.AvaliacaoId == avaliacaoId));
 
             var alternativas = await _context.Alternativas
                 .AsNoTrackingWithIdentityResolution()

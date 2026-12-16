@@ -339,3 +339,75 @@ a,
         scroll-behavior: auto !important;
     }
 }
+
+/* Aviso de uma única vez (partial _Mensagem). Na aplicação fica sobre o cartão centralizado. */
+.pagina-aplicador .mensagem {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    max-width: min(640px, calc(100% - 32px));
+}
+
+/* Importação de alunos */
+.linha-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.linha-com-erro {
+    background: #fdf0f2;
+}
+
+/* Auditoria */
+.auditoria details summary {
+    cursor: pointer;
+    color: #1565c0;
+}
+
+.auditoria .alteracoes {
+    margin: 8px 0 0;
+}
+
+.auditoria .alteracoes dt {
+    font-size: 0.8rem;
+}
+
+.auditoria .alteracoes dd {
+    margin: 0 0 6px;
+    word-break: break-word;
+}
+
+.auditoria .antes {
+    color: #5c5c5c;
+    text-decoration: line-through;
+}
+
+/* Evolução entre avaliações */
+.evolucao-avaliacoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+
+.evolucao-alunos {
+    display: block;
+    font-weight: normal;
+    text-transform: none;
+}
+
+.evolucao .evolucao-item {
+    font-weight: normal;
+}
+
+.evolucao caption {
+    color: #5c5c5c;
+}
+
+/* O azul do UIkit sobre o fundo do alerta fica em 2,95:1; este passa de 4,5:1. */
+.uk-alert-primary {
+    color: #0b4f8a;
+}

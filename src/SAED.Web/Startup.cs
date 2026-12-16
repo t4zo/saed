@@ -42,6 +42,8 @@ namespace SAED.Web
             services.AddHttpContextAccessor();
 
             services.AddScoped<UserService>();
+            services.AddScoped<ImportadorAlunos>();
+            services.AddScoped<EscopoEscolas>();
 
             //services.Configure<AppOptions>(Configuration.GetSection(nameof(AppOptions)));
             services.AddOptions<AppOptions>().Bind(_configuration.GetSection(nameof(AppOptions)));

@@ -57,7 +57,7 @@ namespace SAED.Web.Controllers
 
             HttpContext.Session.Set(SessionConstants.Avaliacao, avaliacao);
 
-            if (User.IsInRole(Roles.Superuser) || User.IsInRole(Roles.Administrador))
+            if (User.IsInRole(Roles.Superuser) || User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Diretor))
             {
                 return Redirect($"{AuthorizationConstants.Areas.Administrador}/Dashboard".ToLower());
             }
