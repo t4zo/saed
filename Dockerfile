@@ -1,5 +1,5 @@
 # Front-end: bibliotecas do npm empacotadas com esbuild em wwwroot/dist
-FROM node:22-alpine AS assets
+FROM node:25-alpine AS assets
 WORKDIR /assets
 COPY src/SAED.Web/package.json src/SAED.Web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
