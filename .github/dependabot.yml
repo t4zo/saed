@@ -38,6 +38,22 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    groups:
+      # SDK e runtime do .NET sobem juntos: uma imagem sem a outra não funciona.
+      dotnet-imagens:
+        patterns: ["dotnet/*"]
+    ignore:
+      # Só versões LTS. No .NET as maiores ímpares são STS (suporte curto).
+      # Ao subir para a próxima LTS, atualize também o TargetFramework, o global.json
+      # e a imagem do job de testes em .github/workflows/ci-cd.yml.
+      - dependency-name: "dotnet/sdk"
+        versions: [">= 11, < 12", ">= 13, < 14"]
+      - dependency-name: "dotnet/aspnet"
+        versions: [">= 11, < 12", ">= 13, < 14"]
+      # No Node as maiores ímpares nunca viram LTS. As pares só viram LTS em outubro:
+      # um PR para uma maior par antes disso deve esperar. Mude junto o node-version do CI.
+      - dependency-name: "node"
+        versions: [">= 27, < 28", ">= 29, < 30"]
 
   - package-ecosystem: github-actions
     directory: "/"
