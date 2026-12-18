@@ -4,7 +4,8 @@ name: CI/CD
 #   1. build-test: restore/build/test da solução (.NET 10) em todo push e PR.
 #      security:   pacotes NuGet com vulnerabilidade conhecida e segredos no código
 #                  (gitleaks). Qualquer achado bloqueia a imagem e o deploy.
-#   2. image:      build da imagem Docker (linux/amd64). Só publica no GHCR
+#   2. image:      build da imagem Docker (linux/amd64) e Trivy nela (HIGH/CRITICAL com
+#                  correção bloqueiam). Só publica no GHCR
 #                  (ghcr.io/t4zo/saed: latest, main, sha-<commit>) em push/dispatch na main.
 #   3. deploy:     dispara a Webhook URL do Dokploy (DOKPLOY_WEBHOOK_URL) e espera
 #                  produção servir o commit publicado (wwwroot/version.txt).
@@ -28,6 +29,8 @@ permissions:
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository }}
   APP_URL: https://saed.taciosc.com
+  # Mesma versão e digest em imagem-semanal.yml
+  TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
   PUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
 
 jobs:
@@ -156,6 +159,29 @@ jobs:
             type=ref,event=branch
             type=ref,event=pr
             type=sha,format=short
+
+      # Primeiro só carrega a imagem no runner para o Trivy olhar; nada é publicado
+      # se ele achar algo. O build de baixo reaproveita o cache e só faz o push.
+      - name: Build para a verificação
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: saed:ci
+          provenance: false
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+
+      # Falha com vulnerabilidade HIGH ou CRITICAL que já tem correção (pacotes do
+      # sistema, do .NET e do npm que vão na imagem). Para aceitar um risco, ponha o ID
+      # num .trivyignore na raiz, com um comentário dizendo por quê.
+      - name: Vulnerabilidades na imagem (Trivy)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro" -w /repo \
+            "$TRIVY" image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+            --exit-code 1 --no-progress saed:ci
 
       - name: Build${{ env.PUBLISH == 'true' && ' e push' || '' }}
         uses: docker/build-push-action@v7
