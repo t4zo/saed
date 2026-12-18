@@ -1,0 +1,108 @@
+@model ImportacaoAlunosViewModel
+@using SAED.Web.Services
+
+@{
+    ViewData["Title"] = "Importar alunos";
+    var resultado = Model.Resultado;
+    var validas = resultado?.Validas.Count() ?? 0;
+    var comErro = (resultado?.Linhas.Count ?? 0) - validas;
+}
+
+<div class="uk-card uk-card-default uk-card-body">
+    <div class="uk-flex uk-flex-between uk-flex-middle uk-margin-bottom">
+        <h1 class="uk-card-title uk-margin-remove">Importar alunos</h1>
+        <a class="uk-icon-link" uk-icon="arrow-left" asp-controller="Alunos" asp-action="Index" title="Voltar para alunos" aria-label="Voltar para alunos"></a>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="uk-alert-danger" uk-alert></div>
+
+    @if (resultado is null)
+    {
+        <p>
+            Envie uma planilha CSV com uma linha por aluno e as colunas
+            <strong>escola</strong>, <strong>etapa</strong>, <strong>turma</strong>, <strong>sala</strong> (opcional),
+            <strong>nome</strong>, <strong>nascimento</strong> (dd/mm/aaaa) e <strong>cpf</strong>.
+            No Excel, use "Salvar como" e escolha "CSV". Até @ImportadorAlunos.MaximoLinhas alunos e 1 MB por arquivo.
+        </p>
+        <ul class="uk-list uk-list-bullet uk-text-small">
+            <li>Escola, etapa e turma precisam estar cadastradas, com os nomes como aparecem no sistema (maiúsculas e acentos não importam).</li>
+            <li>A sala só é necessária quando a escola tem duas turmas com o mesmo nome na mesma etapa.</li>
+            <li>Antes de gravar, você confere uma prévia com o resultado de cada linha.</li>
+        </ul>
+        <p><a class="uk-button uk-button-default" asp-action="Modelo"><span uk-icon="download" aria-hidden="true"></span> Baixar modelo</a></p>
+
+        <form method="post" enctype="multipart/form-data" class="uk-margin-top">
+            <label class="uk-form-label" for="arquivo">Arquivo CSV</label>
+            <div class="linha-acoes">
+                <input type="file" id="arquivo" name="arquivo" accept=".csv,text/csv" required class="uk-input uk-width-large@s" />
+                <button type="submit" class="uk-button uk-button-primary">Ver prévia</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        @foreach (var erro in resultado.Erros)
+        {
+            <div class="uk-alert-danger" uk-alert><p>@erro</p></div>
+        }
+
+        @if (resultado.Linhas.Count > 0)
+        {
+            <p role="status">
+                @resultado.Linhas.Count linhas lidas: <strong>@validas prontas para importar</strong>@(comErro > 0 ? $" e {comErro} com erro" : "").
+            </p>
+
+            <div class="uk-overflow-auto">
+                <table class="uk-table uk-table-small uk-table-divider uk-table-middle">
+                    <caption class="visualmente-oculto">Prévia da importação</caption>
+                    <thead>
+                    <tr>
+                        <th>Linha</th>
+                        <th>Nome</th>
+                        <th>Nascimento</th>
+                        <th>CPF</th>
+                        <th>Turma</th>
+                        <th>Situação</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var linha in resultado.Linhas)
+                    {
+                        <tr class="@(linha.Valida ? "" : "linha-com-erro")">
+                            <td>@linha.Numero</td>
+                            <td>@linha.Nome</td>
+                            <td>@linha.Nascimento</td>
+                            <td>@linha.Cpf</td>
+                            <td>@(linha.TurmaDescricao ?? $"{linha.Escola} · {linha.Etapa} · {linha.Turma}")</td>
+                            <td>
+                                @if (linha.Valida)
+                                {
+                                    <span class="uk-text-success">Pronta</span>
+                                }
+                                else
+                                {
+                                    <span class="uk-text-danger">@string.Join(" ", linha.Erros)</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="linha-acoes uk-flex-between uk-margin-top">
+            <a class="uk-button uk-button-default" asp-action="Index">Enviar outro arquivo</a>
+            @if (resultado.PodeImportar)
+            {
+                <form method="post" asp-action="Confirmar">
+                    <input type="hidden" name="dados" value="@Model.Dados" />
+                    <button type="submit" class="uk-button uk-button-primary"
+                            data-confirmar="@(comErro > 0 ? $"Importar {validas} alunos? As {comErro} linhas com erro ficam de fora." : $"Importar {validas} alunos?")">
+                        Importar @validas alunos
+                    </button>
+                </form>
+            }
+        </div>
+    }
+</div>

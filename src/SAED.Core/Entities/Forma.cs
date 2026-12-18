@@ -5,8 +5,8 @@ namespace SAED.Core.Entities
 {
     public class Forma : IEntity
     {
-        public string Nome { get; set; }
-        public ICollection<Turma> Turmas { get; set; }
+        public string Nome { get; set; } = null!;
+        public ICollection<Turma> Turmas { get; set; } = new List<Turma>();
         public int Id { get; set; }
     }
 }

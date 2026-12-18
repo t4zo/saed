@@ -6,6 +6,6 @@ namespace SAED.Web.Areas.Aplicador.ViewModels
     {
         public int AvaliacaoId { get; set; }
         public int AlunoId { get; set; }
-        public IList<RespostaViewModel> Respostas { get; set; }
+        public IList<RespostaViewModel> Respostas { get; set; } = new List<RespostaViewModel>();
     }
 }

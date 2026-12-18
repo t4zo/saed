@@ -5,19 +5,16 @@ namespace SAED.Web.Extensions
 {
     public static class SecurityHeadersExtensions
     {
-        // Política compatível com o front-end atual:
-        // - 'unsafe-inline' em script-src: as views usam muitos <script> inline, handlers onclick/onchange
-        //   e links "javascript:"; o fallback do _ValidationScriptsPartial também é inline.
-        // - 'unsafe-eval': o Vue 3 (build global do unpkg) compila templates escritos no DOM em tempo de execução.
-        // - 'unsafe-inline' em style-src: atributos style="" e blocos <style> nas views, e estilos injetados
-        //   por UIkit/Pace/Quill.
-        // Para remover 'unsafe-inline'/'unsafe-eval' é preciso mover os scripts inline para arquivos .js,
-        // trocar os handlers por addEventListener e pré-compilar os templates Vue (ver descrição do PR).
+        // Todo o JavaScript vem de arquivos do próprio app (wwwroot/dist, gerado por "npm run build"):
+        // nenhuma view tem <script> inline, atributos on* ou links "javascript:", e nada vem de CDN.
+        // - 'unsafe-inline' em style-src continua porque UIkit, Quill e simple-datatables gravam
+        //   atributos style="" no HTML que geram (alinhamento de texto, larguras de coluna). Estilo
+        //   inline não executa código; o risco é bem menor que o de script inline.
         private const string ContentSecurityPolicy =
             "default-src 'self'; " +
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://ajax.aspnetcdn.com; " +
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-            "font-src 'self' data: https://fonts.gstatic.com; " +
+            "script-src 'self'; " +
+            "style-src 'self' 'unsafe-inline'; " +
+            "font-src 'self'; " +
             "img-src 'self' data: blob:; " +
             "connect-src 'self'; " +
             "object-src 'none'; " +

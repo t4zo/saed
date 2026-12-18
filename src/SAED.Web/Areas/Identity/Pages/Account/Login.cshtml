@@ -9,85 +9,26 @@
 <html lang="pt-br">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
     <meta name="description" content="SAED - Simulado de Avaliação Educacional">
     <meta name="author" content="Tácio de Souza Campos">
-    <title>SAED</title>
+    <title>Entrar | SAED</title>
 
-    <link rel="icon" type="image/png" href="~/favicon.png" />
-
-    <!-- UIkit -->
-    <link href="~/libs/uikit/dist/css/uikit.min.css" rel="stylesheet" />
-    <script defer src="~/libs/uikit/dist/js/uikit.min.js"></script>
-    <script defer src="~/libs/uikit/dist/js/uikit-icons.js"></script>
-    
-    <!-- Custom Styles -->
-    <link rel="stylesheet" href="/styles/Global.css" />
-
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@400;700&family=Noto+Sans:wght@400;700&family=Poppins:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: 'Montserrat', 'Roboto', 'Poppins', 'Noto Sans', 'Lato', sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-
-        .grid {
-            display: grid;
-            grid-template: 1fr auto/60% 40%;
-            grid-template-areas: "aside content" "aside footer";
-        }
-
-        .aside {
-            grid-area: aside;
-            height: 100vh;
-        }
-
-        .aside img {
-            height: 100vh;
-            object-fit: cover;
-            width: 100%;
-        }
-
-        .content {
-            grid-area: content;
-            min-height: calc(100vh - 81px);
-        }
-
-        .footer {
-            align-items: center;
-            display: flex;
-            grid-area: footer;
-            justify-content: center;
-        }
-
-        .footer span { padding-bottom: 20px; }
-
-        @@media only screen and (max-width: 960px) {
-            .grid {
-                display: grid;
-                grid-template: 1fr auto/1fr;
-                grid-template-areas: "content" "footer";
-            }
-        }
-    </style>
+    <partial name="Partials/_Recursos" />
 </head>
-<body class="grid">
-<aside class="uk-visible@m aside">
+<body class="pagina-login">
+<div class="grid">
+<aside class="uk-visible@m aside" aria-hidden="true">
     <div class="uk-position-relative uk-visible-toggle uk-light" tabindex="-1" uk-slideshow="animation: scale; autoplay: true; autoplay-interval: 5000">
         <ul class="uk-slideshow-items" uk-height-viewport="min-height: 100%">
             <li>
-                <img src="~/assets/images/girls.jpeg" alt="Girl with a Book" uk-cover>
+                <img src="~/assets/images/girls.jpeg" alt="" uk-cover>
             </li>
             <li>
-                <img src="~/assets/images/sign.jpeg" alt="Sign" uk-cover>
+                <img src="~/assets/images/sign.jpeg" alt="" uk-cover>
             </li>
             <li>
-                <img src="~/assets/images/road.jpeg" alt="Road" uk-cover>
+                <img src="~/assets/images/road.jpeg" alt="" uk-cover>
             </li>
         </ul>
     </div>
@@ -101,22 +42,27 @@
         <div asp-validation-summary="All" class="uk-text-danger"></div>
         <div class="uk-margin">
             <div class="uk-inline uk-display-block">
-                <a class="uk-form-icon" uk-icon="user"></a>
-                <input asp-for="Input.Email" class="uk-input" placeholder="Email" />
+                <label for="Input_Email" class="visualmente-oculto">E-mail ou usuário</label>
+                <span class="uk-form-icon" uk-icon="user" aria-hidden="true"></span>
+                <input asp-for="Input.Email" class="uk-input" placeholder="E-mail ou usuário" autocomplete="username" />
             </div>
         </div>
         <div class="uk-inline uk-display-block">
             <div class="uk-margin">
-                <a class="uk-form-icon uk-form-icon-flip" uk-icon="lock"></a>
-                <input asp-for="Input.Password" class="uk-input" placeholder="Senha" />
+                <label for="Input_Password" class="visualmente-oculto">Senha</label>
+                <span class="uk-form-icon uk-form-icon-flip" uk-icon="lock" aria-hidden="true"></span>
+                <input asp-for="Input.Password" class="uk-input" placeholder="Senha" autocomplete="current-password" />
             </div>
         </div>
         <button type="submit" class="uk-button uk-button-primary uk-align-center uk-margin-large-top">Entrar</button>
     </form>
+    <p class="uk-text-center uk-margin-medium-top"><a href="/aluno">Sou aluno: entrar com código de acesso</a></p>
+    <p class="uk-text-center uk-text-small"><a href="/privacidade">Privacidade e proteção de dados</a></p>
 </main>
 
 @*<footer class="footer">
     <span>Desenvolvido por EVOLVE</span>
 </footer>*@
+</div>
 </body>
 </html>

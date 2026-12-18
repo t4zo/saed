@@ -8,6 +8,7 @@ using SAED.Persistence.Data;
 using SAED.Persistence.Identity;
 using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Extensions;
+using System;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -50,16 +51,24 @@ namespace SAED.Web.Areas.Administrador.Controllers
             var result = await _roleManager.CreateAsync(new ApplicationRole { Name = viewModel.Nome });
             if (!result.Succeeded)
             {
-                return RedirectToAction(nameof(Create));
+                // Volta ao formulário com o motivo (nome repetido, por exemplo) e o que já foi escolhido.
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+
+                ViewBag.AllPermissions = typeof(Permissions).GetAllPublicConstantValues<string>().OrderBy(permission => permission);
+                return View(viewModel);
             }
 
-            var role = await _roleManager.FindByNameAsync(viewModel.Nome);
+            var role = await _roleManager.FindByNameAsync(viewModel.Nome)
+                ?? throw new InvalidOperationException($"Grupo {viewModel.Nome} não encontrado depois de criado.");
 
             if (viewModel.PermissoesEscolhidas is not null)
             {
                 foreach (var permissaoEscolhida in viewModel.PermissoesEscolhidas)
                 {
-                    await _roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permissions, permissaoEscolhida));
+                    await _roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, permissaoEscolhida));
                 }
             }
 
@@ -72,26 +81,37 @@ namespace SAED.Web.Areas.Administrador.Controllers
         public async Task<IActionResult> Edit(int id)
         {
             var role = await _context.Roles.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+            if (role is null)
+            {
+                return NotFound();
+            }
+
             HttpContext.Session.Set(SessionConstants.Role, role.Name);
             ViewBag.Role = role;
 
             var roleClaims = await _context.RoleClaims
                 .AsNoTracking()
-                .Where(x => x.RoleId == role.Id)
-                .Select(x => x.ClaimValue)
+                .Where(x => x.RoleId == role.Id && x.ClaimValue != null)
+                .Select(x => x.ClaimValue!)
                 .ToListAsync();
 
             ViewBag.AllPermissions = typeof(Permissions).GetAllPublicConstantValues<string>()
                 .Where(permission => !roleClaims.Contains(permission)).OrderBy(permission => permission).ToList();
 
-            return View(new GrupoViewModel { Nome = role.Name, PermissoesEscolhidas = roleClaims });
+            return View(new GrupoViewModel { Nome = role.Name ?? string.Empty, PermissoesEscolhidas = roleClaims });
         }
 
         [Authorize(Permissions.Grupos.Update)]
         [HttpPost]
         public async Task<IActionResult> Edit(GrupoViewModel viewModel)
         {
-            var role = await _roleManager.FindByNameAsync(HttpContext.Session.Get<string>(SessionConstants.Role));
+            // O grupo em edição fica na sessão desde o GET; se ela expirou, recomeça pela lista.
+            var roleName = HttpContext.Session.Get<string>(SessionConstants.Role);
+            var role = roleName is null ? null : await _roleManager.FindByNameAsync(roleName);
+            if (role is null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
             //var role = await _roleManager.FindByIdAsync(Role.Id.ToString());
             //_context.Entry(role).State = EntityState.Detached;
             role.Name = viewModel.Nome;
@@ -107,7 +127,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             {
                 foreach (var permissaoEscolhida in viewModel.PermissoesEscolhidas)
                 {
-                    await _roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permissions, permissaoEscolhida));
+                    await _roleManager.AddClaimAsync(role, new Claim(CustomClaimTypes.Permission, permissaoEscolhida));
                 }
             }
 

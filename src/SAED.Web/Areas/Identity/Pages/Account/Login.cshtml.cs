@@ -22,15 +22,11 @@ namespace SAED.Web.Areas.Identity.Pages.Account
         private readonly UserManager<ApplicationUser> _userManager;
 
         [BindProperty]
-        public InputModel Input { get; set; }
-
-        public IList<AuthenticationScheme> ExternalLogins { get; set; }
-
-        public string ReturnUrl { get; set; }
-
+        public InputModel Input { get; set; } = new();
+        public IList<AuthenticationScheme> ExternalLogins { get; set; } = new List<AuthenticationScheme>();
+        public string? ReturnUrl { get; set; }
         [TempData]
-        public string ErrorMessage { get; set; }
-
+        public string? ErrorMessage { get; set; }
         public LoginModel(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager,
             ILogger<LoginModel> logger, ApplicationDbContext context)
         {
@@ -40,7 +36,7 @@ namespace SAED.Web.Areas.Identity.Pages.Account
             _context = context;
         }
 
-        public async Task<IActionResult> OnGetAsync(string returnUrl = null)
+        public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
         {
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
@@ -54,7 +50,7 @@ namespace SAED.Web.Areas.Identity.Pages.Account
 
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
-            if (User.Identity.IsAuthenticated)
+            if (User.Identity?.IsAuthenticated == true)
             {
                 return LocalRedirect(Url.Content("~/avaliacoes"));
             }
@@ -63,7 +59,7 @@ namespace SAED.Web.Areas.Identity.Pages.Account
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(string returnUrl = null)
+        public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
 
@@ -72,7 +68,7 @@ namespace SAED.Web.Areas.Identity.Pages.Account
                 return Page();
             }
 
-            var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, false);
+            var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
             if (result.Succeeded)
             {
                 _logger.LogInformation("User logged in.");
@@ -91,19 +87,21 @@ namespace SAED.Web.Areas.Identity.Pages.Account
                 return RedirectToPage("./Lockout");
             }
 
-            ModelState.AddModelError(string.Empty, "Login Inválido");
+            // Alunos não entram mais com CPF e senha: indica o caminho certo.
+            var soDigitos = new string(Input.Email.Where(char.IsDigit).ToArray());
+            ModelState.AddModelError(string.Empty, soDigitos.Length == 11 && Input.Email.All(c => char.IsDigit(c) || c is '.' or '-')
+                ? "Alunos entram pela página do aluno, com o CPF e o código de acesso que o aplicador entrega."
+                : "Login Inválido");
             return Page();
         }
 
         public class InputModel
         {
             [Required]
-            public string Email { get; set; }
-
+            public string Email { get; set; } = string.Empty;
             [Required]
             [DataType(DataType.Password)]
-            public string Password { get; set; }
-
+            public string Password { get; set; } = string.Empty;
             [Display(Name = "Remember me?")]
             public bool RememberMe { get; set; }
         }

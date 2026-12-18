@@ -1,0 +1,522 @@
+/* Estilos de todas as páginas. Fontes hospedadas no próprio app (sem Google Fonts). */
+@import "uikit/dist/css/uikit.css";
+@import "simple-datatables/dist/style.css";
+@import "@fontsource/maven-pro/latin-400.css";
+@import "@fontsource/maven-pro/latin-700.css";
+@import "@fontsource/montserrat/latin-400.css";
+@import "@fontsource/montserrat/latin-700.css";
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+    font-family: "Maven Pro", system-ui, sans-serif;
+}
+
+/* Foco sempre visível ao navegar pelo teclado (WCAG 2.4.7). */
+:focus-visible {
+    outline: 3px solid #1e87f0;
+    outline-offset: 2px;
+}
+
+/* Texto só para leitores de tela. */
+.visualmente-oculto {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Botões que parecem links (sair, remover). */
+.botao-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+button[aria-busy="true"] {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+/* Contraste mínimo de 4,5:1 para textos secundários do UIkit (WCAG 1.4.3). */
+.uk-text-meta,
+.uk-text-muted,
+.uk-form-label,
+.uk-nav-default > li > a,
+.uk-table th {
+    color: #5c5c5c;
+}
+
+/* O UIkit marca .uk-text-muted com !important. */
+.uk-text-muted {
+    color: #5c5c5c !important;
+}
+
+/* O azul padrão do UIkit (#1e87f0) fica em 3,6:1 com branco; #1565c0 passa de 5,7:1. */
+a,
+.uk-link,
+.uk-icon-link:hover,
+.uk-text-primary {
+    color: #1565c0;
+}
+
+.uk-button-primary,
+.uk-badge,
+.uk-label {
+    background-color: #1565c0;
+    color: #fff;
+}
+
+.uk-button-danger {
+    background-color: #c4122e;
+    color: #fff;
+}
+
+.uk-button-danger:hover,
+.uk-button-danger:focus {
+    background-color: #9b0e24;
+    color: #fff;
+}
+
+.uk-button-primary:hover,
+.uk-button-primary:focus {
+    background-color: #0d47a1;
+    color: #fff;
+}
+
+.uk-icon-link {
+    color: #5c5c5c;
+}
+
+.uk-text-success {
+    color: #1b7a3a !important;
+}
+
+.uk-text-danger {
+    color: #c4122e !important;
+}
+
+.uk-checkbox,
+.uk-radio {
+    border-color: #767676;
+}
+
+.caixa-grande {
+    margin-right: 5px;
+    transform: scale(1.5);
+}
+
+/* Cartões centralizados das telas fora do painel. */
+.cartao-estreito {
+    max-width: 480px;
+    width: 100%;
+}
+
+.cartao-largo {
+    max-width: 1100px;
+    width: 100%;
+}
+
+.cartao-medio {
+    max-width: 960px;
+    width: 100%;
+}
+
+/* ---------- Painel do administrador ---------- */
+.pagina-admin .grid {
+    background-color: #ebedef;
+    display: grid;
+    grid-template: auto minmax(calc(100vh - 162px), 1fr) auto / 1fr 4fr;
+    grid-template-areas: "aside header header" "aside content content" "aside footer footer";
+}
+
+.pagina-admin .aside {
+    background-color: #f8f8f8;
+    grid-area: aside;
+    height: 100vh;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+}
+
+.pagina-admin .header {
+    grid-area: header;
+    height: 70px;
+}
+
+.pagina-admin .content {
+    grid-area: content;
+}
+
+.pagina-admin .conteudo {
+    min-height: calc(100% - 166px);
+}
+
+.pagina-admin .footer {
+    grid-area: footer;
+}
+
+.menu .botao-link:hover {
+    text-decoration: none;
+}
+
+@media only screen and (max-width: 960px), print {
+    .pagina-admin .grid {
+        grid-template: auto minmax(calc(100vh - 162px), 1fr) auto / 1fr;
+        grid-template-areas: "header header" "content content" "footer footer";
+    }
+}
+
+@media print {
+    .pagina-admin .header,
+    .nao-imprimir,
+    .datatable-bottom {
+        display: none !important;
+    }
+}
+
+/* Cabeçalho das listagens (partial Table/_Header) e filtros. */
+.busca-tabela {
+    border: 1px solid #767676;
+}
+
+.filtros {
+    padding: 25px 0;
+}
+
+.filtros > .uk-grid {
+    padding: 0 40px;
+}
+
+.relatorios .text-header {
+    margin-left: -30px;
+}
+
+/* Listas duplas (grupos e permissões). */
+.lista-dupla .cabecalho-lista {
+    min-height: 40px;
+}
+
+.lista-dupla .acoes-lista .uk-icon-button + .uk-icon-button {
+    margin-top: 10px;
+}
+
+.datatable-wrapper .datatable-container {
+    border-bottom: 0;
+}
+
+.datatable-pagination a,
+.datatable-pagination button {
+    color: #1e1e1e;
+}
+
+/* ---------- Login ---------- */
+.pagina-login,
+.pagina-login button,
+.pagina-login input {
+    font-family: "Montserrat", system-ui, sans-serif;
+}
+
+.pagina-login .grid {
+    display: grid;
+    grid-template: 1fr auto / 60% 40%;
+    grid-template-areas: "aside content" "aside footer";
+}
+
+.pagina-login .aside {
+    grid-area: aside;
+    height: 100vh;
+}
+
+.pagina-login .aside img {
+    height: 100vh;
+    object-fit: cover;
+    width: 100%;
+}
+
+.pagina-login .content {
+    grid-area: content;
+    min-height: calc(100vh - 81px);
+}
+
+.pagina-login .footer {
+    align-items: center;
+    display: flex;
+    grid-area: footer;
+    justify-content: center;
+}
+
+.pagina-login .footer span {
+    padding-bottom: 20px;
+}
+
+@media only screen and (max-width: 960px) {
+    .pagina-login .grid {
+        grid-template: 1fr auto / 1fr;
+        grid-template-areas: "content" "footer";
+    }
+}
+
+/* ---------- Aplicação da prova ---------- */
+.alternativas-prova {
+    list-style: none;
+    padding: 0;
+}
+
+.alternativa-prova {
+    align-items: center;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 12px;
+}
+
+.alternativa-prova:has(input:checked) {
+    background: #eef6fe;
+    border-color: #1e87f0;
+}
+
+.alternativa-prova .letra {
+    font-weight: 700;
+}
+
+.alternativa-prova input[type="radio"] {
+    flex: none;
+    height: 24px;
+    margin: 0;
+    width: 24px;
+}
+
+.alternativa-prova .ql-container.ql-snow,
+.enunciado-prova .ql-container.ql-snow {
+    border: 0;
+}
+
+.alternativa-prova .ql-editor {
+    cursor: pointer;
+    padding: 0;
+}
+
+.enunciado-prova {
+    min-height: 170px;
+}
+
+.alinhar-fim {
+    align-self: flex-end;
+}
+
+.visualmente-oculto:focus {
+    background: #fff;
+    clip: auto;
+    height: auto;
+    left: 8px;
+    padding: 8px 12px;
+    top: 8px;
+    width: auto;
+    z-index: 2000;
+}
+
+/* Quem pede menos movimento no sistema não vê transições nem animações. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Aviso de uma única vez (partial _Mensagem). Na aplicação fica sobre o cartão centralizado. */
+.pagina-aplicador .mensagem {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    max-width: min(640px, calc(100% - 32px));
+}
+
+/* Importação de alunos */
+.linha-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.linha-com-erro {
+    background: #fdf0f2;
+}
+
+/* Auditoria */
+.auditoria details summary {
+    cursor: pointer;
+    color: #1565c0;
+}
+
+.auditoria .alteracoes {
+    margin: 8px 0 0;
+}
+
+.auditoria .alteracoes dt {
+    font-size: 0.8rem;
+}
+
+.auditoria .alteracoes dd {
+    margin: 0 0 6px;
+    word-break: break-word;
+}
+
+.auditoria .antes {
+    color: #5c5c5c;
+    text-decoration: line-through;
+}
+
+/* Evolução entre avaliações */
+.evolucao-avaliacoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+}
+
+.evolucao-alunos {
+    display: block;
+    font-weight: normal;
+    text-transform: none;
+}
+
+.evolucao .evolucao-item {
+    font-weight: normal;
+}
+
+.evolucao caption {
+    color: #5c5c5c;
+}
+
+/* O azul do UIkit sobre o fundo do alerta fica em 2,95:1; este passa de 4,5:1. */
+.uk-alert-primary {
+    color: #0b4f8a;
+}
+
+/* Laranja do alerta de aviso sobre o fundo dele: 1,9:1. Este passa de 4,5:1. */
+.uk-alert-warning {
+    color: #7a4100;
+}
+
+/* Códigos de acesso: fichas para recortar e entregar a cada aluno. */
+.fichas-codigo {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+}
+
+.ficha-codigo {
+    border: 1px dashed #767676;
+    border-radius: 6px;
+    padding: 12px 14px;
+    break-inside: avoid;
+}
+
+.ficha-codigo p {
+    margin: 0 0 6px;
+}
+
+.ficha-nome {
+    font-weight: 600;
+}
+
+.ficha-turma,
+.ficha-instrucao {
+    font-size: 0.85rem;
+    color: #3d3d3d;
+}
+
+.ficha-codigo-valor {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 1.8rem;
+    letter-spacing: 0.25em;
+    color: #1d1d1d;
+}
+
+@media print {
+    .codigos-acesso .uk-card {
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .fichas-codigo {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.campo-codigo {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+/* Aplicação sem internet */
+.estado-conexao {
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid #32a852;
+    background: #f2f8f4;
+    color: #1e5c30;
+}
+
+.estado-conexao.sem-conexao {
+    border-left-color: #b26b00;
+    background: #fdf6ec;
+    color: #6b4000;
+}
+
+/* Botões de download (CSV, Excel, PDF) ao lado do título dos relatórios. */
+.botoes-exportacao {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 12px;
+    vertical-align: middle;
+}
+
+.botoes-exportacao .uk-button-small {
+    padding: 0 8px;
+    text-transform: none;
+}
+
+/* Paginação no servidor: o cinza padrão do UIkit (#999) não atinge 4,5:1. */
+.uk-pagination > li > a,
+.uk-pagination > li > span {
+    color: #5c5c5c;
+}
+
+.uk-pagination > .uk-active > * {
+    color: #222;
+    font-weight: 600;
+}

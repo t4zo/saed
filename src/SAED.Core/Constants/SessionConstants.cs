@@ -6,8 +6,5 @@
         public const string Questoes = "Questoes";
         public const string Avaliacao = "Avaliacao";
         public const string Role = "Role";
-
-        public const string QuestoesPendentesDisciplina = "QuestoesPendentesDisciplina";
-        public const string RespostasAluno = "RespostasAluno";
     }
 }

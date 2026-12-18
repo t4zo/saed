@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +7,9 @@ using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Web.Areas.Administrador.ViewModels;
 using SAED.Web.Extensions;
+using SAED.Web.Services;
+using SAED.Web.Filters;
+using SAED.Web.Mappings;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,21 +17,20 @@ using System.Threading.Tasks;
 namespace SAED.Web.Areas.Administrador.Controllers
 {
     [Area(AuthorizationConstants.Areas.Administrador)]
+    [RequerSelecao]
     public class QuestoesController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IMapper _mapper;
 
-        public QuestoesController(ApplicationDbContext context, IMapper mapper)
+        public QuestoesController(ApplicationDbContext context)
         {
             _context = context;
-            _mapper = mapper;
         }
 
         [Authorize(AuthorizationConstants.Permissions.Questoes.View)]
         public async Task<IActionResult> Index(int? disciplinaId, int? temaId, int? descritorId, int? etapaId)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
             var disciplinas = await _context.Disciplinas.AsNoTracking().ToListAsync();
 
             var questoes = await GetQuestoesAsync(etapaId).ToListAsync();
@@ -72,7 +73,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Questoes.Create)]
         public async Task<IActionResult> Create()
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
 
             var etapas = await _context.AvaliacaoDisciplinasEtapas
                 .AsNoTracking()
@@ -95,8 +96,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
         {
             if (ModelState.IsValid)
             {
-                var avaliacaoSession = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+                var avaliacaoSession = await HttpContext.AvaliacaoSelecionadaAsync();
                 var avaliacao = await _context.Avaliacoes.FindAsync(avaliacaoSession.Id);
+
+                if (avaliacao is null)
+                {
+                    return NotFound();
+                }
 
                 var etapas = await _context.AvaliacaoDisciplinasEtapas
                     .AsNoTracking()
@@ -138,7 +144,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
                     return View(questaoViewModel);
                 }
 
-                var questao = _mapper.Map<Questao>(questaoViewModel);
+                var questao = questaoViewModel.ToEntity();
                 questao.Avaliacoes = new List<Avaliacao>();
 
                 if (questao.Habilitada)
@@ -161,7 +167,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Questoes.Update)]
         public async Task<IActionResult> Edit(int id)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
 
             var questao = await _context.Questoes
                 .AsNoTracking()
@@ -205,7 +211,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             ViewData["TemaId"] = new SelectList(temas, "Id", "Nome", questao.Descritor.TemaId);
             ViewData["DescritorId"] = new SelectList(descritores, "Id", "Nome", questao.Descritor.TemaId);
 
-            var questaoViewModel = _mapper.Map<QuestaoViewModel>(questao);
+            var questaoViewModel = questao.ToViewModel();
             return View(questaoViewModel);
         }
 
@@ -226,8 +232,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
                 return View(questaoViewModel);
             }
 
-            var avaliacaoSession = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacaoSession = await HttpContext.AvaliacaoSelecionadaAsync();
             var avaliacao = await _context.Avaliacoes.FindAsync(avaliacaoSession.Id);
+
+            if (avaliacao is null)
+            {
+                return NotFound();
+            }
 
             var etapas = await _context.AvaliacaoDisciplinasEtapas
                 .AsNoTracking()
@@ -270,7 +281,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
             try
             {
-                _context.Update(_mapper.Map<Questao>(questaoViewModel));
+                _context.Update(questaoViewModel.ToEntity());
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
@@ -287,6 +298,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
             var questao = await _context.Questoes
                 .Include(x => x.Avaliacoes)
                 .FirstOrDefaultAsync(x => x.Id == questaoViewModel.Id);
+
+            if (questao is null)
+            {
+                return NotFound();
+            }
 
             var avaliacaoQuestao = await _context.Questoes
                 .Include(x => x.Avaliacoes)

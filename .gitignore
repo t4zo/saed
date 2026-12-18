@@ -260,3 +260,13 @@ pub/
 
 
 /src/SAED.Web/wwwroot/libs/
+# Gerado por "npm run build" (src/SAED.Web/build.mjs)
+/src/SAED.Web/wwwroot/dist/
+
+# Variáveis locais do docker compose (senhas)
+.env
+
+# Testes e cobertura
+TestResults/
+coverage/
+.tools/

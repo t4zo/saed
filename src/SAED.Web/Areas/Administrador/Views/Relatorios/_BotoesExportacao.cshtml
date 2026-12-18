@@ -1,0 +1,11 @@
+@* Baixa o relatório que está na tela (mesmos filtros) como arquivo. *@
+@{
+    var formatos = new[] { ("csv", "CSV"), ("xlsx", "Excel"), ("pdf", "PDF") };
+}
+<span class="botoes-exportacao nao-imprimir">
+    <span uk-icon="icon: download" aria-hidden="true"></span>
+    @foreach (var (formato, nome) in formatos)
+    {
+        <a class="uk-button uk-button-default uk-button-small" href="@(Context.Request.Path + Context.Request.QueryString.Add("formato", formato))" download aria-label="Baixar em @nome">@nome</a>
+    }
+</span>

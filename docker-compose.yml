@@ -1,51 +1,41 @@
-version: '3.4'
-
-networks:
-  localnetwork:
-    name: localnetwork
+# Ambiente local: PostgreSQL + aplicação, igual à produção (imagem do Dockerfile).
+#
+#   docker compose up -d db          # só o banco (para rodar o app com `dotnet run`)
+#   docker compose up --build        # banco + aplicação em http://localhost:8080
+#
+# A senha padrão do banco é só para desenvolvimento local e bate com a connection
+# string de appsettings.json. Para trocar, defina POSTGRES_PASSWORD num arquivo .env.
 
 services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: SAED
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-123qwe}
+    ports:
+      - "5432:5432"
+    volumes:
+      - saed-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d SAED"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   webapp:
-    restart: always
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile
-    ports:
-      - 7000:80
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:443;http://+:80
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=852789sc
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
-      - ASPNETCORE_HTTPS_PORT=8005
     depends_on:
-      - db
-    networks:
-      - localnetwork
-    volumes:
-      - ~/.aspnet/https:/https:ro
-      - ~/.microsoft/usersecrets:/usersecrets:ro
-
-  db:
-    image: "mcr.microsoft.com/mssql/server"
-    environment:
-      - SA_PASSWORD=123qwe
-      - ACCEPT_EULA=Y
-      # - TCP_PORT=1433
+      db:
+        condition: service_healthy
     ports:
-      - 1400:1433
-    networks:
-      - localnetwork
+      - "8080:80"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=db;Database=SAED;User ID=postgres;Password=${POSTGRES_PASSWORD:-123qwe};Pooling=true"
 
-
-# version: '3.4'
-# services:
-#  eshopwebmvc:
-#    environment:
-#      - ASPNETCORE_ENVIRONMENT=Development
-#      - ASPNETCORE_URLS=http://+:80
-#    ports:
-#      - "5106:80"
-#    volumes:
-#      - ~/.aspnet/https:/root/.aspnet/https:ro
-#      - ~/.microsoft/usersecrets:/root/.microsoft/usersecrets:ro
+volumes:
+  saed-db:

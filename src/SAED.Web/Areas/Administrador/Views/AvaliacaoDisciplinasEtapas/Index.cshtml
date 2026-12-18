@@ -4,7 +4,7 @@
     ViewData["Title"] = "Avaliações";
 }
 
-<main class="uk-card uk-card-default uk-card-body">
+<div class="uk-card uk-card-default uk-card-body">
     @{ await Html.RenderPartialAsync("Partials/Table/_Header", new TableHeader { Header = "Disciplinas", Controller = "AvaliacaoDisciplinasEtapas", Action = "Create" }); }
     <div class="uk-overflow-auto">
         <table id="dataTable" class="uk-table uk-table-hover uk-table-middle uk-table-striped">
@@ -30,8 +30,8 @@
                         }
                         @if (User.HasClaim(x => x.Value == Permissions.AvaliacaoDisciplinasEtapas.Delete))
                         {
-                            <form asp-action="Delete" asp-route-disciplinaId="@item.DisciplinaId" asp-route-etapaId="@item.EtapaId" method="post" class="form-delete-@item.DisciplinaId-@item.EtapaId">
-                                <a href="javascript:removeItem(@item.DisciplinaId, @item.EtapaId);" uk-icon="trash" title="Remover"></a>
+                            <form asp-action="Delete" asp-route-disciplinaId="@item.DisciplinaId" asp-route-etapaId="@item.EtapaId" method="post">
+                                <button type="submit" class="botao-link uk-icon-link" uk-icon="trash" title="Remover" aria-label="Remover" data-confirmar="Tem certeza que deseja remover esse item?"></button>
                             </form>
                         }
                     </td>
@@ -40,8 +40,5 @@
             </tbody>
         </table>
     </div>
-</main>
+</div>
 
-@section Scripts {
-    <script src="~/scripts/removeItem.js"></script>
-}

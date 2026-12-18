@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
+using SAED.Web.Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -14,24 +15,23 @@ namespace SAED.Web.Areas.Api.Controllers
     public class SalasController : BaseApiController
     {
         private readonly ApplicationDbContext _context;
+        private readonly EscopoEscolas _escopo;
 
-        public SalasController(ApplicationDbContext context)
+        public SalasController(ApplicationDbContext context, EscopoEscolas escopo)
         {
             _context = context;
+            _escopo = escopo;
         }
 
-        [Authorize(Permissions.Descritores.View)]
-        public async Task<ActionResult<IEnumerable<Sala>>> Get(int escolaId)
+        [Authorize(Permissions.Salas.View)]
+        public async Task<ActionResult> Get(int escolaId)
         {
-            var salas = await _context.Salas
-                .AsNoTracking()
+            // Só o que a lista precisa (Id, Nome), e só das escolas do usuário.
+            var salas = await (await _escopo.FiltrarAsync(_context.Salas.AsNoTracking()))
                 .Where(x => x.EscolaId == escolaId)
+                .OrderBy(x => x.Nome)
+                .Select(x => new { x.Id, x.Nome })
                 .ToListAsync();
-
-            if (salas is null)
-            {
-                return NotFound();
-            }
 
             return Ok(JsonSerializer.Serialize(salas));
         }

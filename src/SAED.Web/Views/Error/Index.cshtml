@@ -1,0 +1,32 @@
+@{
+    Layout = null;
+    var statusCode = ViewData["StatusCode"] as int? ?? 500;
+    var (titulo, mensagem) = statusCode switch
+    {
+        404 => ("Página não encontrada", "O endereço acessado não existe ou foi removido."),
+        400 => ("Requisição inválida", "Não foi possível processar o pedido. Se você estava enviando um formulário, recarregue a página e tente de novo."),
+        403 => ("Acesso negado", "Você não tem permissão para acessar este recurso."),
+        _ => ("Algo deu errado", "Ocorreu um erro inesperado. Tente novamente em instantes; se o problema continuar, informe o código abaixo ao suporte.")
+    };
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@titulo - SAED</title>
+    <partial name="Partials/_Recursos" />
+</head>
+<body>
+<main class="uk-flex uk-height-viewport uk-flex-center uk-flex-middle uk-flex-column uk-padding">
+    <p class="uk-text-meta uk-margin-remove">Erro @statusCode</p>
+    <h1 class="uk-margin-small-top">@titulo</h1>
+    <p class="uk-text-lead uk-text-center">@mensagem</p>
+    @if (statusCode >= 500)
+    {
+        <p class="uk-text-small uk-text-muted">Código: @ViewData["RequestId"]</p>
+    }
+    <a class="uk-margin-medium-top uk-button uk-button-primary" href="/">Voltar ao início</a>
+</main>
+</body>
+</html>

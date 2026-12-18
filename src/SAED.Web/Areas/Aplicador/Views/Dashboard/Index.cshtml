@@ -2,26 +2,16 @@
 @model SAED.Web.Areas.Aplicador.ViewModels.DashboardAplicadorViewModel
 
 @{
+    ViewData["Title"] = "Aluno";
     var disciplinas = Model.Questoes.Select(x => x.Descritor.Tema.Disciplina).Distinct().ToList();
     IEnumerable<Questao> questoesDisciplina;
-    IEnumerable<RespostaViewModel> respostasViewModel;
-    RespostaViewModel respostaViewModel;
+    IEnumerable<RespostaViewModel>? respostasViewModel;
+    RespostaViewModel? respostaViewModel;
     var stateHasError = false;
 }
-
-
-@section Styles {
-    <style>
-        .uk-card {
-            max-width: 960px;
-            width: 100%;
-        }
-    </style>
-}
-
 <main class="uk-height-viewport uk-flex uk-flex-1 uk-flex-center uk-flex-middle">
-    <div class="uk-card uk-card-default uk-card-body">
-        <h2 class="uk-card-title uk-text-center">@Model.Escola.Nome</h2>
+    <div class="uk-card uk-card-default uk-card-body cartao-medio">
+        <h1 class="uk-card-title uk-text-center">@Model.Escola.Nome</h1>
 
         <hr class="uk-list-divider uk-divider-icon" />
 
@@ -69,62 +59,50 @@
         </div>
 
         <hr class="uk-list-divider uk-divider-icon" />
+        @{
+            var respondidas = Model.RespostasViewModel?.Respostas?.Count ?? 0;
+        }
+        <p class="uk-text-center" role="status">@respondidas de @Model.Questoes.Count questões respondidas. As respostas ficam salvas a cada questão.</p>
         <form method="post">
             @if (Model.RespostasViewModel?.Respostas is not null)
             {
                 <div class="uk-column-1-@disciplinas.Count uk-column-divider">
                     @foreach (var disciplina in disciplinas)
                     {
-                        <h4 class="uk-text-center">@disciplina.Nome</h4>
-                        <dl class="uk-description-list">
+                        <h2 class="uk-h4 uk-text-center">@disciplina.Nome</h2>
+                        <ul class="uk-list">
                             @{ questoesDisciplina = Model.Questoes.Where(x => x.Descritor.Tema.DisciplinaId == disciplina.Id); }
                             @foreach (var questaoDisciplina in questoesDisciplina)
                             {
-                                <dt class="uk-grid-small" uk-grid>
+                                <li class="uk-grid-small" uk-grid>
                                     <div class="uk-width-expand" uk-leader>@questaoDisciplina.Item</div>
                                     @{ respostasViewModel = Model.RespostasViewModel?.Respostas; }
-                                    @{ respostaViewModel = respostasViewModel.FirstOrDefault(x => x.QuestaoId == questaoDisciplina.Id); }
+                                    @{ respostaViewModel = respostasViewModel?.FirstOrDefault(x => x.QuestaoId == questaoDisciplina.Id); }
                                     @if (respostaViewModel?.AlternativaEscolhida is null)
                                     {
                                         {
                                             stateHasError = true;
                                         }
-                                        <div>-</div>
+                                        <div><span aria-hidden="true">-</span><span class="visualmente-oculto">Sem resposta</span></div>
                                     }
                                     else
                                     {
-                                        <div>@respostaViewModel.AlternativaEscolhida.Descricao</div>
+                                        var indice = questaoDisciplina.Alternativas?.ToList().FindIndex(x => x.Id == respostaViewModel.AlternativaEscolhida.Id) ?? -1;
+                                        <div>@(indice >= 0 ? ((char)('A' + indice)).ToString() : "Respondida")</div>
                                     }
-                                </dt>
-                                <input asp-for="EscolaId" class="uk-input" type="hidden" />
+                                </li>
                             }
-                        </dl>
+                        </ul>
                     }
                 </div>
             }
 
+            <input asp-for="EscolaId" type="hidden" />
             <div class="uk-flex uk-flex-around uk-margin-large-top">
                 <a class="uk-button uk-button-default" href="/avaliacoes">Voltar</a>
-                <a class="uk-button uk-button-primary btn-confirm" onclick="validateConfirmButton()">Confirmar</a>
+                <button type="submit" class="uk-button uk-button-primary" @(respondidas == 0 ? "disabled" : "")
+                        data-confirmar="@(stateHasError ? "Ainda há questões sem resposta. Concluir a prova mesmo assim? Depois de concluída, ela não pode ser alterada." : "Concluir a prova? Depois de concluída, ela não pode ser alterada.")">Concluir prova</button>
             </div>
         </form>
     </div>
 </main>
-
-@section Scripts
-{
-    <script>
-        const form = document.querySelector('form');
-
-        function validateConfirmButton() {
-            if (@stateHasError.ToString().ToLower()) {
-                const response = confirm("Existe questão sem resposta, deseja continuar?");
-                if (response) {
-                    form.submit();
-                }
-            } else {
-                form.submit();
-            }
-        }
-    </script>
-}

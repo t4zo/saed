@@ -1,0 +1,46 @@
+# Atualizações automáticas de dependências (PRs semanais).
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      # Pacotes Microsoft/EF Core/Npgsql sobem juntos (mesma versão do runtime).
+      dotnet-runtime:
+        patterns: ["Microsoft.*", "Npgsql*", "System.*"]
+      testes:
+        patterns: ["xunit*", "coverlet*", "Microsoft.NET.Test.Sdk"]
+    ignore:
+      # Major do .NET é decisão manual (LTS); só patches/minors automáticos.
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql*"
+        update-types: ["version-update:semver-major"]
+      # PDFsharp/MigraDoc 6.5+ deixou de ser MIT (AGPL ou comercial): fica na 6.2.x.
+      - dependency-name: "PDFsharp*"
+        versions: [">= 6.5.0"]
+
+  - package-ecosystem: npm
+    directory: "/src/SAED.Web"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      front-end:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday

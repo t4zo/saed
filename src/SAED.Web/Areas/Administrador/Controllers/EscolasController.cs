@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
+using SAED.Web.Services;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -14,17 +15,18 @@ namespace SAED.Web.Areas.Administrador.Controllers
     public class EscolasController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly EscopoEscolas _escopo;
 
-        public EscolasController(ApplicationDbContext context)
+        public EscolasController(ApplicationDbContext context, EscopoEscolas escopo)
         {
             _context = context;
+            _escopo = escopo;
         }
 
         [Authorize(AuthorizationConstants.Permissions.Escolas.View)]
         public async Task<IActionResult> Index()
         {
-            var escolas = await _context.Escolas
-                .AsNoTracking()
+            var escolas = await (await _escopo.FiltrarAsync(_context.Escolas.AsNoTracking()))
                 .Include(x => x.Distrito)
                 .ToListAsync();
 
@@ -34,6 +36,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Escolas.Create)]
         public async Task<IActionResult> Create()
         {
+            // Usuário vinculado a escolas não cria nem remove escolas: isso é da secretaria.
+            if (await _escopo.RestritoAsync())
+            {
+                return Forbid();
+            }
+
             var escolas = await _context.Escolas
                 .AsNoTracking()
                 .Include(x => x.Distrito)
@@ -52,6 +60,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Escola escola)
         {
+            // Usuário vinculado a escolas não cria nem remove escolas: isso é da secretaria.
+            if (await _escopo.RestritoAsync())
+            {
+                return Forbid();
+            }
+
             if (!ModelState.IsValid)
             {
                 var escolas = await _context.Escolas
@@ -75,6 +89,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Escolas.Update)]
         public async Task<IActionResult> Edit(int id)
         {
+            if (!await _escopo.PermiteEscolaAsync(id))
+            {
+                return NotFound();
+            }
+
             var distritos = await _context.Distritos
                 .AsNoTracking()
                 .Include(x => x.Escolas)
@@ -98,7 +117,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Escola escola)
         {
-            if (id != escola.Id)
+            if (id != escola.Id || !await _escopo.PermiteEscolaAsync(id))
             {
                 return NotFound();
             }
@@ -135,6 +154,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [Authorize(AuthorizationConstants.Permissions.Escolas.Delete)]
         public async Task<IActionResult> Delete(int id)
         {
+            // Usuário vinculado a escolas não cria nem remove escolas: isso é da secretaria.
+            if (await _escopo.RestritoAsync())
+            {
+                return Forbid();
+            }
+
             var escola = await _context.Escolas.FindAsync(id);
             if (escola is null)
             {
@@ -150,6 +175,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            // Usuário vinculado a escolas não cria nem remove escolas: isso é da secretaria.
+            if (await _escopo.RestritoAsync())
+            {
+                return Forbid();
+            }
+
             var escola = await _context.Escolas.FindAsync(id);
 
             if (escola is null)

@@ -1,0 +1,157 @@
+@model SAED.Web.Areas.Aplicador.ViewModels.CodigosAcessoViewModel
+@using SAED.Web.Areas.Aplicador.ViewModels
+@{
+    ViewData["Title"] = "Códigos de acesso";
+    var algumComCodigo = Model.Alunos.Any(x => !x.Concluida && x.ValidoAte is not null);
+}
+
+<main class="uk-flex uk-flex-center uk-padding-small codigos-acesso">
+    <div class="uk-card uk-card-default uk-card-body cartao-largo">
+        <div class="nao-imprimir">
+            <h1 class="uk-card-title uk-text-center">Códigos de acesso dos alunos</h1>
+            <p>
+                Avaliação <strong>@Model.Avaliacao</strong>. Cada aluno recebe um código para entrar na página do aluno com o
+                próprio CPF. O código vale pelo tempo escolhido, deixa de valer depois de @(SAED.Core.Entities.CodigoAcesso.MaximoTentativas)
+                tentativas erradas e some quando a prova é concluída.
+            </p>
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+
+            <form method="get" asp-action="Index" class="uk-grid-small" uk-grid>
+                <div class="uk-width-1-3@s">
+                    <label class="uk-form-label" for="EscolaId">Escola</label>
+                    <select class="uk-select" id="EscolaId" name="EscolaId" asp-items="Model.Escolas" data-auto-enviar data-limpar="#TurmaId">
+                        <option value="">Escolha a escola</option>
+                    </select>
+                </div>
+                <div class="uk-width-1-3@s">
+                    <label class="uk-form-label" for="EtapaId">Etapa</label>
+                    <select class="uk-select" id="EtapaId" name="EtapaId" asp-items="Model.Etapas" data-auto-enviar data-limpar="#TurmaId">
+                        <option value="">Escolha a etapa</option>
+                    </select>
+                </div>
+                <div class="uk-width-1-3@s">
+                    <label class="uk-form-label" for="TurmaId">Turma</label>
+                    <select class="uk-select" id="TurmaId" name="TurmaId" asp-items="Model.Turmas" data-auto-enviar disabled="@(Model.Turmas.Count == 0)">
+                        <option value="">@(Model.EscolaId is null || Model.EtapaId is null ? "Escolha escola e etapa" : Model.Turmas.Count == 0 ? "Nenhuma turma" : "Escolha a turma")</option>
+                    </select>
+                </div>
+                <div class="uk-width-1-1">
+                    <button type="submit" class="uk-button uk-button-default">Mostrar alunos</button>
+                    <a class="uk-button uk-button-link uk-margin-small-left" href="/aplicador/selecao">Voltar à aplicação</a>
+                </div>
+            </form>
+        </div>
+
+        @if (Model.Gerados.Count > 0)
+        {
+            <section class="uk-margin-medium-top" aria-labelledby="titulo-gerados">
+                <div class="uk-flex uk-flex-between uk-flex-middle nao-imprimir">
+                    <h2 id="titulo-gerados" class="uk-h4 uk-margin-remove">Códigos gerados</h2>
+                    <button type="button" class="uk-button uk-button-primary" data-imprimir>Imprimir</button>
+                </div>
+                <p class="uk-alert-warning nao-imprimir" uk-alert role="status">
+                    Imprima ou anote agora: por segurança, os códigos não podem ser vistos de novo. Se um aluno perder o papel, gere um novo código só para ele.
+                </p>
+                <ul class="fichas-codigo">
+                    @foreach (var ficha in Model.Gerados)
+                    {
+                        <li class="ficha-codigo">
+                            <p class="ficha-nome">@ficha.Nome</p>
+                            <p class="ficha-turma">@Model.Turma · @Model.Avaliacao</p>
+                            <p class="ficha-codigo-valor"><span class="visualmente-oculto">Código: </span>@ficha.Codigo</p>
+                            <p class="ficha-instrucao">Entre em <strong>@Model.Endereco</strong> com seu CPF e este código. Vale até @ficha.ValidoAte.ToString("dd/MM HH:mm").</p>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (Model.TurmaId is not null)
+        {
+            <section class="uk-margin-medium-top nao-imprimir" aria-labelledby="titulo-alunos">
+                <h2 id="titulo-alunos" class="uk-h4">@Model.Turma</h2>
+                @if (Model.Alunos.Count == 0)
+                {
+                    <p class="uk-text-muted">Nenhum aluno cadastrado nesta turma.</p>
+                }
+                else
+                {
+                    <form method="post" asp-action="Gerar" class="uk-flex uk-flex-wrap uk-flex-bottom uk-grid-small" uk-grid>
+                        <input type="hidden" name="escolaId" value="@Model.EscolaId" />
+                        <input type="hidden" name="etapaId" value="@Model.EtapaId" />
+                        <input type="hidden" name="turmaId" value="@Model.TurmaId" />
+                        <div>
+                            <label class="uk-form-label" for="horas">Validade</label>
+                            <select class="uk-select" id="horas" name="horas">
+                                @foreach (var horas in CodigosAcessoViewModel.ValidadesEmHoras)
+                                {
+                                    <option value="@horas" selected="@(horas == Model.Horas)">@horas horas</option>
+                                }
+                            </select>
+                        </div>
+                        <div>
+                            <button type="submit" class="uk-button uk-button-primary"
+                                    data-confirmar="@(algumComCodigo ? "Os códigos atuais desta turma deixam de valer. Gerar novos?" : null)">
+                                Gerar códigos da turma
+                            </button>
+                        </div>
+                    </form>
+
+                    <table class="uk-table uk-table-divider uk-table-small">
+                        <caption class="visualmente-oculto">Alunos da turma e situação do código</caption>
+                        <thead>
+                        <tr>
+                            <th scope="col">Aluno</th>
+                            <th scope="col">Situação</th>
+                            <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var aluno in Model.Alunos)
+                        {
+                            <tr>
+                                <th scope="row" class="uk-text-normal">@aluno.Nome</th>
+                                <td>
+                                    @if (aluno.Concluida)
+                                    {
+                                        <text>Prova concluída</text>
+                                    }
+                                    else if (aluno.Bloqueado)
+                                    {
+                                        <span class="uk-text-danger">Código bloqueado por tentativas erradas</span>
+                                    }
+                                    else if (aluno.ValidoAte is not null)
+                                    {
+                                        <text>Código válido até @aluno.ValidoAte.Value.ToString("dd/MM HH:mm")</text>
+                                    }
+                                    else
+                                    {
+                                        <span class="uk-text-muted">Sem código</span>
+                                    }
+                                </td>
+                                <td class="uk-text-right">
+                                    @if (!aluno.Concluida)
+                                    {
+                                        <form method="post" asp-action="Gerar">
+                                            <input type="hidden" name="escolaId" value="@Model.EscolaId" />
+                                            <input type="hidden" name="etapaId" value="@Model.EtapaId" />
+                                            <input type="hidden" name="turmaId" value="@Model.TurmaId" />
+                                            <input type="hidden" name="horas" value="@Model.Horas" />
+                                            <input type="hidden" name="alunoId" value="@aluno.Id" />
+                                            <button type="submit" class="uk-button uk-button-default uk-button-small"
+                                                    aria-label="@(aluno.ValidoAte is null ? "Gerar código" : "Gerar outro código") para @aluno.Nome"
+                                                    data-confirmar="@(aluno.ValidoAte is not null ? $"O código atual de {aluno.Nome} deixa de valer. Gerar outro?" : null)">
+                                                @(aluno.ValidoAte is null ? "Gerar código" : "Gerar outro")
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </section>
+        }
+    </div>
+</main>

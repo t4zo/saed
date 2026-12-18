@@ -6,16 +6,16 @@ namespace SAED.Core.Entities
 {
     public class Etapa : IEntity, IEquatable<Etapa>
     {
-        public string Nome { get; set; }
+        public string Nome { get; set; } = null!;
         public int SegmentoId { get; set; }
-        public Segmento Segmento { get; set; }
+        public Segmento Segmento { get; set; } = null!;
         public int Normativa { get; set; }
-        public ICollection<Turma> Turmas { get; set; }
-        public ICollection<AvaliacaoDisciplinaEtapa> AvaliacaoDisciplinasEtapas { get; set; }
-        public ICollection<Questao> Questoes { get; set; }
+        public ICollection<Turma> Turmas { get; set; } = new List<Turma>();
+        public ICollection<AvaliacaoDisciplinaEtapa> AvaliacaoDisciplinasEtapas { get; set; } = new List<AvaliacaoDisciplinaEtapa>();
+        public ICollection<Questao> Questoes { get; set; } = new List<Questao>();
         public int Id { get; set; }
 
-        public bool Equals(Etapa other)
+        public bool Equals(Etapa? other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
@@ -24,15 +24,15 @@ namespace SAED.Core.Entities
 
         public void ClearReferenceCycle()
         {
-            Turmas = null;
+            Turmas = null!;
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
             if (obj.GetType() != GetType()) return false;
-            return Equals((Etapa) obj);
+            return Equals((Etapa)obj);
         }
 
         public override int GetHashCode()

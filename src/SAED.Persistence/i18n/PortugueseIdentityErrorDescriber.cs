@@ -36,7 +36,7 @@ namespace SAED.Persistence.i18n
             };
         }
 
-        public override IdentityError InvalidUserName(string userName)
+        public override IdentityError InvalidUserName(string? userName)
         {
             return new()
             {
@@ -45,7 +45,7 @@ namespace SAED.Persistence.i18n
             };
         }
 
-        public override IdentityError InvalidEmail(string email)
+        public override IdentityError InvalidEmail(string? email)
         {
             return new() { Code = nameof(InvalidEmail), Description = $"Email '{email}' é inválido." };
         }
@@ -66,11 +66,11 @@ namespace SAED.Persistence.i18n
             };
         }
 
-        public override IdentityError InvalidRoleName(string role)
+        public override IdentityError InvalidRoleName(string? role)
         {
             return new()
             {
-                Code = nameof(InvalidRoleName), Description = $"A permissão '{role}' é inválida."
+                Code = nameof(InvalidRoleName), Description = $"O nome de grupo '{role}' é inválido."
             };
         }
 
@@ -78,7 +78,7 @@ namespace SAED.Persistence.i18n
         {
             return new()
             {
-                Code = nameof(DuplicateRoleName), Description = $"A permissão '{role}' já está sendo utilizada."
+                Code = nameof(DuplicateRoleName), Description = $"Já existe um grupo chamado '{role}'."
             };
         }
 
@@ -102,7 +102,7 @@ namespace SAED.Persistence.i18n
         {
             return new()
             {
-                Code = nameof(UserAlreadyInRole), Description = $"Usuário já possui a permissão '{role}'."
+                Code = nameof(UserAlreadyInRole), Description = $"O usuário já está no grupo '{role}'."
             };
         }
 
@@ -110,7 +110,7 @@ namespace SAED.Persistence.i18n
         {
             return new()
             {
-                Code = nameof(UserNotInRole), Description = $"Usuário não tem a permissão '{role}'."
+                Code = nameof(UserNotInRole), Description = $"O usuário não está no grupo '{role}'."
             };
         }
 

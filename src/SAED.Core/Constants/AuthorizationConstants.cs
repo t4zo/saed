@@ -14,6 +14,9 @@
 
             public const string Aplicador = "Aplicador";
             public const string Aluno = "Aluno";
+
+            // Vê só as escolas às quais o usuário está vinculado (UsuarioEscola).
+            public const string Diretor = "Diretor";
         }
 
         public static class Areas
@@ -24,8 +27,11 @@
 
         public static class CustomClaimTypes
         {
-            public const string Permissions = "Permissions";
             public const string Permission = "Permission";
+
+            // Sessão aberta pelo aluno com o código de acesso: o aluno e a avaliação a que ela se limita.
+            public const string AlunoDaSessao = "saed:aluno";
+            public const string AvaliacaoDaSessao = "saed:avaliacao";
         }
 
         public static class Permissions
@@ -196,6 +202,17 @@
                 public const string Create = "Permissions.Alternativas.Create";
                 public const string Update = "Permissions.Alternativas.Update";
                 public const string Delete = "Permissions.Alternativas.Delete";
+            }
+
+            public static class Auditoria
+            {
+                public const string View = "Permissions.Auditoria.View";
+            }
+
+            // Gerar os códigos com que os alunos entram para fazer a prova.
+            public static class CodigosAcesso
+            {
+                public const string Create = "Permissions.CodigosAcesso.Create";
             }
 
             public static class Relatorios

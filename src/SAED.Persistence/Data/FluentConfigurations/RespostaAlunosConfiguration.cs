@@ -25,7 +25,9 @@ namespace SAED.Persistence.Data.FluentConfigurations
 
             builder.HasKey(respostaAluno => new
             {
-                respostaAluno.AvaliacaoId, respostaAluno.AlunoId, respostaAluno.AlternativaId
+                respostaAluno.AvaliacaoId,
+                respostaAluno.AlunoId,
+                respostaAluno.AlternativaId
             });
         }
     }

@@ -1,7 +1,9 @@
 name: CI/CD
 
 # Fluxo:
-#   1. build-test: restore/build/test da solução (.NET 6) em todo push e PR.
+#   1. build-test: restore/build/test da solução (.NET 10) em todo push e PR.
+#      security:   pacotes NuGet com vulnerabilidade conhecida e segredos no código
+#                  (gitleaks). Qualquer achado bloqueia a imagem e o deploy.
 #   2. image:      build da imagem Docker (linux/amd64). Só publica no GHCR
 #                  (ghcr.io/t4zo/saed: latest, main, sha-<commit>) em push/dispatch na main.
 #   3. deploy:     dispara a Webhook URL do Dokploy (DOKPLOY_WEBHOOK_URL) e espera
@@ -34,26 +36,100 @@ jobs:
     # PRs abertos a partir deste repositório já rodam pelo evento push.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/dotnet/sdk:6.0
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    # Banco real para os testes de integração (cada execução cria e apaga o seu banco).
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       DOTNET_NOLOGO: "1"
+      SAED_TEST_POSTGRES: Host=postgres;Port=5432;Username=postgres;Password=postgres
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ hashFiles('**/*.csproj') }}
+          key: nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'global.json') }}
           restore-keys: nuget-
 
       - run: dotnet restore SAED.sln
       - run: dotnet build SAED.sln -c Release --no-restore
-      - run: dotnet test tests/UnitTests/SAED.UnitTests.csproj -c Release --no-build
+
+      - name: Formatação (dotnet format)
+        run: dotnet format whitespace SAED.sln --verify-no-changes --no-restore
+
+      - name: Testes (unitários e de integração) com cobertura
+        run: |
+          dotnet test SAED.sln -c Release --no-build \
+            --collect:"XPlat Code Coverage" --results-directory ./TestResults \
+            --logger "trx;LogFilePrefix=resultado"
+
+      - name: Resumo da cobertura
+        if: always()
+        run: |
+          dotnet tool install --tool-path ./.tools dotnet-reportgenerator-globaltool --version 5.5.1 >/dev/null
+          ./.tools/reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coverage \
+            -reporttypes:"MarkdownSummaryGithub;Html" -assemblyfilters:"+SAED.*;-SAED.*Tests" -filefilters:"-**/Migrations/**"
+          cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testes-e-cobertura
+          path: |
+            TestResults/**/*.trx
+            coverage/
+          retention-days: 14
+
+  security:
+    name: Segurança (dependências e segredos)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Pacotes NuGet vulneráveis (diretos e transitivos)
+        run: |
+          dotnet restore SAED.sln
+          dotnet list SAED.sln package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Há pacotes com vulnerabilidade conhecida. Atualize-os (ou fixe a versão corrigida em Directory.Packages.props)."
+            exit 1
+          fi
+
+      # Varre só os arquivos atuais: o histórico antigo contém segredos que já
+      # foram removidos e precisam ser rotacionados, não reescritos.
+      - name: Segredos no código (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.0 \
+            dir /repo --redact --no-banner --exit-code 1
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Bloqueia a partir de "high". O Quill 2.0.3 tem um alerta "low" na exportação para HTML
+      # (getSemanticHTML), que o sistema não usa: as questões são exibidas pelo próprio editor.
+      - name: Pacotes npm vulneráveis
+        working-directory: src/SAED.Web
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
 
   image:
     name: Imagem Docker (GHCR)
-    needs: build-test
+    needs: [build-test, security]
     runs-on: ubuntu-latest
     permissions:
       contents: read

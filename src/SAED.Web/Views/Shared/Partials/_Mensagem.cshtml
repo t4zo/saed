@@ -1,0 +1,8 @@
+@* Aviso de uma única vez (TempData["Mensagem"]), dado depois de um redirecionamento. *@
+@if (TempData["Mensagem"] is string mensagem && !string.IsNullOrWhiteSpace(mensagem))
+{
+    <div class="uk-alert-primary mensagem" uk-alert role="status">
+        <button type="button" class="uk-alert-close" uk-close aria-label="Fechar aviso"></button>
+        <p>@mensagem</p>
+    </div>
+}

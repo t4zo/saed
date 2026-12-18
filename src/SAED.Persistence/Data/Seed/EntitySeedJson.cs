@@ -1,4 +1,5 @@
 ﻿using SAED.Core.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -29,11 +30,12 @@ namespace SAED.Persistence.Data.Seed
             {
                 var assembly = Assembly.GetExecutingAssembly();
 
-                await using var stream = assembly.GetManifestResourceStream(_ressourceName);
+                await using var stream = assembly.GetManifestResourceStream(_ressourceName)
+                    ?? throw new InvalidOperationException($"Recurso {_ressourceName} não encontrado.");
                 using var reader = new StreamReader(stream, Encoding.UTF8);
 
                 var json = await reader.ReadToEndAsync();
-                var entities = JsonSerializer.Deserialize<List<TEntity>>(json);
+                var entities = JsonSerializer.Deserialize<List<TEntity>>(json) ?? new List<TEntity>();
 
                 await dbSet.AddRangeAsync(entities);
 

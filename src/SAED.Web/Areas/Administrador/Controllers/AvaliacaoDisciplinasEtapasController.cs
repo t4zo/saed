@@ -1,16 +1,20 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SAED.Core.Constants;
 using SAED.Core.Entities;
 using SAED.Persistence.Data;
 using SAED.Web.Extensions;
+using SAED.Web.Services;
+using SAED.Web.Filters;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace SAED.Web.Areas.Administrador.Controllers
 {
     [Area(AuthorizationConstants.Areas.Administrador)]
+    [RequerSelecao]
     public class AvaliacaoDisciplinasEtapasController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -20,9 +24,10 @@ namespace SAED.Web.Areas.Administrador.Controllers
             _context = context;
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.View)]
         public async Task<IActionResult> Index()
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
             var avaliacaoDisciplinasEtapas = await _context.AvaliacaoDisciplinasEtapas
                 .AsNoTracking()
                 .Include(x => x.Avaliacao)
@@ -34,6 +39,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(avaliacaoDisciplinasEtapas);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Create)]
         public IActionResult Create()
         {
             ViewData["DisciplinaId"] = new SelectList(_context.Disciplinas, "Id", "Nome");
@@ -42,11 +48,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View();
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Create)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(AvaliacaoDisciplinaEtapa avaliacaoDisciplinaEtapa)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
 
             var avaliacaoDisciplinaEtapaExists = await _context.AvaliacaoDisciplinasEtapas
                 .AsNoTracking()
@@ -67,9 +74,10 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Update)]
         public async Task<IActionResult> Edit(int disciplinaId, int etapaId)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
 
             var avaliacaoDisciplinaEtapa = await _context.AvaliacaoDisciplinasEtapas
                 .Include(x => x.Disciplina)
@@ -92,11 +100,12 @@ namespace SAED.Web.Areas.Administrador.Controllers
             return View(avaliacaoDisciplinaEtapa);
         }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Update)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int disciplinaId, int etapaId, AvaliacaoDisciplinaEtapa avaliacaoDisciplinaEtapa)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
             avaliacaoDisciplinaEtapa.AvaliacaoId = avaliacao.Id;
 
             try
@@ -126,7 +135,7 @@ namespace SAED.Web.Areas.Administrador.Controllers
 
         // public async Task<IActionResult> Delete(int disciplinaId, int etapaId)
         // {
-        //     var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+        //     var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
         //
         //     var avaliacaoDisciplinaEtapa = await _context.AvaliacaoDisciplinasEtapas
         //         .AsNoTracking()
@@ -144,12 +153,13 @@ namespace SAED.Web.Areas.Administrador.Controllers
         //     return View(avaliacaoDisciplinaEtapa);
         // }
 
+        [Authorize(AuthorizationConstants.Permissions.AvaliacaoDisciplinasEtapas.Delete)]
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int disciplinaId, int etapaId)
         {
-            var avaliacao = HttpContext.Session.Get<Avaliacao>(SessionConstants.Avaliacao);
+            var avaliacao = await HttpContext.AvaliacaoSelecionadaAsync();
 
             var avaliacaoDisciplinaEtapa =
                 await _context.AvaliacaoDisciplinasEtapas.FirstOrDefaultAsync(
@@ -157,6 +167,11 @@ namespace SAED.Web.Areas.Administrador.Controllers
                          x.DisciplinaId == disciplinaId &&
                          x.EtapaId == etapaId
                 );
+
+            if (avaliacaoDisciplinaEtapa is null)
+            {
+                return NotFound();
+            }
 
             _context.Remove(avaliacaoDisciplinaEtapa);
             await _context.SaveChangesAsync();

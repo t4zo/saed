@@ -26,28 +26,6 @@ namespace SAED.Web.Controllers
         {
             var avaliacoes = await _context.Avaliacoes.AsNoTracking().ToListAsync();
 
-            var userId = User.GetUserId();
-            var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
-
-            var respostas = await _context.RespostaAlunos
-                .AsNoTracking()
-                .Include(x => x.Avaliacao)
-                .Include(x => x.Aluno)
-                .ThenInclude(x => x.Cpf)
-                .ToListAsync();
-
-            var containsResposta = respostas.Where(x => x.Aluno.Cpf.Normalize() == user.Email).ToList();
-            if (containsResposta.Count != 0)
-            {
-                var avaliacoesAluno = containsResposta.Select(x => x.Avaliacao).Distinct().ToList();
-                foreach (var avaliacaoAluno in avaliacoesAluno)
-                {
-                    avaliacaoAluno.RespostaAlunos = null;
-                }
-
-                avaliacoes = avaliacoes.Except(avaliacoesAluno).ToList();
-            }
-
             ViewBag.Avaliacoes = new SelectList(avaliacoes, "Id", "Codigo");
             return View();
         }
@@ -57,30 +35,25 @@ namespace SAED.Web.Controllers
         {
             var avaliacao = await _context.Avaliacoes.FindAsync(id);
 
+            if (avaliacao is null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
             HttpContext.Session.Set(SessionConstants.Avaliacao, avaliacao);
 
-            if (User.IsInRole(Roles.Superuser) || User.IsInRole(Roles.Administrador))
+            if (User.IsInRole(Roles.Superuser) || User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Diretor))
             {
-                return Redirect($"{AuthorizationConstants.Areas.Administrador}/Dashboard".ToLower());
+                // A avaliação vai no endereço: outra aba pode ficar em outra avaliação.
+                return RedirectToAction("Index", "Dashboard", new { area = AuthorizationConstants.Areas.Administrador, avaliacaoId = avaliacao.Id });
             }
 
             if (User.IsInRole(Roles.Aplicador))
             {
-                return Redirect($"{AuthorizationConstants.Areas.Aplicador}/Selecao".ToLower());
+                return Redirect($"{AuthorizationConstants.Areas.Aplicador}/Selecao".ToLowerInvariant());
             }
 
-            if (User.IsInRole(Roles.Aluno))
-            {
-                var alunos = await _context.Alunos
-                    .AsNoTracking()
-                    .ToListAsync();
-
-                var cpfAluno = User.Identity?.Name;
-
-                var aluno = alunos.FirstOrDefault(x => x.Cpf.Normalize() == cpfAluno);
-                return Redirect($"{AuthorizationConstants.Areas.Aplicador}/Selecao/{aluno?.Id}".ToLower());
-            }
-
+            // O aluno não passa por aqui: entra em /aluno com o código, que já define a avaliação.
             return RedirectToAction(nameof(Index));
         }
     }

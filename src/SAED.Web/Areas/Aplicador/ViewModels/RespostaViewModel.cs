@@ -5,12 +5,11 @@ namespace SAED.Web.Areas.Aplicador.ViewModels
     public class RespostaViewModel
     {
         public int QuestaoId { get; set; }
-        public Questao Questao { get; set; }
+        public Questao Questao { get; set; } = null!;
         public int AvaliacaoId { get; set; }
         public int AlunoId { get; set; }
         public int AlternativaEscolhidaId { get; set; }
-        public Alternativa AlternativaEscolhida { get; set; }
-
+        public Alternativa? AlternativaEscolhida { get; set; }
         public void Populate(int avaliacaoId, int alunoId, Questao questao)
         {
             AvaliacaoId = avaliacaoId;

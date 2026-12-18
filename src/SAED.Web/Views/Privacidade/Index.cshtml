@@ -1,0 +1,73 @@
+@model SAED.Web.Options.RetencaoOptions
+@{
+    Layout = null;
+    var contato = ViewData["Contato"] as string;
+    string Prazo(int dias) => dias > 0 ? $"{dias} dias" : "sem prazo de remoção automática";
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacidade | SAED</title>
+    <partial name="Partials/_Recursos" />
+</head>
+<body>
+<main class="uk-container uk-container-small uk-padding">
+    <h1>Privacidade e proteção de dados</h1>
+    <p class="uk-text-lead">
+        O SAED aplica e corrige avaliações educacionais. Esta página explica quais dados pessoais ele guarda,
+        para que servem e por quanto tempo, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+    </p>
+
+    <h2>Quais dados são guardados</h2>
+    <ul class="uk-list uk-list-bullet">
+        <li><strong>Alunos:</strong> nome, data de nascimento, CPF, escola, etapa e turma, e as respostas dadas nas avaliações.</li>
+        <li><strong>Profissionais que usam o sistema:</strong> e-mail ou nome de usuário, grupo de acesso, escolas a que estão vinculados e o histórico das alterações que fizeram.</li>
+    </ul>
+
+    <h2>Para que são usados</h2>
+    <p>
+        Para identificar o aluno na hora da prova, registrar as respostas e produzir os relatórios de desempenho
+        das escolas e turmas. Os dados não são vendidos nem usados para publicidade.
+    </p>
+
+    <h2>Como são protegidos</h2>
+    <ul class="uk-list uk-list-bullet">
+        <li>Cada pessoa só vê o que o seu grupo permite; diretores veem apenas as próprias escolas.</li>
+        <li>O aluno entra com um código de acesso temporário entregue pelo aplicador; o código é guardado de forma cifrada e deixa de valer ao fim da prova ou do prazo.</li>
+        <li>O CPF aparece mascarado nas listagens e no histórico de alterações.</li>
+        <li>Toda criação, alteração ou remoção de cadastro fica registrada com a pessoa e a hora.</li>
+    </ul>
+
+    <h2>Por quanto tempo</h2>
+    <ul class="uk-list uk-list-bullet">
+        <li>Cadastros e respostas concluídas: enquanto a secretaria de educação precisar deles para o acompanhamento escolar.</li>
+        <li>Histórico de alterações: @Prazo(Model.AuditoriaDias).</li>
+        <li>Respostas de provas começadas e não concluídas: @Prazo(Model.ProvasEmAndamentoDias) sem atividade.</li>
+        <li>Códigos de acesso vencidos: @Prazo(Model.CodigosVencidosDias) após o vencimento.</li>
+    </ul>
+
+    <h2>Cookies</h2>
+    <p>
+        O sistema usa apenas cookies necessários para funcionar: o da sessão de login, o da prova em andamento
+        e o de proteção dos formulários. Não há cookies de publicidade nem de rastreamento.
+    </p>
+
+    <h2>Seus direitos</h2>
+    <p>
+        O titular dos dados, ou o responsável pelo aluno, pode pedir acesso, correção ou eliminação dos dados.
+        @if (string.IsNullOrWhiteSpace(contato))
+        {
+            <text>O pedido deve ser feito à escola ou à secretaria de educação responsável.</text>
+        }
+        else
+        {
+            <text>Contato: <strong>@contato</strong>.</text>
+        }
+    </p>
+
+    <p class="uk-margin-large-top"><a class="uk-button uk-button-default" href="/">Voltar ao início</a></p>
+</main>
+</body>
+</html>

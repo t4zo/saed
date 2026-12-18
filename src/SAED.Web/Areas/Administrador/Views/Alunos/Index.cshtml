@@ -1,48 +1,55 @@
-﻿@model IEnumerable<Aluno>
+﻿@model AlunosIndexViewModel
 
 @{
     ViewData["Title"] = "Alunos";
 }
 
-<form id="form-filter" class="uk-card uk-card-default uk-margin-bottom" style="padding: 20px 0;" method="get" action="">
-    <div class="uk-grid uk-flex-around" uk-grid>
-        <section class="uk-width-1-3@s uk-margin-remove-first-child">
-            <label class="uk-form-label">Escolas</label>
-            <select class="uk-select" id="escolaId" name="escolaId" asp-items="ViewBag.Escolas">
-                <option disabled selected value=""> -- Selecione a Escola -- </option>
+<form id="form-filter" class="uk-card uk-card-default uk-margin-bottom filtros" method="get" action="" role="search">
+    <div class="uk-grid uk-flex-around uk-flex-bottom" uk-grid>
+        <section class="uk-width-1-4@s uk-margin-remove-first-child">
+            <label class="uk-form-label" for="escolaId">Escolas</label>
+            <select class="uk-select" id="escolaId" name="escolaId" data-auto-enviar asp-items="ViewBag.Escolas">
+                <option value="">Todas as escolas</option>
+            </select>
+        </section>
+        <section class="uk-width-1-4@s uk-margin-remove-first-child">
+            <label class="uk-form-label" for="etapaId">Etapas</label>
+            <select class="uk-select" id="etapaId" name="etapaId" data-auto-enviar asp-items="ViewBag.Etapas">
+                <option value="">Todas as etapas</option>
             </select>
         </section>
         <section class="uk-width-1-3@s uk-margin-remove-first-child">
-            <label class="uk-form-label">Etapas</label>
-            <select class="uk-select" id="etapaId" name="etapaId" asp-items="ViewBag.Etapas">
-                <option disabled selected value=""> -- Selecione a Etapa -- </option>
-            </select>
+            <label class="uk-form-label" for="busca">Nome ou CPF</label>
+            <div class="uk-flex">
+                <input class="uk-input" type="search" id="busca" name="busca" value="@Model.Busca" autocomplete="off" />
+                <button type="submit" class="uk-button uk-button-primary uk-margin-small-left">Pesquisar</button>
+            </div>
         </section>
     </div>
 </form>
 
-<main class="uk-card uk-card-default uk-card-body">
-    @{ await Html.RenderPartialAsync("Partials/Table/_Header", new TableHeader { Header = "Alunos", Controller = "Alunos", Action = "Alunos" }); }
+<div class="uk-card uk-card-default uk-card-body">
+    @{ await Html.RenderPartialAsync("Partials/Table/_Header", new TableHeader { Header = "Alunos", Controller = "Alunos", Action = "Alunos", ExtraController = "ImportacaoAlunos", ExtraIcone = "upload", ExtraRotulo = "Importar planilha", SemBusca = true }); }
     <div class="uk-overflow-auto">
-        <table id="dataTable" class="uk-table uk-table-hover uk-table-middle uk-table-striped">
+        <table class="uk-table uk-table-hover uk-table-middle uk-table-striped">
             <thead>
             <tr>
                 <th>Escola</th>
                 <th>Etapa - Turma</th>
-                <th>@Html.DisplayNameFor(model => model.Nome)</th>
+                <th>@Html.DisplayNameFor(model => model.Alunos[0].Nome)</th>
                 <th>CPF</th>
-                <th>@Html.DisplayNameFor(model => model.Nascimento)</th>
+                <th>@Html.DisplayNameFor(model => model.Alunos[0].Nascimento)</th>
                 <th class="uk-text-center">Ações</th>
             </tr>
             </thead>
             <tbody>
-            @foreach (var item in Model)
+            @foreach (var item in Model.Alunos)
             {
                 <tr>
                     <td>@item.Turma.Sala.Escola.Nome</td>
                     <td>@item.Turma.Etapa.Nome - @item.Turma.Nome</td>
                     <td>@Html.DisplayFor(modelItem => item.Nome)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Cpf.Codigo)</td>
+                    <td>@item.Cpf?.Masked()</td>
                     <td>@item.Nascimento.ToShortDateString()</td>
                     <td class="uk-flex uk-flex-center">
                         <a class="uk-margin-right" uk-icon="pencil" title="Editar" asp-action="Edit" asp-route-id="@item.Id"></a>
@@ -53,23 +60,59 @@
             </tbody>
         </table>
     </div>
-</main>
 
-@section Scripts {
-    <script>
-        document.querySelector("#escolaId").addEventListener("change",
-            () => {
-                const form = document.querySelector('#form-filter');
-                form.submit();
-            });
-
-        document.querySelector("#etapaId").addEventListener("change",
-            () => {
-                const form = document.querySelector('#form-filter');
-                form.submit();
-            });
-
-        VMasker(document.querySelector("#Cpf")).maskPattern("999.999.999-99");
-    </script>
-    <script src="~/scripts/removeItem.js"></script>
-}
+    @if (Model.Total == 0)
+    {
+        <p class="uk-text-center uk-text-muted">Nenhum aluno encontrado.</p>
+    }
+    else
+    {
+        var inicio = Math.Max(1, Model.Pagina - 2);
+        var fim = Math.Min(Model.TotalPaginas, Model.Pagina + 2);
+        <div class="uk-flex uk-flex-between uk-flex-middle uk-flex-wrap uk-margin-small-top">
+            <div aria-live="polite">@Model.Primeiro a @Model.Ultimo de @Model.Total @(Model.Total == 1 ? "aluno" : "alunos")</div>
+            @if (Model.TotalPaginas > 1)
+            {
+                <nav aria-label="Páginas">
+                    <ul class="uk-pagination uk-margin-remove">
+                        @if (Model.Pagina > 1)
+                        {
+                            <li><a asp-action="Index" asp-all-route-data="Model.Rota(Model.Pagina - 1)" aria-label="Página anterior"><span uk-pagination-previous></span></a></li>
+                        }
+                        @if (inicio > 1)
+                        {
+                            <li><a asp-action="Index" asp-all-route-data="Model.Rota(1)">1</a></li>
+                            @if (inicio > 2)
+                            {
+                                <li class="uk-disabled" aria-hidden="true"><span>…</span></li>
+                            }
+                        }
+                        @for (var p = inicio; p <= fim; p++)
+                        {
+                            if (p == Model.Pagina)
+                            {
+                                <li class="uk-active"><span aria-current="page">@p</span></li>
+                            }
+                            else
+                            {
+                                <li><a asp-action="Index" asp-all-route-data="Model.Rota(p)">@p</a></li>
+                            }
+                        }
+                        @if (fim < Model.TotalPaginas)
+                        {
+                            @if (fim < Model.TotalPaginas - 1)
+                            {
+                                <li class="uk-disabled" aria-hidden="true"><span>…</span></li>
+                            }
+                            <li><a asp-action="Index" asp-all-route-data="Model.Rota(Model.TotalPaginas)">@Model.TotalPaginas</a></li>
+                        }
+                        @if (Model.Pagina < Model.TotalPaginas)
+                        {
+                            <li><a asp-action="Index" asp-all-route-data="Model.Rota(Model.Pagina + 1)" aria-label="Próxima página"><span uk-pagination-next></span></a></li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+</div>
