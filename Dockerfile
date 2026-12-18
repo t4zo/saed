@@ -30,7 +30,7 @@ RUN dotnet build -c Release --no-restore
 RUN dotnet publish -c Release --no-build -o /var/www/app/publish
 
 # final stage/image
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 LABEL maintainer="Tacio de Souza Campos"
 WORKDIR /var/www/app
 # Desde o .NET 8 a imagem escuta na 8080 por padrão. Mantém a porta 80 usada até agora pelo
