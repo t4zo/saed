@@ -8,7 +8,7 @@ COPY src/SAED.Web/Assets ./Assets
 RUN npm run build
 
 # https://hub.docker.com/_/microsoft-dotnet
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /var/www/app
 
 # copy csproj and restore as distinct layers
