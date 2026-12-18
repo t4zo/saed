@@ -19,7 +19,7 @@ resultado por município, distrito, escola, etapa, turma e aluno.
 
 ## Rodando localmente
 
-Pré-requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download), [Node.js 22](https://nodejs.org) e Docker.
+Pré-requisitos: [.NET SDK 10](https://dotnet.microsoft.com/download), [Node.js 26 LTS](https://nodejs.org) e Docker.
 
 1. Suba o PostgreSQL:
 
